@@ -1,13 +1,13 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import type { DisplayMode, FpsCorner, GameProfile, GamesStatus, InstalledGame, Settings, WindowInfo } from "../types";
 import { useStore } from "../store";
 import { api, errorText } from "../lib/backend";
 import { DEFAULT_PROFILE } from "../lib/defaults";
-import { GAMES_HELP } from "../lib/help";
-import { HelpList } from "../components/Help";
+import { refById } from "../lib/refs";
+import { FPS_DEMO, FPS_WIDTH, FpsView, fpsHeight } from "../components/FpsView";
 import { BindButton, useBindRecorder } from "../components/BindButton";
 import { Icon } from "../components/Icon";
-import { Chip, Panel, Row, Select, Toggle } from "../components/ui";
+import { Chip, Panel, Row, Segmented, Select, Slider, Toggle } from "../components/ui";
 
 const TWEAK_NAMES: Record<string, string> = {
   power: "high performance power plan",
@@ -22,6 +22,16 @@ const CORNERS: { value: FpsCorner; label: string }[] = [
   { value: "topRight", label: "Top right" },
   { value: "bottomLeft", label: "Bottom left" },
   { value: "bottomRight", label: "Bottom right" },
+];
+
+const FPS_COLORS = [
+  { hex: "#f2f4f7", name: "White" },
+  { hex: "#efe6c8", name: "Moonlight" },
+  { hex: "#7dffa0", name: "Green" },
+  { hex: "#6fe3ff", name: "Cyan" },
+  { hex: "#ffe14d", name: "Yellow" },
+  { hex: "#ff9d5c", name: "Orange" },
+  { hex: "#ff7ad1", name: "Pink" },
 ];
 
 const modeKey = (m: DisplayMode | null) => (m ? `${m.width}x${m.height}@${m.hz}` : "");
@@ -148,6 +158,19 @@ export function GamesPage() {
   const editFps = (patch: Partial<typeof fps>) => update((s) => ({ ...s, fps: { ...s.fps, ...patch } }));
   const potato = status?.potato;
   const active = status?.active ?? null;
+  const shows = !fps.showFps ? "pc" : fps.details ? "both" : "fps";
+  // The preview draws the counter a little smaller than on a 1080p screen so it fits the panel.
+  const unit = 0.72 * (fps.size / 100);
+  const stagePic = refById("blocks")?.url;
+  const fpsChip = !fps.enabled
+    ? "Off"
+    : !fps.showFps || fpsState === "running"
+      ? "On"
+      : fpsState === "needsAdmin"
+        ? "Needs administrator"
+        : fpsState === "error"
+          ? "Unavailable"
+          : "Starting";
 
   const gammaOptions = [{ value: "", label: "Leave it" }, ...settings.gammaPresets.map((g) => ({ value: g.id, label: g.name }))];
   const colorOptions = [{ value: "", label: "Leave it" }, ...settings.colorPresets.map((c) => ({ value: c.id, label: c.name }))];
@@ -205,32 +228,85 @@ export function GamesPage() {
 
           <Panel
             title="FPS counter"
-            subtitle="Frames per second, frame time and 1% low of the game in front, in a corner of the screen. Add a graph or what the PC is doing."
-            right={<Chip tone={fps.enabled ? (fpsState === "running" ? "good" : "warn") : "plain"}>{fps.enabled ? (fpsState === "running" ? "On" : fpsState === "needsAdmin" ? "Needs administrator" : fpsState === "error" ? "Unavailable" : "Starting") : "Off"}</Chip>}
+            subtitle="The frames of the game in front, what the PC is doing, or both, in a corner of the screen."
+            right={<Chip tone={fps.enabled ? (fpsState === "running" || !fps.showFps ? "good" : "warn") : "plain"}>{fpsChip}</Chip>}
           >
+            <div className={`fps-stage ${fps.corner}`} style={stagePic ? { backgroundImage: `url(${stagePic})` } : undefined} aria-hidden="true">
+              <div className="fps-stage-box" style={{ "--u": `${unit}px`, width: FPS_WIDTH * unit, height: fpsHeight(fps) * unit } as CSSProperties}>
+                <FpsView reading={FPS_DEMO} look={fps} />
+              </div>
+            </div>
             <Row title="Show the counter">
               <Toggle on={fps.enabled} label="Show the FPS counter" onChange={(v) => editFps({ enabled: v })} />
             </Row>
-            {fps.enabled && fpsState === "needsAdmin" && (
+            {fps.enabled && fps.showFps && fpsState === "needsAdmin" && (
               <div className="games-admin">
                 <div className="row-text">
                   <div className="row-title">Luna needs administrator to count frames</div>
-                  <div className="muted small">Windows only shares frame timings with programs run as administrator. Luna opens again on this page.</div>
+                  <div className="muted small">Windows only shares frame timings with programs run as administrator. Luna opens again on this page. PC details work without it.</div>
                 </div>
                 <button type="button" className="btn small" disabled={busy === "admin"} onClick={restartAdmin}>
                   Restart as administrator
                 </button>
               </div>
             )}
-            {fps.enabled && fpsState === "error" && (
+            {fps.enabled && fps.showFps && fpsState === "error" && (
               <p className="muted small games-note">Windows did not start frame tracing. Another frame counter may be using it; close it and turn the counter off and on.</p>
             )}
-            <Row title="Frame time graph" desc="A line of the latest frames. Bumps are stutters.">
-              <Toggle on={fps.graph} label="Frame time graph" onChange={(v) => editFps({ graph: v })} />
+            <div className="fps-field">
+              <span className="row-title">What it shows</span>
+              <Segmented
+                small
+                value={shows}
+                options={[
+                  { value: "fps", label: "FPS" },
+                  { value: "both", label: "FPS and PC" },
+                  { value: "pc", label: "PC only" },
+                ]}
+                onChange={(v) => editFps({ showFps: v !== "pc", details: v !== "fps" })}
+              />
+              <span className="muted small">
+                {shows === "pc"
+                  ? "Processor and graphics card load, card temperature, video memory and memory in use. No administrator needed."
+                  : shows === "both"
+                    ? "Frames per second, frame time and 1% low, then what the PC is doing."
+                    : "Frames per second, frame time and 1% low."}
+              </span>
+            </div>
+            <Row title="Frame time graph" desc={fps.showFps ? "A line of the latest frames. Bumps are stutters." : "Comes with the FPS numbers."}>
+              <Toggle on={fps.graph && fps.showFps} disabled={!fps.showFps} label="Frame time graph" onChange={(v) => editFps({ graph: v })} />
             </Row>
-            <Row title="PC details" desc="Processor and graphics card load, card temperature, video memory and memory in use.">
-              <Toggle on={fps.details} label="PC details" onChange={(v) => editFps({ details: v })} />
-            </Row>
+            <div className="fps-field">
+              <span className="row-title">Colour</span>
+              <div className="swatches">
+                {FPS_COLORS.map((col) => (
+                  <button
+                    key={col.hex}
+                    type="button"
+                    className={`swatch ${fps.color.toLowerCase() === col.hex ? "active" : ""}`}
+                    style={{ background: col.hex }}
+                    title={col.name}
+                    aria-label={col.name}
+                    onClick={() => editFps({ color: col.hex })}
+                  />
+                ))}
+                <label className="swatch custom" title="Any colour">
+                  <input type="color" value={fps.color} onChange={(e) => editFps({ color: e.target.value })} aria-label="Any colour" />
+                </label>
+              </div>
+            </div>
+            <Slider
+              label="Background"
+              value={fps.background}
+              min={0}
+              max={100}
+              step={1}
+              def={72}
+              unit="%"
+              hint={fps.background === 0 ? "No background: the numbers keep a thin dark edge so they stay readable." : undefined}
+              onChange={(v) => editFps({ background: v })}
+            />
+            <Slider label="Size" value={fps.size} min={75} max={200} step={5} def={100} unit="%" onChange={(v) => editFps({ size: v })} />
             <Row title="Corner">
               <Select label="FPS counter corner" value={fps.corner} options={CORNERS} onChange={(v) => editFps({ corner: v })} />
             </Row>
@@ -240,10 +316,6 @@ export function GamesPage() {
             <Row title="Key" desc="Press it in game to show or hide the counter.">
               <BindButton slot={{ key: "fps" }} rec={rec} />
             </Row>
-          </Panel>
-
-          <Panel title="Questions">
-            <HelpList items={GAMES_HELP} />
           </Panel>
         </div>
 

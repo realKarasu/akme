@@ -1,9 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Page, Theme } from "./types";
 import { StoreProvider, useStore } from "./store";
 import { api, isTauri } from "./lib/backend";
 import { SkyCanvas } from "./components/SkyCanvas";
-import { Sidebar, StatusBar, TitleBar, Toasts } from "./components/Chrome";
+import { Sidebar, StatusBar, TitleBar, Toasts, pageLabel } from "./components/Chrome";
+import { HelpList } from "./components/Help";
+import { Icon } from "./components/Icon";
+import { helpFor } from "./lib/help";
+import { DebloatPage } from "./pages/DebloatPage";
+import { CursorPage } from "./pages/CursorPage";
 import { DisplayPage } from "./pages/Display";
 import { PresetsPage } from "./pages/Presets";
 import { CrosshairPage } from "./pages/CrosshairPage";
@@ -72,10 +77,57 @@ function applyTheme(t: Theme) {
   r.setProperty("--r-ctl", RADII[t.radius]?.[1] ?? "10px");
 }
 
+/** The questions of the page in front, in a sheet that slides over the right side. */
+function HelpSheet({ page, open, onClose }: { page: Page; open: boolean; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (open && !d.open) d.showModal();
+    if (!open && d.open) d.close();
+  }, [open]);
+  const own = helpFor(page);
+  const general = helpFor("");
+  return (
+    <dialog
+      ref={ref}
+      className="help-sheet"
+      aria-label="Questions"
+      onClose={onClose}
+      onClick={(e) => {
+        // A click on the dimmed part, outside the sheet, closes it.
+        if (e.target === ref.current) onClose();
+      }}
+    >
+      {open && (
+        <div className="help-sheet-body">
+          <div className="help-sheet-head">
+            <div>
+              <h2>Questions</h2>
+              <p className="muted small">{own === general ? "How Luna works." : `About the ${pageLabel(page)} page.`}</p>
+            </div>
+            <button type="button" className="icon-btn" aria-label="Close" onClick={onClose}>
+              <Icon name="close" size={16} />
+            </button>
+          </div>
+          <HelpList items={own} />
+          {own !== general && (
+            <>
+              <h3 className="help-sheet-more">About Luna</h3>
+              <HelpList items={general} />
+            </>
+          )}
+        </div>
+      )}
+    </dialog>
+  );
+}
+
 function Shell() {
   const { settings, info } = useStore();
   const [page, setPage] = useState<Page>("display");
   const [background, setBackground] = useState<string | null>(null);
+  const [help, setHelp] = useState(false);
 
   // After a restart as administrator, Luna opens on the page that asked for it.
   useEffect(() => {
@@ -111,7 +163,7 @@ function Shell() {
           <div className="backdrop-shade" />
         </div>
       )}
-      <TitleBar />
+      <TitleBar onHelp={() => setHelp(true)} />
       <div className="body">
         <Sidebar page={page} onPage={setPage} />
         <main className="content" key={page}>
@@ -124,6 +176,8 @@ function Shell() {
           {page === "games" && info.platform === "windows" && <GamesPage />}
           {page === "optimizer" && info.optimizer && <OptimizerPage />}
           {page === "clean" && info.platform === "windows" && <CleanPage />}
+          {page === "debloat" && info.platform === "windows" && <DebloatPage />}
+          {page === "cursor" && info.platform === "windows" && <CursorPage />}
           {page === "binds" && <BindsPage />}
           {page === "theme" && (
             <ThemePage background={background} onBackground={setBackground} />
@@ -132,6 +186,7 @@ function Shell() {
         </main>
       </div>
       <StatusBar />
+      <HelpSheet page={page} open={help} onClose={() => setHelp(false)} />
       <Toasts />
     </div>
   );

@@ -1,4 +1,4 @@
-// Questions and answers shown on the Display page (the first four) and in Settings (all).
+// Questions and answers. The Questions button in the title bar shows the ones of the page in front.
 export type HelpItem = [question: string, answer: string];
 
 export const HELP: HelpItem[] = [
@@ -134,6 +134,14 @@ export const GAMES_HELP: HelpItem[] = [
     "It counts the game in front. Direct3D 9 to 12 games are counted from their own frames, Vulkan and OpenGL games from what Windows puts on screen. Windows asks for Luna to run as administrator for this, and an overlay cannot show over exclusive full screen.",
   ],
   [
+    "Can I see the PC details without the FPS?",
+    "Yes. Under What it shows, pick PC only: the counter becomes two short lines with the processor and graphics card load, the card's temperature and the memory in use. This needs no administrator, because no frames are counted.",
+  ],
+  [
+    "Can I take the background off?",
+    "Yes. Set Background to 0 and only the numbers stay, with a thin dark edge so they read over bright scenes. The colour and the size are right below.",
+  ],
+  [
     "What do the PC details show?",
     "Processor and graphics card load, the card's temperature, and the video memory and memory in use, read every second. They work without administrator. The temperature comes from the AMD or NVIDIA driver; processor temperature is not shown because Windows does not share it without a driver.",
   ],
@@ -142,3 +150,69 @@ export const GAMES_HELP: HelpItem[] = [
     "It only changes priorities and five Optimizer switches that undo cleanly, and it writes down what it changed. Turning it off, quitting Luna or the next start after a crash puts everything back.",
   ],
 ];
+
+export const DEBLOAT_HELP: HelpItem[] = [
+  [
+    "What do the presets tick?",
+    "Minimal turns off the data Windows sends, the ads and the suggested apps, and changes nothing you would notice day to day. Recommended adds the Copilot, Recall and taskbar extras most people never use. Advanced also turns off services and features some people rely on, so read its list. Custom starts from how your PC is now. A preset never unticks something that is already in place.",
+  ],
+  [
+    "Can I undo it?",
+    "Every switch that is not an app writes down the old value before it changes anything. Untick it and press Apply, or press Undo everything, and the old value comes back. Removed apps are different: Luna cannot reinstall them, you get them back for free from the Microsoft Store.",
+  ],
+  [
+    "Why do some switches need administrator?",
+    "They change settings shared by every account of the PC, or Windows services. Restart Luna as administrator from the banner and they unlock. The other switches only change your own account.",
+  ],
+  [
+    "Nothing changed on screen.",
+    "Taskbar and File Explorer switches show after File Explorer restarts: the button appears once they are applied. A few others wait for the next sign-in or restart, and say so next to their name.",
+  ],
+  [
+    "A Windows update put something back.",
+    "Big updates sometimes reinstall apps or reset a setting. Open this page again: what came back is unticked, so pick your preset and apply once more.",
+  ],
+  [
+    "Where do these switches come from?",
+    "They are the settings that well known open source debloat tools document: Win11Debloat by Raphire, WinUtil by Chris Titus Tech and Sophia Script. Luna sets them with its own code, runs none of their scripts and downloads nothing.",
+  ],
+];
+
+export const CURSOR_HELP: HelpItem[] = [
+  [
+    "Which pointers change?",
+    "The ten you see most: the arrow, the link hand, the text bar, the precision cross, the four resize arrows, the move arrows and the not allowed sign. The busy and working circles stay the Windows ones.",
+  ],
+  [
+    "How do I go back?",
+    "Press Back to the Windows pointer. Luna saved the pointer scheme and size you had before the first change and puts exactly that back.",
+  ],
+  [
+    "The pointer did not change in my game.",
+    "Many games draw their own pointer and ignore the Windows one. Luna changes the Windows pointer only and never touches a game.",
+  ],
+  [
+    "Does it stay after a restart?",
+    "Yes. The pointer files are saved in Luna's data folder and Windows loads them at sign-in, even when Luna is not running. Keep that folder if you want to keep the pointer.",
+  ],
+];
+
+/** The questions for a page: its own, or the general ones. */
+export function helpFor(page: string): HelpItem[] {
+  switch (page) {
+    case "zoom":
+      return ZOOM_HELP;
+    case "borderless":
+      return BORDERLESS_HELP;
+    case "clean":
+      return CLEAN_HELP;
+    case "games":
+      return GAMES_HELP;
+    case "debloat":
+      return DEBLOAT_HELP;
+    case "cursor":
+      return CURSOR_HELP;
+    default:
+      return HELP;
+  }
+}

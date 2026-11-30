@@ -3,6 +3,8 @@
 pub mod adl;
 pub mod borderless;
 pub mod cleaner;
+pub mod cursor;
+pub mod debloat;
 pub mod display;
 pub mod fps;
 pub mod games;

@@ -104,6 +104,76 @@ export interface FpsSettings {
   graph: boolean;
   /** Processor, graphics card and memory lines under the counter. */
   details: boolean;
+  /** Frames per second, frame time and 1% low. Off leaves only the PC details. */
+  showFps: boolean;
+  /** How dark the plate behind the numbers is, 0 to 100. 0 takes it away. */
+  background: number;
+  /** Colour of the numbers, "#rrggbb". */
+  color: string;
+  /** Size in percent, 75 to 200. */
+  size: number;
+}
+
+export type CursorDesign = "classic" | "sharp" | "round" | "dot";
+
+export interface CursorSettings {
+  design: CursorDesign;
+  /** Fill colour, "#rrggbb". */
+  color: string;
+  /** Outline colour, "#rrggbb". */
+  outline: string;
+  /** Pointer size in pixels on a 100% screen, 32 to 128. */
+  size: number;
+}
+
+export interface CursorImage {
+  size: number;
+  hotX: number;
+  hotY: number;
+  /** Base64 of size x size RGBA bytes. */
+  rgba: string;
+}
+
+export interface CursorRole {
+  role: string;
+  images: CursorImage[];
+}
+
+export interface CursorStatus {
+  /** Luna's pointer is the one Windows shows. */
+  applied: boolean;
+}
+
+export type DebloatCategory = "privacy" | "ads" | "ai" | "taskbar" | "explorer" | "system" | "services" | "apps";
+
+export interface DebloatItem {
+  id: string;
+  category: DebloatCategory;
+  title: string;
+  desc: string;
+  /** 1 minimal, 2 recommended, 3 advanced, 4 only by hand. */
+  level: number;
+  /** The change is in place on this PC. */
+  on: boolean;
+  /** False when this PC does not have it (app not installed, service missing). */
+  available: boolean;
+  needsAdmin: boolean;
+  /** Luna can put it back. Removed apps come back from the Microsoft Store. */
+  reversible: boolean;
+  /** What makes it show: "", "explorer", "signout" or "restart". */
+  after: string;
+}
+
+export interface DebloatReport {
+  items: DebloatItem[];
+  admin: boolean;
+  /** How many changes Luna made and can undo. */
+  changed: number;
+}
+
+export interface DebloatResult {
+  errors: string[];
+  report: DebloatReport;
 }
 
 /** What the PC is doing. A null value could not be read on this PC. */
@@ -134,6 +204,9 @@ export interface FpsReading {
   gaps: number[];
   sys: SysReading | null;
 }
+
+/** What the counter window gets: the reading and how to draw it. */
+export type FpsFrame = FpsReading & { look: FpsSettings };
 
 export interface GamesStatus {
   active: { exe: string; name: string } | null;
@@ -214,6 +287,7 @@ export interface Settings {
   borderless: { fit: Fit; games: BorderlessGame[] };
   games: GameProfile[];
   fps: FpsSettings;
+  cursor: CursorSettings;
   binds: Binds;
   colorKeys: string[];
   wheelPresets: string[];
@@ -316,4 +390,4 @@ export interface CleanResult {
   skipped: number;
 }
 
-export type Page = "display" | "presets" | "crosshair" | "zoom" | "borderless" | "games" | "optimizer" | "clean" | "binds" | "theme" | "settings";
+export type Page = "display" | "presets" | "crosshair" | "zoom" | "borderless" | "games" | "optimizer" | "clean" | "debloat" | "cursor" | "binds" | "theme" | "settings";

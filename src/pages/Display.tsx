@@ -9,8 +9,6 @@ import { CurveGraph } from "../components/CurveGraph";
 import { Preview, Thumb } from "../components/Preview";
 import { Icon } from "../components/Icon";
 import { gpuName, vendorLabel, vibranceNote } from "../lib/gpu";
-import { HELP } from "../lib/help";
-import { HelpList } from "../components/Help";
 import { osName } from "../lib/platform";
 
 const PIC_KEY = "luna-preview-picture";
@@ -18,7 +16,7 @@ const PIC_KEY = "luna-preview-picture";
 export function DisplayPage() {
   const { settings, monitors, info, update, replace, toast } = useStore();
   const [tab, setTab] = useState<"tone" | "color">("tone");
-  const [picture, setPictureState] = useState(() => localStorage.getItem(PIC_KEY) ?? "dark");
+  const [picture, setPictureState] = useState(() => localStorage.getItem(PIC_KEY) ?? "island");
   const [strip, setStrip] = useState<"gamma" | "color">("gamma");
   const [nvgPreview, setNvgPreview] = useState(false);
   const setPicture = (id: string) => {
@@ -205,7 +203,7 @@ export function DisplayPage() {
                   className={`strip-card ${settings.activeGamma[monId] === p.id ? "active" : ""}`}
                   onClick={() => update((s) => applyGamma(s, p, monId))}
                 >
-                  <Thumb look={{ tone: p.tone, color: NEUTRAL_COLOR }} picture="dark" width={150} height={84} />
+                  <Thumb look={{ tone: p.tone, color: NEUTRAL_COLOR }} picture="night" width={150} height={84} />
                   <span>{p.name}</span>
                 </button>
               ))
@@ -216,7 +214,7 @@ export function DisplayPage() {
                   className={`strip-card ${settings.activeColor === p.id ? "active" : ""}`}
                   onClick={() => update((s) => applyColor(s, p))}
                 >
-                  <Thumb look={{ tone: NEUTRAL_TONE, color: p.color }} picture="bright" width={150} height={84} />
+                  <Thumb look={{ tone: NEUTRAL_TONE, color: p.color }} picture="island" width={150} height={84} />
                   <span>{p.name}</span>
                 </button>
               ))}
@@ -298,9 +296,6 @@ export function DisplayPage() {
         </div>
       </Panel>
 
-      <Panel title="Questions" subtitle="Quick answers. More in Settings, under Help.">
-        <HelpList items={HELP.slice(0, 4)} />
-      </Panel>
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { api, errorText, isTauri, windowAction } from "../lib/backend";
 import { vendorLabel, vibranceSummary } from "../lib/gpu";
 import { Icon, MoonLogo } from "./Icon";
 
-export function TitleBar() {
+export function TitleBar({ onHelp }: { onHelp: () => void }) {
   const { settings, info, toast } = useStore();
   const ready = info.update.state === "ready";
   const restart = () => api.updateInstall().catch((e) => toast(errorText(e), "bad"));
@@ -20,6 +20,9 @@ export function TitleBar() {
         </span>
       </div>
       <div className="titlebar-right">
+        <button type="button" className="title-btn" title="Questions and answers about this page" onClick={onHelp}>
+          <Icon name="help" size={15} /> Questions
+        </button>
         <span className={`status ${settings.tuningOn ? "on" : "off"}`}>
           <span className="dot" />
           {settings.tuningOn ? "Tuning active" : "Tuning paused"}
@@ -58,7 +61,12 @@ const MENU: { id: Page; label: string; icon: string }[] = [
   { id: "games", label: "Games", icon: "games" },
   { id: "optimizer", label: "Optimizer", icon: "optimizer" },
   { id: "clean", label: "Clean", icon: "broom" },
+  { id: "debloat", label: "Debloat", icon: "debloat" },
+  { id: "cursor", label: "Cursor", icon: "cursor" },
 ];
+const WINDOWS_ONLY: Page[] = ["zoom", "borderless", "games", "clean", "debloat", "cursor"];
+/** The name of a page, as the menu shows it. */
+export const pageLabel = (page: Page) => [...MENU, ...GENERAL].find((m) => m.id === page)?.label ?? "Luna";
 const GENERAL: { id: Page; label: string; icon: string }[] = [
   { id: "binds", label: "Binds", icon: "binds" },
   { id: "theme", label: "Theme", icon: "theme" },
@@ -85,7 +93,7 @@ export function Sidebar({ page, onPage }: { page: Page; onPage: (p: Page) => voi
       <nav className="nav-groups" aria-label="Sections">
         <div className="nav-group">
           <div className="nav-title">Menu</div>
-          {MENU.filter((m) => (m.id !== "optimizer" || info.optimizer) && (!["zoom", "borderless", "games", "clean"].includes(m.id) || info.platform === "windows")).map(item)}
+          {MENU.filter((m) => (m.id !== "optimizer" || info.optimizer) && (!WINDOWS_ONLY.includes(m.id) || info.platform === "windows")).map(item)}
         </div>
         <div className="nav-group">
           <div className="nav-title">General</div>

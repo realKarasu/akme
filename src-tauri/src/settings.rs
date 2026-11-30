@@ -206,11 +206,29 @@ pub struct FpsSettings {
     pub graph: bool,
     /// Processor, graphics card and memory under the numbers.
     pub details: bool,
+    /// Frames per second, frame time and 1% low. Off leaves the PC details alone.
+    pub show_fps: bool,
+    /// How dark the plate behind the numbers is, 0 to 100. 0 takes it away.
+    pub background: u32,
+    /// Colour of the numbers, "#rrggbb".
+    pub color: String,
+    /// Size in percent, 75 to 200.
+    pub size: u32,
 }
 
 impl Default for FpsSettings {
     fn default() -> Self {
-        FpsSettings { enabled: false, corner: "topLeft".into(), monitor: String::new(), graph: false, details: false }
+        FpsSettings {
+            enabled: false,
+            corner: "topLeft".into(),
+            monitor: String::new(),
+            graph: false,
+            details: false,
+            show_fps: true,
+            background: 72,
+            color: "#f2f4f7".into(),
+            size: 100,
+        }
     }
 }
 
@@ -312,6 +330,26 @@ impl Default for AppPrefs {
     }
 }
 
+/// The mouse pointer Luna draws for Windows.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct CursorSettings {
+    /// "classic", "sharp", "round" or "dot".
+    pub design: String,
+    /// Fill colour, "#rrggbb".
+    pub color: String,
+    /// Outline colour, "#rrggbb".
+    pub outline: String,
+    /// Pointer size in pixels, 32 to 128.
+    pub size: u32,
+}
+
+impl Default for CursorSettings {
+    fn default() -> Self {
+        CursorSettings { design: "classic".into(), color: "#ffffff".into(), outline: "#101216".into(), size: 32 }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Settings {
@@ -343,6 +381,7 @@ pub struct Settings {
     /// Looks, screen mode and Potato Mode per game.
     pub games: Vec<GameProfile>,
     pub fps: FpsSettings,
+    pub cursor: CursorSettings,
     pub theme: Theme,
     pub app: AppPrefs,
 }
@@ -375,6 +414,7 @@ impl Default for Settings {
             crosshair: CrosshairSettings::default(),
             games: Vec::new(),
             fps: FpsSettings::default(),
+            cursor: CursorSettings::default(),
             theme: Theme::default(),
             app: AppPrefs::default(),
         }
@@ -471,6 +511,7 @@ mod tests {
         assert_eq!(g.mode, Some(DisplayMode { width: 1920, height: 1080, hz: 144 }));
         assert!(!s.fps.enabled);
         assert_eq!(s.fps.corner, "topLeft");
+        assert!(s.fps.show_fps && s.fps.size == 100 && s.fps.background == 72);
         assert!(s.binds.fps.is_none() && s.binds.potato.is_none());
         let back: Settings = serde_json::from_str(&serde_json::to_string(&s).unwrap()).unwrap();
         assert_eq!(back.games, s.games);

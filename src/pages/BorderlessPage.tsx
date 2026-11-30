@@ -2,8 +2,6 @@ import { useCallback, useEffect, useState } from "react";
 import type { BorderlessGame, Fit, MonitorInfo, WindowInfo } from "../types";
 import { useStore } from "../store";
 import { api, errorText } from "../lib/backend";
-import { BORDERLESS_HELP } from "../lib/help";
-import { HelpList } from "../components/Help";
 import { BindButton, useBindRecorder } from "../components/BindButton";
 import { Icon } from "../components/Icon";
 import { Chip, Panel, Row, Select } from "../components/ui";
@@ -180,10 +178,6 @@ export function BorderlessPage() {
             <Row title="Key" desc="Press it in game to switch the window in front.">
               <BindButton slot={{ key: "borderless" }} rec={rec} />
             </Row>
-          </Panel>
-
-          <Panel title="Questions">
-            <HelpList items={BORDERLESS_HELP} />
           </Panel>
         </div>
 

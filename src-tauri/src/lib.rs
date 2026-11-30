@@ -169,6 +169,57 @@ mod app {
         plat::cleaner::run(&ids)
     }
 
+    #[derive(Serialize)]
+    #[serde(rename_all = "camelCase")]
+    struct DebloatResult {
+        errors: Vec<String>,
+        report: plat::debloat::DebloatReport,
+    }
+
+    #[tauri::command]
+    async fn debloat_status() -> plat::debloat::DebloatReport {
+        plat::debloat::status()
+    }
+
+    /// Turns the switches in `on` on and the ones in `off` back, after an optional restore point.
+    #[tauri::command]
+    async fn debloat_apply(on: Vec<String>, off: Vec<String>, restore_point: bool) -> DebloatResult {
+        let mut errors = Vec::new();
+        if restore_point {
+            if let Err(e) = plat::debloat::restore_point() {
+                errors.push(format!("Restore point: {e}"));
+            }
+        }
+        errors.extend(plat::debloat::apply(&on, &off));
+        DebloatResult { errors, report: plat::debloat::status() }
+    }
+
+    #[tauri::command]
+    async fn debloat_undo_all() -> DebloatResult {
+        let errors = plat::debloat::undo_all();
+        DebloatResult { errors, report: plat::debloat::status() }
+    }
+
+    #[tauri::command]
+    async fn restart_explorer() -> Result<(), String> {
+        plat::debloat::restart_explorer()
+    }
+
+    #[tauri::command]
+    async fn cursor_status() -> plat::cursor::CursorStatus {
+        plat::cursor::status()
+    }
+
+    #[tauri::command]
+    async fn cursor_apply(roles: Vec<plat::cursor::CursorRole>, size: u32) -> Result<plat::cursor::CursorStatus, String> {
+        plat::cursor::apply(&roles, size)
+    }
+
+    #[tauri::command]
+    async fn cursor_reset() -> Result<plat::cursor::CursorStatus, String> {
+        plat::cursor::reset()
+    }
+
     /// Starts an elevated copy of Luna, then closes this one.
     #[tauri::command]
     async fn restart_admin(app: AppHandle, page: String) -> Result<(), String> {
@@ -423,6 +474,13 @@ mod app {
                 optimizer_undo_all,
                 clean_scan,
                 clean_run,
+                debloat_status,
+                debloat_apply,
+                debloat_undo_all,
+                restart_explorer,
+                cursor_status,
+                cursor_apply,
+                cursor_reset,
                 restart_admin,
                 borderless_windows,
                 borderless_apply,

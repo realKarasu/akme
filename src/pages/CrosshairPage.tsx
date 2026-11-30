@@ -16,7 +16,7 @@ export function CrosshairPage() {
   const [code, setCode] = useState("");
   const [shareCode, setShareCode] = useState("");
   const [slot, setSlot] = useState(0);
-  const bg = refById("dark")?.url;
+  const bg = refById("night")?.url;
 
   const edit = (patch: Partial<Crosshair>) => update((s) => ({ ...s, crosshair: { ...s.crosshair, current: { ...s.crosshair.current, ...patch } } }));
   const setCh = (patch: Partial<typeof ch>) => update((s) => ({ ...s, crosshair: { ...s.crosshair, ...patch } }));

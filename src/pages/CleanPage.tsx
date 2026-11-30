@@ -2,9 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { CleanGroup, CleanItem, CleanReport } from "../types";
 import { useStore } from "../store";
 import { api, errorText } from "../lib/backend";
-import { CLEAN_HELP } from "../lib/help";
 import { count, fileSize } from "../lib/format";
-import { HelpList } from "../components/Help";
 import { Icon } from "../components/Icon";
 import { Chip, Panel, Toggle } from "../components/ui";
 
@@ -150,11 +148,6 @@ export function CleanPage() {
                 </Panel>
               );
             })}
-            {c === 1 && (
-              <Panel title="Questions">
-                <HelpList items={CLEAN_HELP} />
-              </Panel>
-            )}
           </div>
         ))}
       </div>

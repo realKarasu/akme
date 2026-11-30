@@ -32,6 +32,8 @@ pub const FPS_HEIGHT: i32 = 76;
 /// Added under the numbers for the frame time graph, and for the system lines.
 const FPS_GRAPH: i32 = 42;
 const FPS_DETAILS: i32 = 42;
+/// The PC details without the frame numbers above them.
+const FPS_DETAILS_ONLY: i32 = 52;
 
 static ENGINE: OnceLock<Mutex<Engine>> = OnceLock::new();
 
@@ -523,8 +525,10 @@ impl Engine {
     /// The FPS counter in its corner, and the event tracing behind it on or off.
     fn apply_fps(&self) {
         let f = &self.settings.fps;
-        fps::set_enabled(f.enabled, f.graph);
-        sysmon::set_enabled(f.enabled && f.details);
+        // Frames are only counted while their numbers show; alone, the PC details need no tracing.
+        let counting = f.enabled && f.show_fps;
+        fps::set_enabled(counting, counting && f.graph);
+        sysmon::set_enabled(f.enabled && (f.details || !f.show_fps));
         let Some(win) = &self.fps_win else { return };
         match self.monitor_or_primary(&f.monitor) {
             Some(m) if f.enabled => {
@@ -995,8 +999,12 @@ impl Engine {
 /// Where the FPS counter sits on a screen, in physical pixels.
 pub fn fps_rect(m: &MonitorInfo, f: &FpsSettings) -> (i32, i32, i32, i32) {
     let corner = f.corner.as_str();
-    let scale = (m.height as f64 / 1080.0).max(1.0);
-    let tall = FPS_HEIGHT + if f.graph { FPS_GRAPH } else { 0 } + if f.details { FPS_DETAILS } else { 0 };
+    let scale = (m.height as f64 / 1080.0).max(1.0) * f.size.clamp(75, 200) as f64 / 100.0;
+    let tall = if f.show_fps {
+        FPS_HEIGHT + if f.graph { FPS_GRAPH } else { 0 } + if f.details { FPS_DETAILS } else { 0 }
+    } else {
+        FPS_DETAILS_ONLY
+    };
     let w = (FPS_WIDTH as f64 * scale).round() as i32;
     let h = (tall as f64 * scale).round() as i32;
     let pad = (16.0 * scale).round() as i32;

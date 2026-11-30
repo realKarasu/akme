@@ -2,7 +2,7 @@
 // small demo backend so the interface can still be explored.
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import type { AppState, Bind, CleanItem, CleanReport, CleanResult, DisplayMode, Fit, GamesStatus, InstalledGame, MonitorInfo, Page, PotatoStatus, Settings, SharePayload, TweakStatus, UpdateStatus, WindowInfo } from "../types";
+import type { AppState, Bind, CleanItem, CleanReport, CleanResult, CursorRole, CursorStatus, DebloatItem, DebloatReport, DebloatResult, DisplayMode, Fit, GamesStatus, InstalledGame, MonitorInfo, Page, PotatoStatus, Settings, SharePayload, TweakStatus, UpdateStatus, WindowInfo } from "../types";
 import { defaultSettings } from "./defaults";
 import { decodeShare, encodeShare } from "./sharecode";
 
@@ -29,6 +29,41 @@ function on<T>(event: string, cb: (payload: T) => void): Unlisten {
 }
 
 // ---------------- demo backend ----------------
+
+const demoSwitch = (id: string, category: DebloatItem["category"], level: number, title: string, desc: string, more: Partial<DebloatItem> = {}): DebloatItem => ({
+  id,
+  category,
+  title,
+  desc,
+  level,
+  on: false,
+  available: true,
+  needsAdmin: false,
+  reversible: true,
+  after: "",
+  ...more,
+});
+let demoDebloat: DebloatItem[] = [
+  demoSwitch("telemetry", "privacy", 1, "Send only required diagnostic data", "Windows stops sending optional usage data to Microsoft.", { needsAdmin: true }),
+  demoSwitch("advertisingId", "privacy", 1, "Turn off the advertising ID", "Apps stop using an ID to show you personal ads.", { on: true }),
+  demoSwitch("activityHistory", "privacy", 2, "Stop activity history", "Windows stops keeping the list of what you opened.", { needsAdmin: true, after: "restart" }),
+  demoSwitch("startSuggestions", "ads", 1, "No suggested apps in Start", "Start stops showing apps you did not install."),
+  demoSwitch("lockTips", "ads", 1, "No tips on the lock screen", "The lock screen shows your picture without facts and tips."),
+  demoSwitch("copilot", "ai", 2, "Turn off Copilot", "Removes the Copilot button and its key shortcut.", { after: "signout" }),
+  demoSwitch("recall", "ai", 2, "Turn off Recall", "Windows stops saving snapshots of your screen.", { needsAdmin: true, after: "restart" }),
+  demoSwitch("taskbarSearch", "taskbar", 2, "Hide the search box", "The taskbar keeps only your apps.", { after: "explorer" }),
+  demoSwitch("widgets", "taskbar", 2, "Hide Widgets", "Removes the weather and news button.", { after: "explorer" }),
+  demoSwitch("fileExt", "explorer", 2, "Show file extensions", "File names show .txt, .png and the rest.", { after: "explorer" }),
+  demoSwitch("classicMenu", "explorer", 3, "Classic right-click menu", "The full menu opens at once, without Show more options.", { after: "explorer" }),
+  demoSwitch("fastStartup", "system", 3, "Turn off fast startup", "Shut down really shuts the PC down.", { needsAdmin: true }),
+  demoSwitch("svcTelemetry", "services", 3, "Stop the diagnostics service", "Connected User Experiences and Telemetry stops running.", { needsAdmin: true, after: "restart" }),
+  demoSwitch("appClipchamp", "apps", 1, "Clipchamp", "Video editor.", { reversible: false }),
+  demoSwitch("appSolitaire", "apps", 1, "Solitaire Collection", "Card games with ads.", { reversible: false }),
+  demoSwitch("appNews", "apps", 2, "News", "Microsoft news app.", { reversible: false }),
+  demoSwitch("appXbox", "apps", 4, "Xbox app", "Game Pass and the Xbox store.", { reversible: false }),
+];
+const demoDebloatReport = (): DebloatReport => ({ items: demoDebloat, admin: false, changed: demoDebloat.filter((i) => i.on && i.reversible).length });
+let demoCursor = false;
 
 const DEMO_KEY = "luna-demo-settings";
 const DEMO_MONITORS: MonitorInfo[] = [
@@ -207,7 +242,7 @@ export const api = {
       driverVibrance: true,
       magnifier: true,
       gammaStrength: {},
-      version: "0.8.0",
+      version: "0.9.0",
       dataDir: "%APPDATA%\\Luna",
       autostart: false,
       update: IDLE_UPDATE,
@@ -277,6 +312,43 @@ export const api = {
       return { ...i, bytes: i.bytes * (kept / Math.max(1, i.files)), files: kept };
     });
     return { freedBytes: Math.round(freedBytes), files, skipped: 0 };
+  },
+  /** Every Debloat switch and whether it is on. Listing the installed apps takes a moment. */
+  async debloatStatus(): Promise<DebloatReport> {
+    if (isTauri) return invoke("debloat_status");
+    await new Promise((r) => setTimeout(r, 500));
+    return demoDebloatReport();
+  },
+  async debloatApply(on: string[], off: string[], restorePoint: boolean): Promise<DebloatResult> {
+    if (isTauri) return invoke("debloat_apply", { on, off, restorePoint });
+    demoDebloat = demoDebloat
+      .map((i) => (i.needsAdmin ? i : on.includes(i.id) ? { ...i, on: true } : off.includes(i.id) ? { ...i, on: false } : i))
+      .map((i) => (i.category === "apps" && i.on ? { ...i, available: false } : i));
+    const locked = demoDebloat.filter((i) => i.needsAdmin && on.includes(i.id));
+    return { errors: locked.map((i) => `${i.title}: needs administrator.`), report: demoDebloatReport() };
+  },
+  async debloatUndoAll(): Promise<DebloatResult> {
+    if (isTauri) return invoke("debloat_undo_all");
+    demoDebloat = demoDebloat.map((i) => (i.reversible ? { ...i, on: false } : i));
+    return { errors: [], report: demoDebloatReport() };
+  },
+  async restartExplorer(): Promise<void> {
+    if (isTauri) return invoke("restart_explorer");
+  },
+  async cursorStatus(): Promise<CursorStatus> {
+    if (isTauri) return invoke("cursor_status");
+    return { applied: demoCursor };
+  },
+  /** Makes the drawn pointers the Windows ones. `size` is the pointer size in pixels. */
+  async cursorApply(roles: CursorRole[], size: number): Promise<CursorStatus> {
+    if (isTauri) return invoke("cursor_apply", { roles, size });
+    demoCursor = true;
+    return { applied: true };
+  },
+  async cursorReset(): Promise<CursorStatus> {
+    if (isTauri) return invoke("cursor_reset");
+    demoCursor = false;
+    return { applied: false };
   },
   /** Starts Luna again as administrator, then closes this copy. */
   async restartAdmin(page: Page): Promise<void> {

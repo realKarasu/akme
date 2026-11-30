@@ -7,6 +7,7 @@
 
 use crate::engine::{engine, engine_ready, GameStep};
 use crate::plat;
+use crate::settings::FpsSettings;
 use serde::Serialize;
 use std::sync::{LazyLock, Mutex};
 use std::time::Duration;
@@ -74,6 +75,15 @@ pub struct GamesStatus {
     pub active: Option<ActiveGame>,
     pub potato: PotatoStatus,
     pub fps: Option<FpsReading>,
+}
+
+/// What the overlay draws: the numbers and how the counter should look.
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct FpsFrame<'a> {
+    #[serde(flatten)]
+    reading: &'a FpsReading,
+    look: &'a FpsSettings,
 }
 
 static LAST_FPS: LazyLock<Mutex<Option<FpsReading>>> = LazyLock::new(|| Mutex::new(None));
@@ -151,7 +161,12 @@ pub fn start(app: AppHandle) {
         let mut n: u64 = 0;
         loop {
             std::thread::sleep(Duration::from_millis(250));
+            let look = if engine_ready() { engine().settings.fps.clone() } else { FpsSettings::default() };
             let mut reading = plat::fps::poll();
+            // The PC details alone: nothing is traced, the overlay still needs its numbers.
+            if reading.is_none() && look.enabled && !look.show_fps {
+                reading = Some(FpsReading { state: "running".into(), ..Default::default() });
+            }
             // The system numbers move slowly: once a second is enough.
             if n % 4 == 0 {
                 sys = sampler.sample();
@@ -163,7 +178,7 @@ pub fn start(app: AppHandle) {
             *LAST_FPS.lock().unwrap_or_else(|e| e.into_inner()) = reading.clone();
             let state = reading.as_ref().map_or("off", |r| r.state.as_str()).to_string();
             if let Some(r) = &reading {
-                let _ = app.emit_to("fps", "fps", r);
+                let _ = app.emit_to("fps", "fps", FpsFrame { reading: r, look: &look });
             }
             if state != shown {
                 // The Games page shows it: running, needs administrator, off.

@@ -48,6 +48,8 @@ Once installed, Luna keeps itself up to date: new versions are downloaded and ch
 - **Look wheel.** Hold a key, point at a preset, let go: the look changes instantly.
 - **Optimizer** (Windows). Ten common gaming tweaks in one place, each one with an undo.
 - **Clean** (Windows). Finds the caches, temporary files, old logs and crash reports that pile up on a PC and deletes the ones you tick.
+- **Debloat** (Windows). Ninety or so switches for the data Windows sends, the ads, Copilot and Recall, the taskbar, File Explorer, services and the apps that came with the PC, with Minimal, Recommended and Advanced presets or your own pick.
+- **Cursor** (Windows). Draw your own Windows pointer: four shapes, two colours, any size from 32 to 128 px, and one press to get the old one back.
 - **Five styles.** Change the whole look of the app: Nebula, Observatoire, Calibration, Terrain or Studio.
 
 Luna never opens, reads or changes a game's files or memory. It only uses the screen settings your system offers to every program, like night light tools do.
@@ -117,6 +119,7 @@ Luna is not signed with a paid certificate, so SmartScreen warns about it the fi
 | Game profiles, FPS counter, Potato Mode | ✓ | | |
 | Optimizer | ✓ | | |
 | Clean | ✓ | | |
+| Debloat, Cursor | ✓ | | |
 | Automatic updates | ✓ | ✓ | ✓ (AppImage) |
 
 The empty boxes are not missing work: they rely on features that only Windows offers to ordinary programs, like the full-screen colour filter and the magnifier. Luna hides what your system cannot do instead of showing buttons that do nothing.
@@ -160,7 +163,7 @@ Only to check this repository for a new version, which you can turn off in Setti
 - **Rust profile**: **Green NVG** and **Blue NVG** (gamma 3.00 with a tint while a bind is held), plus **Green True Black** and **Red Black Holo** on Windows, a colour matrix that pushes a sight's colour toward black.
 - **Borderless** (Windows): pick an open window and click Make borderless, or press your key in game. By default the game keeps its size and place; it can also fill the screen, sit centred at 16:9, 21:9 or 4:3, or take a custom size. Remember a game and Luna does it by itself each time it opens.
 - **Game profiles** (Windows): add a game from the ones Steam, Epic and GOG installed, from the open programs, or by its program name. A profile can also set the mode of your other screens, for graphics cards that only offer a screen's best mode when another screen runs slower: the other screens change first and everything goes back in reverse. While it runs, Luna applies its gamma preset, colour preset, crosshair (hidden, shown, or a saved slot), screen resolution and refresh rate, Potato Mode and Borderless. Everything goes back when it closes, when Luna quits, and at the next start after a crash. Profiles start about two seconds after the game.
-- **FPS counter** (Windows): frames per second, frame time and 1% low of the game in front, in the corner and on the screen you choose. A frame time graph and a block of PC details (processor and graphics card load, card temperature, video memory and memory in use) can be added under it. Frames are read from Windows' own events, from the game for Direct3D 9 to 12 and from the display for Vulkan and OpenGL, so counting needs Luna to run as administrator; the PC details do not. It cannot show over exclusive full screen, and processor temperature is not read.
+- **FPS counter** (Windows): frames per second, frame time and 1% low of the game in front, in the corner and on the screen you choose. It can show the frames, the PC details, or both, with the colour, size and background you choose (a background of 0 leaves only the numbers). A frame time graph and a block of PC details (processor and graphics card load, card temperature, video memory and memory in use) can be added under it. Frames are read from Windows' own events, from the game for Direct3D 9 to 12 and from the display for Vulkan and OpenGL, so counting needs Luna to run as administrator; the PC details do not. It cannot show over exclusive full screen, and processor temperature is not read.
 - **Potato Mode** (Windows): the game in front gets high priority, other programs in your session slow down with Windows' efficiency mode, and the power plan, Game Mode, background recording, transparency and animations switches go on if they were off. Voice chat, streaming, music and system programs are left alone. By switch, by key, or per game profile, and undone when it stops.
 - **Binds**: keyboard keys or mouse buttons for Zoom, Borderless, FPS counter, Potato Mode, NVG, Tuning on/off, four colour keys and the look wheel. Click a key box and press the key to record it.
 - **Look wheel**: hold F7 (changeable), point with the mouse at one of up to 8 presets, release to apply.
@@ -183,6 +186,20 @@ Only to check this repository for a new version, which you can turn off in Setti
 - The safe items are ticked by default; the Recycle Bin, shader caches, thumbnails and package caches are left for you to choose. Files a program holds open are skipped, and Luna says which program is open.
 - Items that belong to Windows need administrator: **Restart as administrator** reopens Luna on the Clean page after Windows asks for permission.
 - Luna never follows links or junctions out of a folder, and never touches documents, downloads or game saves.
+
+### Debloat (Windows)
+
+- The page reads the PC first: a switch is on when the setting is already in place, and apps that are not installed say so.
+- **Minimal**, **Recommended** and **Advanced** tick more and more switches; **Custom** is your own pick. A preset never unticks what is already in place. Nothing changes until you press **Apply**.
+- Every switch that is not an app saves the old value before changing it. Untick it and apply, or press **Undo everything**, and it comes back. Removed apps are not reinstalled by Luna: they are free in the Microsoft Store.
+- Switches that change the whole PC or Windows services need administrator. As administrator Luna can also make a restore point first.
+- The switches are the ones documented by open source tools: Win11Debloat by Raphire, WinUtil by Chris Titus Tech and Sophia Script. Luna sets them with its own code, runs none of their scripts and downloads nothing.
+
+### Cursor (Windows)
+
+- Pick a shape (Classic, Sharp, Round, Dot), a colour, an outline and a size. The preview shows the ten pointers that change over a light and a dark background.
+- **Use this pointer** writes the pointer files in Luna's data folder and makes them the Windows pointer. The scheme and size you had are saved the first time; **Back to the Windows pointer** restores them.
+- The busy and working circles stay the Windows ones, and games that draw their own pointer keep it.
 
 ### Styles and settings
 - Five styles that change the whole look of the app, each with its own fonts and one detail of its own: **Nebula** (animated night sky, or your own picture or GIF), **Observatoire** (graphite night, tick marks under every slider), **Calibration** (light measuring lab, grey step wedge under the preview), **Terrain** (phosphor green, sight brackets, segmented sliders) and **Studio** (dense grading suite with a live histogram).

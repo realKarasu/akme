@@ -4,8 +4,6 @@ import { api, errorText, isTauri } from "../lib/backend";
 import { Panel, Row, Toggle } from "../components/ui";
 import { Icon, MoonLogo } from "../components/Icon";
 import { gpuName, usesDriver, vendorLabel, vibranceSummary } from "../lib/gpu";
-import { HELP } from "../lib/help";
-import { HelpList } from "../components/Help";
 import { osName } from "../lib/platform";
 
 export function SettingsPage() {
@@ -75,10 +73,6 @@ export function SettingsPage() {
           </Row>
         ))}
         {monitors.length === 0 && <p className="muted small">No screen found.</p>}
-      </Panel>
-
-      <Panel title="Help" subtitle="Short answers about how Luna works.">
-        <HelpList items={HELP} />
       </Panel>
 
       <Panel title="About">

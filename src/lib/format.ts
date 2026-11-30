@@ -12,6 +12,6 @@ export function fileSize(bytes: number): string {
 }
 
 /** "1 file", "2,410 files". */
-export function count(n: number, word: string): string {
-  return `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
+export function count(n: number, word: string, plural = `${word}s`): string {
+  return `${n.toLocaleString("en-US")} ${n === 1 ? word : plural}`;
 }

@@ -4,6 +4,8 @@
 
 pub mod borderless;
 pub mod cleaner;
+pub mod cursor;
+pub mod debloat;
 pub mod fps;
 pub mod games;
 pub mod hooks;

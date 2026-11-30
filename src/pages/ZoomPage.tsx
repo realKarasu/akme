@@ -1,8 +1,6 @@
 import { useStore } from "../store";
 import { refById } from "../lib/refs";
 import { vendorLabel } from "../lib/gpu";
-import { ZOOM_HELP } from "../lib/help";
-import { HelpList } from "../components/Help";
 import { BindButton, useBindRecorder } from "../components/BindButton";
 import { Chip, Panel, Row, Select, Slider } from "../components/ui";
 
@@ -13,7 +11,7 @@ export function ZoomPage() {
   const rec = useBindRecorder();
   const factor = settings.zoom.factor;
   const key = settings.binds.zoom;
-  const pic = refById("dark")?.url;
+  const pic = refById("island")?.url;
   const setFactor = (v: number) => update((s) => ({ ...s, zoom: { ...s.zoom, factor: v } }));
 
   const monitorOptions = [
@@ -63,10 +61,6 @@ export function ZoomPage() {
             <p className="muted small">
               At {factor.toFixed(1)}x, the middle {area} of the width fills the whole screen. Small steps like 2x keep enough around the target to track it, big steps help read far away detail.
             </p>
-          </Panel>
-
-          <Panel title="Questions">
-            <HelpList items={ZOOM_HELP} />
           </Panel>
         </div>
       </div>

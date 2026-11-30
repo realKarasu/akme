@@ -23,7 +23,7 @@ export const REF_PICTURES: RefPicture[] = Object.entries(files)
     return { id, name: pretty(id), url };
   })
   .sort((a, b) => {
-    const order = ["dark", "indoor", "bright"];
+    const order = ["island", "blocks", "night", "cave"];
     const ia = order.indexOf(a.id);
     const ib = order.indexOf(b.id);
     return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.id.localeCompare(b.id);

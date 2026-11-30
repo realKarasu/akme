@@ -77,91 +77,10 @@ body,
   font-size: 12px;
 }
 
-/* FPS counter: the window is 200 wide on a 1080p screen and grows taller with the graph
-   and the details, so sizes follow its width: 0.5vw is one pixel at 1080p. */
-.fps {
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  padding: 3vw 4.5vw;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1vw;
-  border-radius: 5vw;
-  background: rgba(10, 12, 16, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #f2f4f7;
-  font-family: "Hanken Grotesk", "Segoe UI", sans-serif;
-  font-variant-numeric: tabular-nums;
-}
-
-.fps-main {
-  display: flex;
-  align-items: baseline;
-  gap: 2.5vw;
-  line-height: 1;
-}
-
-.fps-value {
-  font-size: 16vw;
-  font-weight: 600;
-}
-
-.fps-unit {
-  font-size: 6.5vw;
-  color: rgba(242, 244, 247, 0.62);
-}
-
-.fps-meta {
-  display: flex;
-  gap: 5vw;
-  font-size: 6vw;
-  line-height: 1;
-  color: rgba(242, 244, 247, 0.62);
-}
-
-.fps-note {
-  font-size: 6vw;
-  line-height: 1.25;
-  color: rgba(242, 244, 247, 0.8);
-}
-
-.fps-graph {
-  display: block;
-  width: 100%;
-  height: 15vw;
-  margin: 2.5vw 0 1.5vw;
-}
-
-.fps-graph-base {
-  stroke: rgba(255, 255, 255, 0.14);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-
-.fps-graph-line {
-  fill: none;
-  stroke: #f2f4f7;
-  stroke-width: 1.25;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-
-.fps-sys {
-  display: flex;
-  flex-direction: column;
-  gap: 2.5vw;
-  margin-top: 3vw;
-  padding-top: 3vw;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  font-size: 6vw;
-  line-height: 1;
-  color: rgba(242, 244, 247, 0.8);
-}
-
-.fps-sys-row {
-  display: flex;
-  gap: 4vw;
-  white-space: nowrap;
+/* FPS counter: the window is 200 units wide and Luna scales it with the size setting,
+   so one unit is half a percent of its width. The rules are in components/fps.css. */
+.fps-window {
+  --u: 0.5vw;
+  width: 100vw;
+  height: 100vh;
 }

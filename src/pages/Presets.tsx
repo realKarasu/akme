@@ -159,9 +159,9 @@ export function PresetsPage() {
             <div key={p.id} className={`preset-card ${isActive(p.id) ? "active" : ""}`}>
               <button type="button" className="preset-thumb" onClick={() => apply(p)} title={`Apply ${p.name}`}>
                 {"tone" in p ? (
-                  <Thumb look={{ tone: p.tone, color: NEUTRAL_COLOR }} picture="dark" />
+                  <Thumb look={{ tone: p.tone, color: NEUTRAL_COLOR }} picture="night" />
                 ) : (
-                  <Thumb look={{ tone: NEUTRAL_TONE, color: p.color }} picture="bright" />
+                  <Thumb look={{ tone: NEUTRAL_TONE, color: p.color }} picture="island" />
                 )}
                 {isActive(p.id) && <span className="badge right">Active</span>}
               </button>
