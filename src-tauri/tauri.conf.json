@@ -37,7 +37,7 @@
       "nsis",
       "msi"
     ],
-    "publisher": "Akmē contributors",
+    "publisher": "Akme contributors",
     "copyright": "MIT License",
     "category": "Utility",
     "shortDescription": "Per-screen display tuning for PC games",

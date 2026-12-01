@@ -52,7 +52,7 @@ Once installed, Akmē keeps itself up to date: new versions are downloaded and c
 - **Clean** (Windows). Finds the caches, temporary files, old logs and crash reports that pile up on a PC and deletes the ones you tick.
 - **Debloat** (Windows). Ninety or so switches for the data Windows sends, the ads, Copilot and Recall, the taskbar, File Explorer, services and the apps that came with the PC, with Minimal, Recommended and Advanced presets or your own pick.
 - **Cursor** (Windows). Draw your own Windows pointer: four shapes, two colours, any size from 32 to 128 px, and one press to get the old one back.
-- **Five styles.** Change the whole look of the app: Nebula, Observatoire, Calibration, Terrain or Studio.
+- **Six styles.** Change the whole look of the app: Akmē, Nebula, Observatoire, Calibration, Terrain or Studio.
 
 Akmē never opens, reads or changes a game's files or memory. It only uses the screen settings your system offers to every program, like night light tools do.
 
@@ -204,7 +204,7 @@ Only to check this repository for a new version, which you can turn off in Setti
 - The busy and working circles stay the Windows ones, and games that draw their own pointer keep it.
 
 ### Styles and settings
-- Five styles that change the whole look of the app, each with its own fonts and one detail of its own: **Nebula** (animated night sky, or your own picture or GIF), **Observatoire** (graphite night, tick marks under every slider), **Calibration** (light measuring lab, grey step wedge under the preview), **Terrain** (phosphor green, sight brackets, segmented sliders) and **Studio** (dense grading suite with a live histogram).
+- Six styles that change the whole look of the app, each with its own fonts and one detail of its own: **Akmē** (the default: black with curves of red light, or your own picture or GIF), **Nebula** (animated night sky, or your own picture or GIF), **Observatoire** (graphite night, tick marks under every slider), **Calibration** (light measuring lab, grey step wedge under the preview), **Terrain** (phosphor green, sight brackets, segmented sliders) and **Studio** (dense grading suite with a live histogram).
 - Accent colour for every style.
 - Start with your computer, start minimized to the tray, close to tray, and a tray icon with quick toggles.
 

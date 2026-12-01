@@ -1314,7 +1314,8 @@
   backdrop-filter: blur(18px);
 }
 
-/* The curves of red light behind the Akmē skin. */
+/* The curves of red light behind the Akmē skin. They stay still: the panels blur what is
+   behind them, and a moving backdrop would make them blur again on every frame. */
 .akme-backdrop {
   position: absolute;
   inset: 0;
@@ -1327,25 +1328,9 @@
 
 .akme-backdrop svg {
   position: absolute;
-  inset: -4%;
-  width: 108%;
-  height: 108%;
-  animation: akme-drift 60s ease-in-out infinite alternate;
-}
-
-@keyframes akme-drift {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-2%, 1.5%, 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .akme-backdrop svg {
-    animation: none;
-  }
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .bg-sample-akme {

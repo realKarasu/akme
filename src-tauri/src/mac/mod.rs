@@ -42,7 +42,6 @@ fn xml(s: &str) -> String {
     s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
 }
 
-/// Start at login through a per-user LaunchAgent.
 /// Luna, the app's name before Akmē: drops its login item and says whether it was there.
 pub fn forget_luna_autostart() -> bool {
     let Some(home) = std::env::var_os("HOME").filter(|h| !h.is_empty()) else { return false };
@@ -53,6 +52,7 @@ pub fn forget_luna_autostart() -> bool {
 /// Nothing to do on a Mac: the old Luna.app is a separate bundle the person can drag to the bin.
 pub fn remove_luna_install() {}
 
+/// Start at login through a per-user LaunchAgent.
 pub fn set_autostart(on: bool) -> Result<(), String> {
     let path = agent_path().ok_or("No home folder")?;
     if !on {

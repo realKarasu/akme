@@ -448,25 +448,38 @@ fn luna_dir() -> PathBuf {
 /// First start after the rename: copies Luna's folder (settings, presets, pointer files)
 /// when Akmē has no settings yet. Luna's folder stays, a pointer in use may still read from it.
 pub fn move_from_luna() -> bool {
-    let (old, new) = (luna_dir(), data_dir());
-    if new.join("settings.json").exists() || !old.join("settings.json").exists() {
-        return false;
-    }
-    copy_dir(&old, &new).is_ok()
+    copy_settings_folder(&luna_dir(), &data_dir())
 }
 
-fn copy_dir(from: &std::path::Path, to: &std::path::Path) -> std::io::Result<()> {
-    std::fs::create_dir_all(to)?;
-    for entry in std::fs::read_dir(from)? {
-        let entry = entry?;
-        let target = to.join(entry.file_name());
-        if entry.file_type()?.is_dir() {
-            copy_dir(&entry.path(), &target)?;
-        } else {
-            std::fs::copy(entry.path(), target)?;
+/// Copies `old` into `new` unless `new` already has settings. A file that cannot be copied
+/// (locked, unreadable) stays in `old` and the rest goes on. settings.json is copied last, so
+/// a start cut short copies again the next time. True once the settings are in `new`.
+fn copy_settings_folder(old: &std::path::Path, new: &std::path::Path) -> bool {
+    const SETTINGS: &str = "settings.json";
+    if new.join(SETTINGS).exists() || !old.join(SETTINGS).is_file() {
+        return false;
+    }
+    copy_dir(old, new, Some(SETTINGS));
+    std::fs::copy(old.join(SETTINGS), new.join(SETTINGS)).is_ok()
+}
+
+/// Copies files and folders, best effort. Links are left out, so nothing outside `from` is read.
+fn copy_dir(from: &std::path::Path, to: &std::path::Path, skip: Option<&str>) {
+    let Ok(entries) = std::fs::read_dir(from) else { return };
+    if std::fs::create_dir_all(to).is_err() {
+        return;
+    }
+    for entry in entries.flatten() {
+        let (Ok(kind), name) = (entry.file_type(), entry.file_name()) else { continue };
+        if skip.is_some_and(|s| name == s) {
+            continue;
+        }
+        if kind.is_dir() {
+            copy_dir(&entry.path(), &to.join(&name), None);
+        } else if kind.is_file() {
+            let _ = std::fs::copy(entry.path(), to.join(&name));
         }
     }
-    Ok(())
 }
 
 /// Brings settings saved by an older version up to date.
@@ -540,7 +553,8 @@ mod tests {
 
     #[test]
     fn luna_settings_move_to_the_akme_look() {
-        let s: Settings = serde_json::from_str(r##"{"version": 1, "tuningOn": false, "theme": {"skin": "terrain", "accent": "#9be37a"}}"##).unwrap();
+        let s: Settings =
+            serde_json::from_str(r##"{"version": 1, "tuningOn": false, "theme": {"skin": "terrain", "accent": "#9be37a"}}"##).unwrap();
         let s = upgrade(s);
         assert_eq!(s.version, VERSION);
         assert_eq!(s.theme.skin, "akme");
@@ -550,6 +564,87 @@ mod tests {
         assert_eq!(upgrade(custom).theme.background, "custom");
         let current: Settings = serde_json::from_str(r##"{"version": 2, "theme": {"skin": "terrain"}}"##).unwrap();
         assert_eq!(upgrade(current).theme.skin, "terrain");
+    }
+
+    /// An empty folder of its own under the temp folder, removed when dropped.
+    struct Scratch(PathBuf);
+
+    impl Scratch {
+        fn new(name: &str) -> Self {
+            let dir = std::env::temp_dir().join(format!("akme-test-{name}-{}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&dir);
+            std::fs::create_dir_all(&dir).unwrap();
+            Scratch(dir)
+        }
+    }
+
+    impl Drop for Scratch {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn write(path: &std::path::Path, text: &str) {
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, text).unwrap();
+    }
+
+    #[test]
+    fn luna_folder_is_copied_whole() {
+        let root = Scratch::new("whole");
+        let (old, new) = (root.0.join("Luna"), root.0.join("Akme"));
+        write(&old.join("settings.json"), "{}");
+        write(&old.join("game-look.json"), "[]");
+        write(&old.join("cursors").join("Arrow.cur"), "cur");
+        assert!(copy_settings_folder(&old, &new));
+        assert_eq!(std::fs::read_to_string(new.join("settings.json")).unwrap(), "{}");
+        assert_eq!(std::fs::read_to_string(new.join("game-look.json")).unwrap(), "[]");
+        assert_eq!(std::fs::read_to_string(new.join("cursors").join("Arrow.cur")).unwrap(), "cur");
+        assert!(old.join("settings.json").exists());
+    }
+
+    #[test]
+    fn existing_akme_settings_are_never_replaced() {
+        let root = Scratch::new("existing");
+        let (old, new) = (root.0.join("Luna"), root.0.join("Akme"));
+        write(&old.join("settings.json"), "luna");
+        write(&new.join("settings.json"), "akme");
+        assert!(!copy_settings_folder(&old, &new));
+        assert_eq!(std::fs::read_to_string(new.join("settings.json")).unwrap(), "akme");
+    }
+
+    #[test]
+    fn nothing_happens_without_luna() {
+        let root = Scratch::new("none");
+        let (old, new) = (root.0.join("Luna"), root.0.join("Akme"));
+        assert!(!copy_settings_folder(&old, &new));
+        assert!(!new.exists());
+    }
+
+    #[test]
+    fn a_copy_cut_short_starts_again() {
+        let root = Scratch::new("cut");
+        let (old, new) = (root.0.join("Luna"), root.0.join("Akme"));
+        write(&old.join("settings.json"), "{}");
+        write(&old.join("cursors").join("Arrow.cur"), "cur");
+        write(&new.join("cursors").join("Arrow.cur"), "half");
+        assert!(copy_settings_folder(&old, &new));
+        assert_eq!(std::fs::read_to_string(new.join("cursors").join("Arrow.cur")).unwrap(), "cur");
+        assert!(new.join("settings.json").exists());
+    }
+
+    #[test]
+    fn a_file_that_cannot_be_copied_does_not_stop_the_move() {
+        let root = Scratch::new("blocked");
+        let (old, new) = (root.0.join("Luna"), root.0.join("Akme"));
+        write(&old.join("settings.json"), "{}");
+        write(&old.join("presets.json"), "[]");
+        write(&old.join("zz-blocked.json"), "x");
+        // A folder where the file should land makes that one copy fail.
+        std::fs::create_dir_all(new.join("zz-blocked.json")).unwrap();
+        assert!(copy_settings_folder(&old, &new));
+        assert_eq!(std::fs::read_to_string(new.join("presets.json")).unwrap(), "[]");
+        assert!(new.join("settings.json").exists());
     }
 
     #[test]

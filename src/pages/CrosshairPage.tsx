@@ -190,7 +190,7 @@ export function CrosshairPage() {
           </button>
           {shareCode && <input className="input mono grow" readOnly value={shareCode} onFocus={(e) => e.target.select()} aria-label="Crosshair share code" />}
           <div className="code-import">
-            <input className="input" placeholder="Paste a AKME-X code" value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => e.key === "Enter" && code.trim() && importCode()} />
+            <input className="input" placeholder="Paste an AKME-X code" value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => e.key === "Enter" && code.trim() && importCode()} />
             <button type="button" className="btn" disabled={!code.trim()} onClick={importCode}>
               <Icon name="download" size={15} /> Load
             </button>

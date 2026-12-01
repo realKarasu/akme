@@ -143,7 +143,7 @@ export function PresetsPage() {
           <div className="code-import">
             <input
               className="input"
-              placeholder="Paste a AKME- share code"
+              placeholder="Paste an AKME- share code"
               value={code}
               onChange={(e) => setCode(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && code.trim() && importCode()}

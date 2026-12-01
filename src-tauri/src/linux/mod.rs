@@ -31,7 +31,8 @@ pub fn forget_luna_autostart() -> bool {
     entry_path().is_some_and(|p| std::fs::remove_file(p.with_file_name("luna.desktop")).is_ok())
 }
 
-/// Packages are replaced by the package manager, nothing to remove here.
+/// Nothing removed on Linux: the old luna package needs the package manager and root, and an
+/// old AppImage is a single file the person can delete.
 pub fn remove_luna_install() {}
 
 /// Quotes a path for the Exec key of a desktop entry.

@@ -243,7 +243,7 @@ export const api = {
       magnifier: true,
       gammaStrength: {},
       version: "0.9.1",
-      dataDir: "%APPDATA%\\Akmē",
+      dataDir: "%APPDATA%\\Akme",
       autostart: false,
       update: IDLE_UPDATE,
       platform: "windows",
