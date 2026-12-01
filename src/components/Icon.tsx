@@ -61,14 +61,20 @@ export function Icon({ name, size = 18, className }: { name: string; size?: numb
 /** The Akmē mark: a slanted red A with a cut instead of a crossbar. */
 export function AkmeLogo({ size = 26 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+    <svg width={size} height={size} viewBox="163 138 705 705" aria-hidden="true">
       <defs>
-        <linearGradient id="akme-mark" x1="0" y1="0" x2="0.6" y2="1">
-          <stop offset="0" stopColor="#ff4d5a" />
-          <stop offset="1" stopColor="#b3141e" />
+        <linearGradient id="akme-stroke" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stopColor="#ff4352" />
+          <stop offset="0.5" stopColor="#e3283a" />
+          <stop offset="1" stopColor="#ff6470" />
+        </linearGradient>
+        <linearGradient id="akme-leg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#6e0710" />
+          <stop offset="1" stopColor="#a01424" />
         </linearGradient>
       </defs>
-      <path d="M6 58 L31 6 H45 L54 58 H42 L40.4 47 H24.6 L19 58 Z M29.6 37 H39 L36.4 18.6 Z" fill="url(#akme-mark)" fillRule="evenodd" />
+      <path d="M540 535H708L848 768H662Z" fill="url(#akme-leg)" />
+      <path d="M183 768H380L802 212H606Z" fill="url(#akme-stroke)" />
     </svg>
   );
 }
