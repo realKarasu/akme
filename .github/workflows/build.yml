@@ -1,4 +1,4 @@
-# Builds Luna for macOS and Linux. The Windows build and the update signatures are made on
+# Builds Akmē for macOS and Linux. The Windows build and the update signatures are made on
 # the maintainer's machine by scripts/release.mjs, so the signing key never leaves it.
 name: Build macOS and Linux
 
@@ -67,7 +67,7 @@ jobs:
           mkdir -p out
           version=$(node -p "require('./package.json').version")
           if [ "${{ matrix.name }}" = macos ]; then
-            tar -czf "out/Luna_${version}_universal.app.tar.gz" -C "${{ matrix.bundle }}/macos" Luna.app
+            tar -czf "out/Akme_${version}_universal.app.tar.gz" -C "${{ matrix.bundle }}/macos" Akme.app
             cp "${{ matrix.bundle }}"/dmg/*.dmg out/
           else
             cp "${{ matrix.bundle }}"/appimage/*.AppImage out/
@@ -77,6 +77,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: luna-${{ matrix.name }}
+          name: akme-${{ matrix.name }}
           path: out/*
           if-no-files-found: error

@@ -61,7 +61,7 @@ pub fn monitor_in(list: Vec<MonitorInfo>, x: i32, y: i32) -> Option<MonitorInfo>
     list.into_iter().min_by_key(|m| m.distance2(x, y))
 }
 
-/// Sorts screens the way Luna shows them: primary first, then left to right.
+/// Sorts screens the way Akmē shows them: primary first, then left to right.
 pub fn sort(list: &mut [MonitorInfo]) {
     list.sort_by_key(|m| (!m.primary, m.x, m.y));
 }

@@ -23,7 +23,7 @@ use winreg::enums::HKEY_CURRENT_USER;
 use winreg::RegKey;
 
 const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
-const RUN_NAME: &str = "Luna";
+const RUN_NAME: &str = "Akme";
 
 /// Start with Windows through the per-user Run key.
 pub fn set_autostart(on: bool) -> Result<(), String> {
@@ -38,6 +38,27 @@ pub fn set_autostart(on: bool) -> Result<(), String> {
             Err(e) => Err(e.to_string()),
         }
     }
+}
+
+/// Luna, the app's name before Akmē: drops its Run entry and says whether it was there.
+pub fn forget_luna_autostart() -> bool {
+    RegKey::predef(HKEY_CURRENT_USER)
+        .open_subkey_with_flags(RUN_KEY, winreg::enums::KEY_ALL_ACCESS)
+        .and_then(|k| k.delete_value("Luna"))
+        .is_ok()
+}
+
+/// Removes the old Luna install (its shortcuts and its entry in the app list) with its own
+/// uninstaller, in the background. Settings live elsewhere and were copied before.
+pub fn remove_luna_install() {
+    let Some(local) = std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty()) else { return };
+    let dir = std::path::PathBuf::from(local).join("Luna");
+    let uninstaller = dir.join("uninstall.exe");
+    let ours = std::env::current_exe().ok().and_then(|e| e.parent().map(|p| p.to_path_buf()));
+    if !uninstaller.exists() || ours.as_deref() == Some(dir.as_path()) {
+        return;
+    }
+    let _ = std::process::Command::new(uninstaller).arg("/S").spawn();
 }
 
 pub fn autostart_enabled() -> bool {
@@ -57,7 +78,7 @@ pub fn note() -> Option<String> {
     None
 }
 
-/// Starts Luna again as administrator (Windows asks first). The caller then quits this copy.
+/// Starts Akmē again as administrator (Windows asks first). The caller then quits this copy.
 pub fn relaunch_admin(page: &str) -> Result<(), String> {
     use windows::core::{w, HSTRING};
     use windows::Win32::UI::Shell::ShellExecuteW;
@@ -69,12 +90,12 @@ pub fn relaunch_admin(page: &str) -> Result<(), String> {
     // Anything above 32 means it started. Five is a refused prompt.
     match done.0 as isize {
         n if n > 32 => Ok(()),
-        5 => Err("Windows did not get permission to start Luna as administrator.".into()),
-        n => Err(format!("Luna could not start as administrator (error {n}).")),
+        5 => Err("Windows did not get permission to start Akmē as administrator.".into()),
+        n => Err(format!("Akmē could not start as administrator (error {n}).")),
     }
 }
 
-/// Waits a few seconds for the copy of Luna that started this one to close.
+/// Waits a few seconds for the copy of Akmē that started this one to close.
 pub fn wait_for_exit(pid: u32) {
     use windows::Win32::Foundation::CloseHandle;
     use windows::Win32::System::Threading::{OpenProcess, WaitForSingleObject, PROCESS_SYNCHRONIZE};

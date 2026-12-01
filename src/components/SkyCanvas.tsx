@@ -1,10 +1,4 @@
 import { useEffect, useRef } from "react";
-import crescent from "../assets/sky-crescent.jpg";
-import nebula from "../assets/sky-nebula.jpg";
-
-/** The painted skies Nebula can show, by the `theme.background` value that picks them. */
-export const SKY_ART = { sky: crescent, nebula } as const;
-export type SkyArt = keyof typeof SKY_ART;
 
 interface Star {
   x: number;
@@ -15,10 +9,10 @@ interface Star {
 }
 
 /**
- * Night sky behind the Nebula skin: a painted picture that drifts very slowly,
- * tinted by the accent, with a thin layer of twinkling stars and the odd shooting star.
+ * Night sky behind the Nebula skin: a dark gradient tinted by the accent,
+ * with twinkling stars and the odd shooting star.
  */
-export function SkyCanvas({ art }: { art: SkyArt }) {
+export function SkyCanvas() {
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -39,8 +33,7 @@ export function SkyCanvas({ art }: { art: SkyArt }) {
       c.width = Math.max(1, Math.round(w * dpr));
       c.height = Math.max(1, Math.round(h * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // The picture already holds the dense star field; these only add a little life.
-      const count = Math.round((w * h) / 26000);
+      const count = Math.round((w * h) / 9000);
       let seed = 7;
       const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
       stars = Array.from({ length: count }, () => ({
@@ -101,7 +94,7 @@ export function SkyCanvas({ art }: { art: SkyArt }) {
 
   return (
     <>
-      <div className="sky-art" style={{ backgroundImage: `url(${SKY_ART[art]})` }} aria-hidden="true" />
+      <div className="sky-art" aria-hidden="true" />
       <div className="sky-tint" aria-hidden="true" />
       <canvas ref={canvas} className="sky" aria-hidden="true" />
     </>

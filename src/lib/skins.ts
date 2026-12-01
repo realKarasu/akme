@@ -15,9 +15,17 @@ export interface SkinInfo {
 
 export const SKINS: SkinInfo[] = [
   {
+    id: "akme",
+    name: "Akmē",
+    blurb: "Black and deep red, curves of red light, the Akmē look",
+    accent: "#ff4d5a",
+    accents: ["#ff4d5a", "#ffb3b6", "#f5e9ea"],
+    sample: ["#0b0b0f", "#15111a", "#f5e9ea", "#9a8a8d"],
+  },
+  {
     id: "nebula",
     name: "Nebula",
-    blurb: "Night sky, glass panels, the original look",
+    blurb: "Night sky, glass panels, the look from the Luna days",
     accent: "#a86dff",
     accents: [],
     sample: ["#0d0a16", "#1d1433", "#f3f1f8", "#8a8499"],

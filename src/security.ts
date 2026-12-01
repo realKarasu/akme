@@ -1,4 +1,4 @@
-// Fonts and styles for the static "Is Luna safe?" page.
+// Fonts and styles for the static "Is Akmē safe?" page.
 import "@fontsource/hanken-grotesk/400.css";
 import "@fontsource/hanken-grotesk/600.css";
 import "@fontsource/hanken-grotesk/700.css";

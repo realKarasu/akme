@@ -68,12 +68,13 @@ export function encodeShare(p: SharePayload): string {
   bytes.push(name.length, ...name);
   const crc = crc16([letter.charCodeAt(0), ...bytes]);
   bytes.push(crc >> 8, crc & 0xff);
-  return `LUNA-${letter}-${b64urlEncode(bytes)}`;
+  return `AKME-${letter}-${b64urlEncode(bytes)}`;
 }
 
 export function decodeShare(code: string): SharePayload {
   const clean = code.replace(/\s+/g, "");
-  if (!/^luna-/i.test(clean)) throw new Error("This is not a Luna code (it should start with LUNA-).");
+  // Codes made before the rename start with LUNA- and still work.
+  if (!/^(akme|luna)-/i.test(clean)) throw new Error("This is not an Akmē code (it should start with AKME-).");
   const rest = clean.slice(5);
   const dash = rest.indexOf("-");
   if (dash !== 1) throw new Error("Unknown code type.");
@@ -85,7 +86,7 @@ export function decodeShare(code: string): SharePayload {
   const payload = bytes.slice(0, -2);
   const crc = (bytes[bytes.length - 2] << 8) | bytes[bytes.length - 1];
   if (crc16([letter.charCodeAt(0), ...payload]) !== crc) throw new Error("The code doesn't check out. Was it copied completely?");
-  if (payload[0] !== 1) throw new Error("This code comes from a newer version of Luna.");
+  if (payload[0] !== 1) throw new Error("This code comes from a newer version of Akmē.");
   const count = payload[1];
   const pos = { i: 2 };
   const values: number[] = [];

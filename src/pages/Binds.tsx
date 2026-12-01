@@ -37,7 +37,7 @@ export function BindsPage() {
 
   return (
     <div className="page">
-      <Panel title="Binds" subtitle="Click a key box, then press the key or mouse button (1 to 5) you want. Esc cancels. Keys work in game, even when Luna is in the background.">
+      <Panel title="Binds" subtitle="Click a key box, then press the key or mouse button (1 to 5) you want. Esc cancels. Keys work in game, even when Akmē is in the background.">
         <div className="bind-list">
           {line({ key: "zoom" }, "Ultra Zoom", "Hold to zoom into the middle of the screen.")}
           {line({ key: "nvg" }, "Night vision", "Hold for green or blue night vision.", settings.profile !== "rust" ? <Chip tone="warn">Rust profile only</Chip> : null)}

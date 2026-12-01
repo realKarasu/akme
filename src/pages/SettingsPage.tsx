@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useStore } from "../store";
 import { api, errorText, isTauri } from "../lib/backend";
 import { Panel, Row, Toggle } from "../components/ui";
-import { Icon, MoonLogo } from "../components/Icon";
+import { AkmeLogo, Icon } from "../components/Icon";
 import { gpuName, usesDriver, vendorLabel, vibranceSummary } from "../lib/gpu";
 import { osName } from "../lib/platform";
 
@@ -27,33 +27,33 @@ export function SettingsPage() {
   return (
     <div className="page">
       <Panel title="Startup and tray">
-        <Row title={`Start with ${os}`} desc="Luna opens when you sign in, so your screens are tuned right away.">
+        <Row title={`Start with ${os}`} desc="Akmē opens when you sign in, so your screens are tuned right away.">
           <Toggle on={info.autostart} label={`Start with ${os}`} onChange={autostart} />
         </Row>
         <Row title="Start minimized" desc="When started at sign-in, stay in the tray instead of opening the window.">
           <Toggle on={app.startMinimized} label="Start minimized" onChange={(v) => setApp({ startMinimized: v })} />
         </Row>
-        <Row title="Close to tray" desc="The close button hides Luna and keeps tuning running. Quit from the tray icon.">
+        <Row title="Close to tray" desc="The close button hides Akmē and keeps tuning running. Quit from the tray icon.">
           <Toggle on={app.closeToTray} label="Close to tray" onChange={(v) => setApp({ closeToTray: v })} />
         </Row>
       </Panel>
 
       <UpdatesPanel />
 
-      <Panel title="Your data" subtitle="Everything stays on this computer. Luna has no account and sends nothing about you anywhere.">
-        <Row title="Settings folder" desc={<span className="mono">{info.dataDir || "%APPDATA%\\Luna"}</span>}>
+      <Panel title="Your data" subtitle="Everything stays on this computer. Akmē has no account and sends nothing about you anywhere.">
+        <Row title="Settings folder" desc={<span className="mono">{info.dataDir || "%APPDATA%\\Akmē"}</span>}>
           <button type="button" className="btn" disabled={!isTauri} onClick={() => api.openDataDir()}>
             <Icon name="folder" size={15} /> Open
           </button>
         </Row>
-        <Row title="Quit Luna" desc="Puts every screen back to how it was, then closes.">
+        <Row title="Quit Akmē" desc="Puts every screen back to how it was, then closes.">
           <button type="button" className="btn danger" disabled={!isTauri} onClick={() => api.quit()}>
             <Icon name="power" size={15} /> Quit
           </button>
         </Row>
       </Panel>
 
-      <Panel title="Screens and graphics cards" subtitle="Found by Luna when it starts and again whenever the screens change.">
+      <Panel title="Screens and graphics cards" subtitle="Found by Akmē when it starts and again whenever the screens change.">
         {monitors.map((m) => (
           <Row
             key={m.id}
@@ -77,12 +77,12 @@ export function SettingsPage() {
 
       <Panel title="About">
         <div className="about">
-          <MoonLogo size={56} />
+          <AkmeLogo size={56} />
           <div>
-            <h2 className="about-name">Luna</h2>
+            <h2 className="about-name">Akmē</h2>
             <p className="muted">Version {info.version}</p>
             <p className="small">
-              Free and open source under the MIT licence. Luna is an independent project and is not affiliated with any other display tuning product.
+              Free and open source under the MIT licence. Akmē is an independent project and is not affiliated with any other display tuning product.
             </p>
             <p className="muted small">
               Graphics card features:{" "}
@@ -90,7 +90,7 @@ export function SettingsPage() {
               {info.magnifier ? "available." : win ? "not available." : "Windows only."}
             </p>
             <a className="btn small" href="./security.html">
-              <Icon name="info" size={14} /> Is Luna safe?
+              <Icon name="info" size={14} /> Is Akmē safe?
             </a>
           </div>
         </div>
@@ -117,7 +117,7 @@ function UpdatesPanel() {
     try {
       const st = await api.updateCheck();
       setInfo({ update: st });
-      if (st.state === "latest") toast("Luna is up to date", "good");
+      if (st.state === "latest") toast("Akmē is up to date", "good");
       if (st.state === "ready") toast(`Version ${st.version} is ready`, "good");
       if (st.state === "error") toast("Could not reach the update page", "bad");
     } catch (e) {
@@ -137,23 +137,23 @@ function UpdatesPanel() {
       status = `Downloading version ${u.version} (${Math.round(u.progress * 100)} %)`;
       break;
     case "ready":
-      status = `Version ${u.version} is downloaded. It installs when Luna quits, or now with Restart.`;
+      status = `Version ${u.version} is downloaded. It installs when Akmē quits, or now with Restart.`;
       break;
     case "latest":
       status = `Up to date, checked at ${checkedText(u.checkedAt)}`;
       break;
     case "error":
-      status = "The update page could not be reached. Luna tries again later.";
+      status = "The update page could not be reached. Akmē tries again later.";
       break;
     default:
       status = auto
-        ? "Luna looks for a new version a few seconds after it starts, then every 6 hours."
+        ? "Akmē looks for a new version a few seconds after it starts, then every 6 hours."
         : "Automatic updates are off. Use Check now to look for a new version.";
   }
   const working = busy || u.state === "checking" || u.state === "downloading";
 
   return (
-    <Panel title="Updates" subtitle="New versions come from the project's GitHub page and are checked against Luna's signature before they install.">
+    <Panel title="Updates" subtitle="New versions come from the project's GitHub page and are checked against Akmē's signature before they install.">
       <Row
         title="Automatic updates"
         desc="Installs new versions by itself. Your settings, presets and binds stay as they are."

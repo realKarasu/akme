@@ -1275,3 +1275,88 @@
   justify-content: space-between;
   font-size: 10px;
 }
+
+/* Akmē: black, deep red and one bright red, curves of red light behind the panels. */
+:root[data-skin="akme"] {
+  --bg: #0b0b0f;
+  --chrome: rgba(11, 11, 15, 0.72);
+  --surface: rgba(20, 16, 22, 0.82);
+  --raised: #1e171d;
+  --head: #f5e9ea;
+  --text: #c9b9bb;
+  --muted: #9a8a8d;
+  --line: rgba(245, 233, 234, 0.07);
+  --line-2: rgba(245, 233, 234, 0.13);
+  --glass: rgba(245, 233, 234, 0.03);
+  --on-accent: #0b0b0f;
+  --good: #8fcfa4;
+  --bad: #ff8a93;
+  --warn: #f0c27a;
+  --font: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --display: "Sora", "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, monospace;
+  --r-panel: 14px;
+  --r-ctl: 8px;
+}
+
+[data-skin="akme"] .brand-name {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+[data-skin="akme"] .titlebar,
+[data-skin="akme"] .sidebar,
+[data-skin="akme"] .statusbar,
+[data-skin="akme"] .panel,
+[data-skin="akme"] .hero,
+[data-skin="akme"] .tweak {
+  backdrop-filter: blur(18px);
+}
+
+/* The curves of red light behind the Akmē skin. */
+.akme-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 70% at 100% 0%, rgba(126, 13, 18, 0.55), transparent 70%),
+    radial-gradient(70% 60% at 0% 100%, rgba(42, 10, 13, 0.9), transparent 75%),
+    #0b0b0f;
+}
+
+.akme-backdrop svg {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  animation: akme-drift 60s ease-in-out infinite alternate;
+}
+
+@keyframes akme-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-2%, 1.5%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .akme-backdrop svg {
+    animation: none;
+  }
+}
+
+.bg-sample-akme {
+  background:
+    linear-gradient(160deg, transparent 52%, rgba(255, 77, 90, 0.9) 54%, transparent 57%),
+    radial-gradient(90% 70% at 100% 0%, rgba(126, 13, 18, 0.7), transparent 70%),
+    #0b0b0f;
+}
+
+.bg-sample-sky {
+  background:
+    radial-gradient(80% 60% at 75% 10%, #2a1d4a, transparent 70%),
+    #0b0a14;
+}

@@ -1,6 +1,6 @@
 //! AMD saturation through the AMD Display Library, loaded at run time from
 //! atiadlxx.dll (or atiadlxy.dll) in System32. Nothing is linked: on a PC
-//! without an AMD driver, or if any call fails, Luna uses the colour matrix.
+//! without an AMD driver, or if any call fails, Akmē uses the colour matrix.
 
 use crate::vibrance::{VibranceBackend, VibranceRange};
 use std::ffi::c_void;
@@ -141,7 +141,7 @@ impl AdlLib {
     /// Loads ADL and creates a context. None when there is no AMD driver.
     pub fn load() -> Option<Arc<AdlLib>> {
         unsafe {
-            // Only the copies in System32, never a file placed next to Luna.
+            // Only the copies in System32, never a file placed next to Akmē.
             let lib = LoadLibraryExW(w!("atiadlxx.dll"), None, LOAD_LIBRARY_SEARCH_SYSTEM32)
                 .or_else(|_| LoadLibraryExW(w!("atiadlxy.dll"), None, LOAD_LIBRARY_SEARCH_SYSTEM32))
                 .ok()?;

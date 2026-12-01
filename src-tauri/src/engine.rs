@@ -86,7 +86,7 @@ struct Wheel {
 #[serde(default)]
 struct RestoreFile {
     ramps: HashMap<String, Vec<Vec<u16>>>,
-    /// Each monitor's driver vibrance level before Luna changed it.
+    /// Each monitor's driver vibrance level before Akmē changed it.
     driver_vibrance: HashMap<String, i32>,
 }
 
@@ -283,7 +283,7 @@ impl Engine {
             ticks: 0,
         };
         e.detect_vibrance(false);
-        // After a crash, the drivers still hold Luna's levels: put back the saved
+        // After a crash, the drivers still hold Akmē's levels: put back the saved
         // originals and keep treating them as the originals.
         if let Some(prev) = &previous {
             for (id, level) in &prev.driver_vibrance {
@@ -358,14 +358,14 @@ impl Engine {
         }
     }
 
-    /// The vibrance range every monitor's driver can show, in Luna percent.
+    /// The vibrance range every monitor's driver can show, in Akmē percent.
     fn vib_cover(&self) -> Option<(f64, f64)> {
         let covers: Vec<Option<(f64, f64)>> =
             self.monitors.iter().map(|m| self.vib.get(&m.id).map(|s| s.backend.range().covers())).collect();
         vibrance::common_cover(&covers)
     }
 
-    /// Every driver back to the level it had before Luna.
+    /// Every driver back to the level it had before Akmē.
     fn restore_vibrance(&mut self) {
         for slot in self.vib.values_mut() {
             let o = slot.backend.original();
@@ -756,7 +756,7 @@ impl Engine {
         match e {
             HookEvent::Down(vk) => {
                 if self.recording {
-                    // A left click while recording is a click in Luna's own window
+                    // A left click while recording is a click in Akmē's own window
                     // (Cancel, another box). Mouse 1 is offered as a button instead.
                     if vk == 1 {
                         return;
@@ -779,8 +779,8 @@ impl Engine {
                     self.toggle_crosshair();
                     return;
                 }
-                // Mouse binds do nothing while you click around in Luna itself.
-                if vk <= 6 && window::luna_in_front() {
+                // Mouse binds do nothing while you click around in Akmē itself.
+                if vk <= 6 && window::akme_in_front() {
                     return;
                 }
                 let b = self.settings.binds.clone();

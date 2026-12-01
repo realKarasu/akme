@@ -11,7 +11,7 @@ import { Icon } from "../components/Icon";
 import { gpuName, vendorLabel, vibranceNote } from "../lib/gpu";
 import { osName } from "../lib/platform";
 
-const PIC_KEY = "luna-preview-picture-2";
+const PIC_KEY = "akme-preview-picture-2";
 
 export function DisplayPage() {
   const { settings, monitors, info, update, replace, toast } = useStore();
@@ -125,7 +125,7 @@ export function DisplayPage() {
               </div>
               {strength !== undefined && strength < 0.995 && (
                 <p className="note warn">
-                  Windows limits how far a screen curve can go without admin rights. Luna applies {Math.round(strength * 100)}% of this curve on{" "}
+                  Windows limits how far a screen curve can go without admin rights. Akmē applies {Math.round(strength * 100)}% of this curve on{" "}
                   {mon?.label ?? "this screen"}.
                 </p>
               )}
@@ -203,7 +203,7 @@ export function DisplayPage() {
                   className={`strip-card ${settings.activeGamma[monId] === p.id ? "active" : ""}`}
                   onClick={() => update((s) => applyGamma(s, p, monId))}
                 >
-                  <Thumb look={{ tone: p.tone, color: NEUTRAL_COLOR }} picture="night" width={150} height={84} />
+                  <Thumb look={{ tone: p.tone, color: NEUTRAL_COLOR }} picture="rob-run" width={150} height={84} />
                   <span>{p.name}</span>
                 </button>
               ))

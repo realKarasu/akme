@@ -95,7 +95,7 @@ fn open_state(_first: bool) -> Option<DeviceState> {
 
 pub fn start(tx: Sender<HookEvent>) {
     std::thread::Builder::new()
-        .name("luna-input".into())
+        .name("akme-input".into())
         .spawn(move || {
             let mut first = true;
             let state = loop {

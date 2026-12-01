@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Permissions for Luna's main window and overlays",
+  "description": "Permissions for Akmē's main window and overlays",
   "windows": ["main", "crosshair", "wheel", "fps"],
   "permissions": [
     "core:default",

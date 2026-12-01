@@ -1,8 +1,8 @@
 {
-  "name": "luna",
+  "name": "akme",
   "private": true,
   "version": "0.9.1",
-  "description": "Luna: per-screen display tuning, crosshair overlay and Windows gaming tweaks",
+  "description": "Akmē: per-screen display tuning, crosshair overlay and Windows gaming tweaks",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -21,6 +21,8 @@
     "@fontsource/ibm-plex-sans": "^5.3.0",
     "@fontsource/instrument-sans": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.1.0",
+    "@fontsource/sora": "^5.3.0",
+    "@fontsource/space-grotesk": "^5.3.0",
     "@fontsource/unbounded": "^5.1.0",
     "@tauri-apps/api": "^2.1.0",
     "react": "^18.3.1",

@@ -242,8 +242,8 @@ export function GamesPage() {
             {fps.enabled && fps.showFps && fpsState === "needsAdmin" && (
               <div className="games-admin">
                 <div className="row-text">
-                  <div className="row-title">Luna needs administrator to count frames</div>
-                  <div className="muted small">Windows only shares frame timings with programs run as administrator. Luna opens again on this page. PC details work without it.</div>
+                  <div className="row-title">Akmē needs administrator to count frames</div>
+                  <div className="muted small">Windows only shares frame timings with programs run as administrator. Akmē opens again on this page. PC details work without it.</div>
                 </div>
                 <button type="button" className="btn small" disabled={busy === "admin"} onClick={restartAdmin}>
                   Restart as administrator
@@ -322,7 +322,7 @@ export function GamesPage() {
         <div className="zoom-side">
           <Panel
             title="Game profiles"
-            subtitle="When the game starts, Luna sets its look and screen mode. When it closes, everything goes back."
+            subtitle="When the game starts, Akmē sets its look and screen mode. When it closes, everything goes back."
             right={active ? <Chip tone="good">Playing {active.name}</Chip> : <Chip>No game running</Chip>}
           >
             <div className="games-add">

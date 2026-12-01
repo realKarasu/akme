@@ -3,6 +3,7 @@ import type { Page, Theme } from "./types";
 import { StoreProvider, useStore } from "./store";
 import { api, isTauri } from "./lib/backend";
 import { SkyCanvas } from "./components/SkyCanvas";
+import { AkmeBackdrop } from "./components/AkmeBackdrop";
 import { Sidebar, StatusBar, TitleBar, Toasts, pageLabel } from "./components/Chrome";
 import { HelpList } from "./components/Help";
 import { Icon } from "./components/Icon";
@@ -104,7 +105,7 @@ function HelpSheet({ page, open, onClose }: { page: Page; open: boolean; onClose
           <div className="help-sheet-head">
             <div>
               <h2>Questions</h2>
-              <p className="muted small">{own === general ? "How Luna works." : `About the ${pageLabel(page)} page.`}</p>
+              <p className="muted small">{own === general ? "How Akmē works." : `About the ${pageLabel(page)} page.`}</p>
             </div>
             <button type="button" className="icon-btn" aria-label="Close" onClick={onClose}>
               <Icon name="close" size={16} />
@@ -113,7 +114,7 @@ function HelpSheet({ page, open, onClose }: { page: Page; open: boolean; onClose
           <HelpList items={own} />
           {own !== general && (
             <>
-              <h3 className="help-sheet-more">About Luna</h3>
+              <h3 className="help-sheet-more">About Akmē</h3>
               <HelpList items={general} />
             </>
           )}
@@ -129,7 +130,7 @@ function Shell() {
   const [background, setBackground] = useState<string | null>(null);
   const [help, setHelp] = useState(false);
 
-  // After a restart as administrator, Luna opens on the page that asked for it.
+  // After a restart as administrator, Akmē opens on the page that asked for it.
   useEffect(() => {
     if (info.startPage) setPage(info.startPage as Page);
   }, [info.startPage]);
@@ -146,19 +147,22 @@ function Shell() {
   }, []);
 
   const custom = settings.theme.background === "custom" && background;
-  const nebula = skinInfo(settings.theme.skin).id === "nebula";
+  const skinId = skinInfo(settings.theme.skin).id;
+  const backdrop = skinId === "nebula" || skinId === "akme";
 
   return (
     <div className="app">
-      {nebula && (
+      {backdrop && (
         <div className="backdrop">
           {custom ? (
             <div
               className="custom-bg"
               style={{ backgroundImage: `url(${background})` }}
             />
+          ) : skinId === "akme" ? (
+            <AkmeBackdrop />
           ) : (
-            <SkyCanvas art={settings.theme.background === "nebula" ? "nebula" : "sky"} />
+            <SkyCanvas />
           )}
           <div className="backdrop-shade" />
         </div>

@@ -15,7 +15,7 @@ pub struct WindowInfo {
     /// Size of the picture inside the frame, in pixels.
     pub width: i32,
     pub height: i32,
-    /// Luna took its frame off (and can put it back).
+    /// Akmē took its frame off (and can put it back).
     pub borderless: bool,
     /// It has a title bar or a sizing frame right now.
     pub framed: bool,

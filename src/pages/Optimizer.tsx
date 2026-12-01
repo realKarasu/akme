@@ -59,7 +59,7 @@ export function OptimizerPage() {
             </Chip>
           </div>
           <p className="muted">
-            Windows settings that help games feel smoother. Luna remembers each setting before changing it, so Undo puts it back exactly. Only your own user settings
+            Windows settings that help games feel smoother. Akmē remembers each setting before changing it, so Undo puts it back exactly. Only your own user settings
             are touched, no admin rights needed.
           </p>
         </div>

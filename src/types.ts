@@ -64,7 +64,7 @@ export interface DisplayMode {
   hz: number;
 }
 
-/** What Luna changes while one game runs. Empty strings mean leave it as it is. */
+/** What Akmē changes while one game runs. Empty strings mean leave it as it is. */
 export interface GameProfile {
   exe: string;
   name: string;
@@ -140,7 +140,7 @@ export interface CursorRole {
 }
 
 export interface CursorStatus {
-  /** Luna's pointer is the one Windows shows. */
+  /** Akmē's pointer is the one Windows shows. */
   applied: boolean;
 }
 
@@ -158,7 +158,7 @@ export interface DebloatItem {
   /** False when this PC does not have it (app not installed, service missing). */
   available: boolean;
   needsAdmin: boolean;
-  /** Luna can put it back. Removed apps come back from the Microsoft Store. */
+  /** Akmē can put it back. Removed apps come back from the Microsoft Store. */
   reversible: boolean;
   /** What makes it show: "", "explorer", "signout" or "restart". */
   after: string;
@@ -167,7 +167,7 @@ export interface DebloatItem {
 export interface DebloatReport {
   items: DebloatItem[];
   admin: boolean;
-  /** How many changes Luna made and can undo. */
+  /** How many changes Akmē made and can undo. */
   changed: number;
 }
 
@@ -270,7 +270,7 @@ export interface Theme {
   skin: Skin;
 }
 
-export type Skin = "nebula" | "observatoire" | "calibration" | "terrain" | "studio";
+export type Skin = "akme" | "nebula" | "observatoire" | "calibration" | "terrain" | "studio";
 
 export interface Settings {
   version: number;
@@ -333,7 +333,7 @@ export interface AppState {
   optimizer: boolean;
   /** Something the user must know or do on this system, or null. */
   note: string | null;
-  /** The page to open first, after Luna restarted itself as administrator. */
+  /** The page to open first, after Akmē restarted itself as administrator. */
   startPage: string | null;
 }
 
@@ -373,7 +373,7 @@ export interface CleanItem {
   files: number;
   /** Ticked when the page opens. */
   suggested: boolean;
-  /** Only Luna running as administrator can clean it, and it does not right now. */
+  /** Only Akmē running as administrator can clean it, and it does not right now. */
   needsAdmin: boolean;
   /** Name of the open program that keeps some of these files in use. */
   open: string | null;

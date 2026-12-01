@@ -1,4 +1,4 @@
-//! Settings saved as JSON in Luna's data folder (see `data_dir`).
+//! Settings saved as JSON in Akmē's data folder (see `data_dir`).
 //! Every struct uses `#[serde(default)]` so older or partial files still load.
 
 use crate::color::ColorParams;
@@ -150,7 +150,7 @@ pub struct ScreenMode {
     pub mode: DisplayMode,
 }
 
-/// What Luna changes while one game runs. Everything goes back when it closes.
+/// What Akmē changes while one game runs. Everything goes back when it closes.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct GameProfile {
@@ -290,14 +290,14 @@ impl Default for CrosshairSettings {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Theme {
-    /// "sky" (crescent moon), "nebula" or "custom".
+    /// "sky" (the skin's own background) or "custom". Older files may say "nebula", read as "sky".
     pub background: String,
     pub accent: String,
     /// 0 to 100.
     pub effect: f64,
     pub font: String,
     pub radius: String,
-    /// Whole look: "nebula" (default), "observatoire", "calibration", "terrain" or "studio".
+    /// Whole look: "akme" (default), "nebula", "observatoire", "calibration", "terrain" or "studio".
     pub skin: String,
 }
 
@@ -305,11 +305,11 @@ impl Default for Theme {
     fn default() -> Self {
         Theme {
             background: "sky".into(),
-            accent: "#a86dff".into(),
+            accent: "#ff4d5a".into(),
             effect: 60.0,
             font: "hanken".into(),
             radius: "soft".into(),
-            skin: "nebula".into(),
+            skin: "akme".into(),
         }
     }
 }
@@ -330,7 +330,7 @@ impl Default for AppPrefs {
     }
 }
 
-/// The mouse pointer Luna draws for Windows.
+/// The mouse pointer Akmē draws for Windows.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct CursorSettings {
@@ -389,7 +389,7 @@ pub struct Settings {
 impl Default for Settings {
     fn default() -> Self {
         Settings {
-            version: 1,
+            version: VERSION,
             tuning_on: true,
             selected_monitor: String::new(),
             tones: HashMap::new(),
@@ -421,18 +421,66 @@ impl Default for Settings {
     }
 }
 
-/// `%APPDATA%\Luna` on Windows, `~/Library/Application Support/Luna` on macOS,
-/// `$XDG_CONFIG_HOME/luna` (or `~/.config/luna`) on Linux.
+/// `%APPDATA%\Akme` on Windows, `~/Library/Application Support/Akme` on macOS,
+/// `$XDG_CONFIG_HOME/akme` (or `~/.config/akme`) on Linux.
 pub fn data_dir() -> PathBuf {
     let var = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
     if cfg!(windows) {
-        return var("APPDATA").unwrap_or_else(std::env::temp_dir).join("Luna");
+        return var("APPDATA").unwrap_or_else(std::env::temp_dir).join("Akme");
     }
     let home = var("HOME").unwrap_or_else(std::env::temp_dir);
     if cfg!(target_os = "macos") {
-        return home.join("Library").join("Application Support").join("Luna");
+        return home.join("Library").join("Application Support").join("Akme");
     }
-    var("XDG_CONFIG_HOME").unwrap_or_else(|| home.join(".config")).join("luna")
+    var("XDG_CONFIG_HOME").unwrap_or_else(|| home.join(".config")).join("akme")
+}
+
+/// The settings format. 2: the app became Akmē, with its own look as the default.
+pub const VERSION: u32 = 2;
+
+/// Where Luna, the app's name before Akmē, kept its settings.
+fn luna_dir() -> PathBuf {
+    let dir = data_dir();
+    let name = if cfg!(any(windows, target_os = "macos")) { "Luna" } else { "luna" };
+    dir.with_file_name(name)
+}
+
+/// First start after the rename: copies Luna's folder (settings, presets, pointer files)
+/// when Akmē has no settings yet. Luna's folder stays, a pointer in use may still read from it.
+pub fn move_from_luna() -> bool {
+    let (old, new) = (luna_dir(), data_dir());
+    if new.join("settings.json").exists() || !old.join("settings.json").exists() {
+        return false;
+    }
+    copy_dir(&old, &new).is_ok()
+}
+
+fn copy_dir(from: &std::path::Path, to: &std::path::Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(to)?;
+    for entry in std::fs::read_dir(from)? {
+        let entry = entry?;
+        let target = to.join(entry.file_name());
+        if entry.file_type()?.is_dir() {
+            copy_dir(&entry.path(), &target)?;
+        } else {
+            std::fs::copy(entry.path(), target)?;
+        }
+    }
+    Ok(())
+}
+
+/// Brings settings saved by an older version up to date.
+fn upgrade(mut s: Settings) -> Settings {
+    if s.version < 2 {
+        // Luna to Akmē: the new look, unless the person had picked a picture of their own.
+        s.theme.skin = "akme".into();
+        s.theme.accent = "#ff4d5a".into();
+        if s.theme.background != "custom" {
+            s.theme.background = "sky".into();
+        }
+    }
+    s.version = VERSION;
+    s
 }
 
 pub fn settings_path() -> PathBuf {
@@ -441,7 +489,7 @@ pub fn settings_path() -> PathBuf {
 
 pub fn load() -> Settings {
     match std::fs::read_to_string(settings_path()) {
-        Ok(text) => serde_json::from_str(&text).unwrap_or_else(|_| {
+        Ok(text) => serde_json::from_str(&text).map(upgrade).unwrap_or_else(|_| {
             // Keep the broken file for the person to inspect, start fresh.
             let _ = std::fs::rename(settings_path(), data_dir().join("settings.broken.json"));
             Settings::default()
@@ -483,11 +531,25 @@ mod tests {
         assert!(!s.tuning_on);
         assert_eq!(s.theme.accent, "#ff0000");
         assert_eq!(s.theme.font, "hanken");
-        assert_eq!(s.theme.skin, "nebula");
+        assert_eq!(s.theme.skin, "akme");
         assert_eq!(s.binds.wheel.as_ref().map(|b| b.vk), Some(0x76));
         assert_eq!(s.borderless.fit.mode, "stay");
         assert!(s.borderless.games.is_empty());
         assert!(s.binds.borderless.is_none());
+    }
+
+    #[test]
+    fn luna_settings_move_to_the_akme_look() {
+        let s: Settings = serde_json::from_str(r##"{"version": 1, "tuningOn": false, "theme": {"skin": "terrain", "accent": "#9be37a"}}"##).unwrap();
+        let s = upgrade(s);
+        assert_eq!(s.version, VERSION);
+        assert_eq!(s.theme.skin, "akme");
+        assert_eq!(s.theme.accent, "#ff4d5a");
+        assert!(!s.tuning_on);
+        let custom: Settings = serde_json::from_str(r##"{"version": 1, "theme": {"background": "custom"}}"##).unwrap();
+        assert_eq!(upgrade(custom).theme.background, "custom");
+        let current: Settings = serde_json::from_str(r##"{"version": 2, "theme": {"skin": "terrain"}}"##).unwrap();
+        assert_eq!(upgrade(current).theme.skin, "terrain");
     }
 
     #[test]

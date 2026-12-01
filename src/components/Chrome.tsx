@@ -2,7 +2,7 @@ import type { Page } from "../types";
 import { useStore } from "../store";
 import { api, errorText, isTauri, windowAction } from "../lib/backend";
 import { vendorLabel, vibranceSummary } from "../lib/gpu";
-import { Icon, MoonLogo } from "./Icon";
+import { AkmeLogo, Icon } from "./Icon";
 
 export function TitleBar({ onHelp }: { onHelp: () => void }) {
   const { settings, info, toast } = useStore();
@@ -11,9 +11,9 @@ export function TitleBar({ onHelp }: { onHelp: () => void }) {
   return (
     <header className="titlebar" data-tauri-drag-region>
       <div className="brand" data-tauri-drag-region>
-        <MoonLogo size={24} />
+        <AkmeLogo size={22} />
         <span className="brand-name" data-tauri-drag-region>
-          Luna
+          Akmē
         </span>
         <span className="chip version" data-tauri-drag-region>
           v{info.version}
@@ -31,7 +31,7 @@ export function TitleBar({ onHelp }: { onHelp: () => void }) {
           <button
             type="button"
             className="chip accent update-chip"
-            title={`Version ${info.update.version} is downloaded. It also installs by itself when Luna quits.`}
+            title={`Version ${info.update.version} is downloaded. It also installs by itself when Akmē quits.`}
             onClick={restart}
           >
             <Icon name="download" size={13} /> Restart to update
@@ -66,7 +66,7 @@ const MENU: { id: Page; label: string; icon: string }[] = [
 ];
 const WINDOWS_ONLY: Page[] = ["zoom", "borderless", "games", "clean", "debloat", "cursor"];
 /** The name of a page, as the menu shows it. */
-export const pageLabel = (page: Page) => [...MENU, ...GENERAL].find((m) => m.id === page)?.label ?? "Luna";
+export const pageLabel = (page: Page) => [...MENU, ...GENERAL].find((m) => m.id === page)?.label ?? "Akmē";
 const GENERAL: { id: Page; label: string; icon: string }[] = [
   { id: "binds", label: "Binds", icon: "binds" },
   { id: "theme", label: "Theme", icon: "theme" },

@@ -1,8 +1,8 @@
-//! The mouse pointer: Luna draws the pointer shapes, this writes them as .cur files in
-//! %APPDATA%\Luna\cursors and tells Windows to use them, for this user only.
+//! The mouse pointer: Akmē draws the pointer shapes, this writes them as .cur files in
+//! %APPDATA%\Akme\cursors and tells Windows to use them, for this user only.
 //!
 //! What Windows had before (the pointer files and the pointer size) goes to
-//! %APPDATA%\Luna\cursor-backup.json the first time, and "Windows pointer" puts it back.
+//! %APPDATA%\Akme\cursor-backup.json the first time, and "Windows pointer" puts it back.
 
 use crate::settings::{data_dir, write_json_atomic};
 use base64::Engine;
@@ -21,7 +21,7 @@ const ACCESSIBILITY: &str = r"Software\Microsoft\Accessibility";
 /// Sets the pointer size the way the Settings app does. Not in the Windows headers.
 const SPI_SETCURSORSIZE: u32 = 0x2029;
 
-/// The pointer shapes Luna draws, by their name in the registry. The busy pointers stay the
+/// The pointer shapes Akmē draws, by their name in the registry. The busy pointers stay the
 /// Windows ones: they are animated.
 pub const ROLES: [&str; 10] = ["Arrow", "Hand", "IBeam", "Crosshair", "SizeWE", "SizeNS", "SizeNWSE", "SizeNESW", "SizeAll", "No"];
 
@@ -46,7 +46,7 @@ pub struct CursorRole {
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CursorStatus {
-    /// Windows uses Luna's pointer right now.
+    /// Windows uses Akmē's pointer right now.
     pub applied: bool,
 }
 
@@ -93,7 +93,7 @@ fn read_saved(key: &RegKey, name: &str) -> SavedValue {
     SavedValue { name: name.into(), text: key.get_value::<String, _>(name).ok(), expand }
 }
 
-/// The text values Luna changes: every shape and the scheme name (the default value).
+/// The text values Akmē changes: every shape and the scheme name (the default value).
 fn saved_names() -> impl Iterator<Item = &'static str> {
     ROLES.into_iter().chain([""])
 }
@@ -184,7 +184,7 @@ pub fn status() -> CursorStatus {
 /// Writes the pointer files and makes Windows use them at `size` pixels (32 to 256).
 pub fn apply(roles: &[CursorRole], size: u32) -> Result<CursorStatus, String> {
     let dir = cursor_dir();
-    std::fs::create_dir_all(&dir).map_err(|e| format!("Luna could not make its pointer folder: {e}"))?;
+    std::fs::create_dir_all(&dir).map_err(|e| format!("Akmē could not make its pointer folder: {e}"))?;
     let mut files = Vec::new();
     for role in roles {
         let Some(name) = ROLES.iter().find(|r| **r == role.role) else { continue };
@@ -194,7 +194,7 @@ pub fn apply(roles: &[CursorRole], size: u32) -> Result<CursorStatus, String> {
             images.push((img.size, img.hot_x, img.hot_y, rgba));
         }
         let path = dir.join(format!("{name}.cur"));
-        std::fs::write(&path, cur_file(&images)?).map_err(|e| format!("Luna could not write {}: {e}", path.display()))?;
+        std::fs::write(&path, cur_file(&images)?).map_err(|e| format!("Akmē could not write {}: {e}", path.display()))?;
         files.push((*name, path));
     }
     if files.is_empty() {
@@ -202,7 +202,7 @@ pub fn apply(roles: &[CursorRole], size: u32) -> Result<CursorStatus, String> {
     }
 
     let key = key()?;
-    // The first time only: later the registry already holds Luna's files.
+    // The first time only: later the registry already holds Akmē's files.
     if !backup_path().exists() {
         let backup = Backup {
             values: saved_names().map(|n| read_saved(&key, n)).collect(),
@@ -213,12 +213,12 @@ pub fn apply(roles: &[CursorRole], size: u32) -> Result<CursorStatus, String> {
                 .ok()
                 .and_then(|k| k.get_value::<u32, _>("CursorSize").ok()),
         };
-        write_json_atomic(&backup_path(), &backup).map_err(|e| format!("Luna could not save your current pointer: {e}"))?;
+        write_json_atomic(&backup_path(), &backup).map_err(|e| format!("Akmē could not save your current pointer: {e}"))?;
     }
     for (name, path) in &files {
         set_path(&key, name, &path.to_string_lossy())?;
     }
-    let _ = key.set_value("", &"Luna");
+    let _ = key.set_value("", &"Akme");
     let _ = key.set_value("Scheme Source", &1u32);
     reload();
     let size = size.clamp(32, 256);
@@ -230,7 +230,7 @@ pub fn apply(roles: &[CursorRole], size: u32) -> Result<CursorStatus, String> {
     Ok(status())
 }
 
-/// Puts back the pointer Windows had before Luna changed it.
+/// Puts back the pointer Windows had before Akmē changed it.
 pub fn reset() -> Result<CursorStatus, String> {
     let Some(backup) = std::fs::read_to_string(backup_path()).ok().and_then(|t| serde_json::from_str::<Backup>(&t).ok()) else {
         let _ = std::fs::remove_file(backup_path());
@@ -279,7 +279,7 @@ mod tests {
     #[test]
     #[ignore]
     fn pointer_round_trip_here() {
-        assert!(!status().applied, "Luna's pointer is already in use, reset it first");
+        assert!(!status().applied, "Akmē's pointer is already in use, reset it first");
         let read = || {
             let k = key().unwrap();
             let mut v: Vec<(String, String)> = k.enum_values().filter_map(|r| r.ok()).map(|(n, d)| (n, format!("{d:?}"))).collect();

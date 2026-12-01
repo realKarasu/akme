@@ -11,7 +11,7 @@ export function ZoomPage() {
   const rec = useBindRecorder();
   const factor = settings.zoom.factor;
   const key = settings.binds.zoom;
-  const pic = refById("forest")?.url;
+  const pic = refById("rob-run")?.url;
   const setFactor = (v: number) => update((s) => ({ ...s, zoom: { ...s.zoom, factor: v } }));
 
   const monitorOptions = [
@@ -40,7 +40,7 @@ export function ZoomPage() {
             <span className="zoom-factor">{factor.toFixed(1)}x</span>
           </div>
           {!info.magnifier && <p className="note warn">Windows magnification is not available on this PC, so the zoom cannot start.</p>}
-          <Row title="Key" desc="Hold it in game. Works while Luna is in the background.">
+          <Row title="Key" desc="Hold it in game. Works while Akmē is in the background.">
             <BindButton slot={{ key: "zoom" }} rec={rec} />
           </Row>
           <Row title="Screen" desc="The zoom stays centred on this screen.">

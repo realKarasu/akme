@@ -24,7 +24,7 @@ export function CrosshairPage() {
   const [slot, setSlot] = useState(0);
   const [stage, setStage] = useState<Stage>(() => {
     try {
-      const v = localStorage.getItem("luna.xhStage");
+      const v = localStorage.getItem("akme.xhStage");
       return STAGES.some((s) => s.value === v) ? (v as Stage) : "black";
     } catch {
       return "black";
@@ -33,7 +33,7 @@ export function CrosshairPage() {
   const pickStage = (v: Stage) => {
     setStage(v);
     try {
-      localStorage.setItem("luna.xhStage", v);
+      localStorage.setItem("akme.xhStage", v);
     } catch {
       /* the choice just does not stick */
     }
@@ -190,7 +190,7 @@ export function CrosshairPage() {
           </button>
           {shareCode && <input className="input mono grow" readOnly value={shareCode} onFocus={(e) => e.target.select()} aria-label="Crosshair share code" />}
           <div className="code-import">
-            <input className="input" placeholder="Paste a LUNA-X code" value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => e.key === "Enter" && code.trim() && importCode()} />
+            <input className="input" placeholder="Paste a AKME-X code" value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => e.key === "Enter" && code.trim() && importCode()} />
             <button type="button" className="btn" disabled={!code.trim()} onClick={importCode}>
               <Icon name="download" size={15} /> Load
             </button>

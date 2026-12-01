@@ -87,7 +87,7 @@ function Wheel() {
       })}
       <circle cx={C} cy={C} r={R_IN - 10} className="wheel-hub" />
       <text x={C} y={C - 4} textAnchor="middle" className="wheel-hub-title">
-        {sel ? sel.name : "Luna"}
+        {sel ? sel.name : "Akmē"}
       </text>
       <text x={C} y={C + 16} textAnchor="middle" className="wheel-hub-hint">
         {sel ? "release to apply" : "point to pick"}

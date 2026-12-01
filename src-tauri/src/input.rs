@@ -16,7 +16,7 @@ pub enum HookEvent {
 /// Set while the look wheel is open, so mouse moves are forwarded.
 pub static TRACK_MOUSE: AtomicBool = AtomicBool::new(false);
 
-/// True while Luna's main window has the keyboard focus.
+/// True while Akmē's main window has the keyboard focus.
 pub static MAIN_FOCUSED: AtomicBool = AtomicBool::new(false);
 
 /// A readable name for a virtual-key code, when it has a fixed one.

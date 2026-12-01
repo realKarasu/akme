@@ -25,9 +25,9 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 
 const GONE: &str = "That window is closed.";
-const ADMIN: &str = "This game runs as administrator, so Windows does not let Luna change its window. Start Luna as administrator too.";
+const ADMIN: &str = "This game runs as administrator, so Windows does not let Akmē change its window. Start Akmē as administrator too.";
 
-/// What a window looked like before Luna took its frame off.
+/// What a window looked like before Akmē took its frame off.
 struct Saved {
     style: isize,
     ex: isize,
@@ -212,7 +212,7 @@ pub fn apply(id: i64, fit: &Fit, monitors: &[MonitorInfo]) -> Result<(), String>
         return Err(GONE.into());
     }
     if pid_of(h) == std::process::id() {
-        return Err("That is Luna itself.".into());
+        return Err("That is Akmē itself.".into());
     }
     let (style, ex) = unsafe { (GetWindowLongPtrW(h, GWL_STYLE), GetWindowLongPtrW(h, GWL_EXSTYLE)) };
     let first = !saved().contains_key(&raw);
@@ -248,10 +248,10 @@ pub fn apply(id: i64, fit: &Fit, monitors: &[MonitorInfo]) -> Result<(), String>
     Ok(())
 }
 
-/// Puts back the frame and place the window had before Luna changed it.
+/// Puts back the frame and place the window had before Akmē changed it.
 pub fn restore(id: i64) -> Result<(), String> {
     let raw = id as isize;
-    let s = saved().remove(&raw).ok_or("Luna has not changed this window.")?;
+    let s = saved().remove(&raw).ok_or("Akmē has not changed this window.")?;
     let h = hwnd(raw);
     if !alive(h) {
         return Err(GONE.into());

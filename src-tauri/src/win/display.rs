@@ -61,7 +61,7 @@ pub fn enumerate() -> Vec<MonitorInfo> {
     }
     screens::sort(&mut list);
     // `\\.\DISPLAY17` only counts how often Windows set up an output since install
-    // (driver updates, replugging), so screens are numbered in the order Luna shows them.
+    // (driver updates, replugging), so screens are numbered in the order Akmē shows them.
     for (n, m) in list.iter_mut().enumerate() {
         m.label = format!("Display {}", n + 1);
     }

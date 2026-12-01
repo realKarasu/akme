@@ -27,7 +27,7 @@ function FpsOverlay() {
     };
   }, []);
 
-  // Nothing is drawn before the first reading: Luna sends the look with it.
+  // Nothing is drawn before the first reading: Akmē sends the look with it.
   if (!frame) return null;
   const { look, ...reading } = frame;
   return (

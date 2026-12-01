@@ -1,5 +1,5 @@
 //! The full-screen colour matrix and Ultra Zoom come from the Windows magnifier, which has no
-//! counterpart Luna can drive here. Hue, saturation and zoom are left alone; the app says so.
+//! counterpart Akmē can drive here. Hue, saturation and zoom are left alone; the app says so.
 
 pub fn start() {}
 

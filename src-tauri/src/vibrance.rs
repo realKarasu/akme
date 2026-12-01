@@ -1,9 +1,9 @@
 //! Vendor detection and the vibrance maths shared by every GPU backend.
 //! Pure code (no Windows calls), so it is unit tested on any machine.
 //!
-//! Luna's vibrance runs from 0 to 250 %, with 100 % meaning "no change". Each
+//! Akmē's vibrance runs from 0 to 250 %, with 100 % meaning "no change". Each
 //! driver has its own integer range and default. A backend reports that range
-//! together with the Luna percentages its minimum and maximum stand for; the
+//! together with the Akmē percentages its minimum and maximum stand for; the
 //! engine maps the slider onto it, and whatever the driver cannot reach is
 //! made up by the full-screen saturation matrix.
 
@@ -42,16 +42,16 @@ impl Vendor {
     }
 }
 
-/// A driver's vibrance range and what its ends mean in Luna percent.
+/// A driver's vibrance range and what its ends mean in Akmē percent.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct VibranceRange {
     pub min: i32,
     pub max: i32,
-    /// The driver's neutral level: Luna 100 %.
+    /// The driver's neutral level: Akmē 100 %.
     pub default: i32,
-    /// Luna percent reached at `min` (0 when the driver can desaturate, 100 when it cannot).
+    /// Akmē percent reached at `min` (0 when the driver can desaturate, 100 when it cannot).
     pub pct_min: f64,
-    /// Luna percent reached at `max` (usually 200).
+    /// Akmē percent reached at `max` (usually 200).
     pub pct_max: f64,
 }
 
@@ -80,7 +80,7 @@ impl VibranceRange {
         Some(VibranceRange { min, max, default, pct_min: pct(min).clamp(0.0, 100.0), pct_max: pct(max).max(100.0) })
     }
 
-    /// Driver level for a Luna percent. 100 % gives `default`; the percent is
+    /// Driver level for an Akmē percent. 100 % gives `default`; the percent is
     /// clamped to what the driver covers.
     pub fn level_for(&self, percent: f64) -> i32 {
         let p = if percent.is_finite() { percent } else { 100.0 }.clamp(self.pct_min, self.pct_max);
@@ -102,7 +102,7 @@ impl VibranceRange {
         (level.round() as i32).clamp(self.min, self.max)
     }
 
-    /// The Luna percents this driver can show by itself.
+    /// The Akmē percents this driver can show by itself.
     pub fn covers(&self) -> (f64, f64) {
         (self.pct_min, self.pct_max)
     }
@@ -117,7 +117,7 @@ pub trait VibranceBackend: Send {
     fn get(&mut self) -> Option<i32>;
     /// Writes a level; false when the driver refused.
     fn set(&mut self, level: i32) -> bool;
-    /// The level found when Luna took over this display.
+    /// The level found when Akmē took over this display.
     fn original(&self) -> i32;
     /// Makes `level` the one `restore` goes back to (crash recovery).
     fn set_original(&mut self, level: i32);
@@ -128,7 +128,7 @@ pub trait VibranceBackend: Send {
     }
 }
 
-/// The Luna percents every display's driver can reach. The colour matrix is
+/// The Akmē percents every display's driver can reach. The colour matrix is
 /// one full-screen filter, so it has to work the same on every screen: if one
 /// screen has no driver vibrance, the matrix does all the work everywhere.
 /// `None` means no screen has driver vibrance.
@@ -211,7 +211,7 @@ mod tests {
 
     #[test]
     fn amd_odd_ranges() {
-        // Max 300 with default 100 covers up to 300 %, so Luna's 250 % fits.
+        // Max 300 with default 100 covers up to 300 %, so Akmē's 250 % fits.
         let r = VibranceRange::amd(0, 300, 100).unwrap();
         assert_eq!(r.covers(), (0.0, 300.0));
         assert_eq!(r.level_for(250.0), 250);

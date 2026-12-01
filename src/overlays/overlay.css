@@ -77,7 +77,7 @@ body,
   font-size: 12px;
 }
 
-/* FPS counter: the window is 200 units wide and Luna scales it with the size setting,
+/* FPS counter: the window is 200 units wide and Akmē scales it with the size setting,
    so one unit is half a percent of its width. The rules are in components/fps.css. */
 .fps-window {
   --u: 0.5vw;

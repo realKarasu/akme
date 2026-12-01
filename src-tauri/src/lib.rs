@@ -1,7 +1,7 @@
-//! Luna: per-screen display tuning, a crosshair overlay and, on Windows, gaming tweaks.
+//! Akmē: per-screen display tuning, a crosshair overlay and, on Windows, gaming tweaks.
 //!
 //! The shared parts (engine, settings, gamma maths, updates) build everywhere; `plat` is the
-//! module for the system Luna was built for.
+//! module for the system Akmē was built for.
 
 pub mod color;
 pub mod gamma;
@@ -80,7 +80,7 @@ mod app {
         data_dir: String,
         autostart: bool,
         update: UpdateStatus,
-        /// The page to open first, when Luna restarted itself as administrator.
+        /// The page to open first, when Akmē restarted itself as administrator.
         start_page: Option<String>,
     }
 
@@ -220,7 +220,7 @@ mod app {
         plat::cursor::reset()
     }
 
-    /// Starts an elevated copy of Luna, then closes this one.
+    /// Starts an elevated copy of Akmē, then closes this one.
     #[tauri::command]
     async fn restart_admin(app: AppHandle, page: String) -> Result<(), String> {
         plat::relaunch_admin(&page)?;
@@ -318,7 +318,7 @@ mod app {
 
     #[tauri::command]
     async fn quit_app(app: AppHandle) {
-        quit_luna(&app);
+        quit_akme(&app);
     }
 
     #[tauri::command]
@@ -333,7 +333,7 @@ mod app {
         update::status()
     }
 
-    /// Installs the downloaded update and starts Luna again.
+    /// Installs the downloaded update and starts Akmē again.
     #[tauri::command]
     async fn update_install() -> Result<(), String> {
         shutdown();
@@ -353,8 +353,8 @@ mod app {
         }
     }
 
-    /// Every way out of Luna: screens back to normal, then a waiting update is installed.
-    fn quit_luna(app: &AppHandle) {
+    /// Every way out of Akmē: screens back to normal, then a waiting update is installed.
+    fn quit_akme(app: &AppHandle) {
         shutdown();
         update::install_pending_on_quit();
         app.exit(0);
@@ -372,7 +372,7 @@ mod app {
 
     fn overlay(app: &AppHandle, label: &str, page: &str, size: f64) -> Option<Overlay> {
         let builder = WebviewWindowBuilder::new(app, label, WebviewUrl::App(page.into()))
-            .title(format!("Luna {label}"))
+            .title(format!("Akmē {label}"))
             .transparent(true)
             .decorations(false)
             .shadow(false)
@@ -391,17 +391,17 @@ mod app {
     }
 
     fn build_tray(app: &AppHandle) -> tauri::Result<()> {
-        let open = MenuItem::with_id(app, "open", "Open Luna", true, None::<&str>)?;
+        let open = MenuItem::with_id(app, "open", "Open Akmē", true, None::<&str>)?;
         let tuning = CheckMenuItem::with_id(app, "tuning", "Tuning on", true, true, None::<&str>)?;
         let crosshair = CheckMenuItem::with_id(app, "crosshair", "Crosshair", true, false, None::<&str>)?;
         let reset = MenuItem::with_id(app, "reset", "Reset display", true, None::<&str>)?;
-        let quit = MenuItem::with_id(app, "quit", "Quit Luna", true, None::<&str>)?;
+        let quit = MenuItem::with_id(app, "quit", "Quit Akmē", true, None::<&str>)?;
         let sep1 = PredefinedMenuItem::separator(app)?;
         let sep2 = PredefinedMenuItem::separator(app)?;
         let menu = Menu::with_items(app, &[&open, &sep1, &tuning, &crosshair, &reset, &sep2, &quit])?;
 
-        let mut builder = TrayIconBuilder::with_id("luna")
-            .tooltip("Luna")
+        let mut builder = TrayIconBuilder::with_id("akme")
+            .tooltip("Akmē")
             .menu(&menu)
             .show_menu_on_left_click(false)
             .on_menu_event(|app, event| match event.id.as_ref() {
@@ -409,7 +409,7 @@ mod app {
                 "tuning" => post(EngineMsg::ToggleTuning),
                 "crosshair" => post(EngineMsg::ToggleCrosshair),
                 "reset" => post(EngineMsg::Reset),
-                "quit" => quit_luna(app),
+                "quit" => quit_akme(app),
                 _ => {}
             })
             .on_tray_icon_event(|tray, event| {
@@ -427,7 +427,7 @@ mod app {
         let tuning_item = tuning.clone();
         let crosshair_item = crosshair.clone();
         std::thread::Builder::new()
-            .name("luna-tray".into())
+            .name("akme-tray".into())
             .spawn(move || {
                 while let Ok(UiMsg::Tray { tuning, crosshair }) = ui_rx.recv() {
                     let _ = tuning_item.set_checked(tuning);
@@ -505,7 +505,15 @@ mod app {
                 build_tray(&handle)?;
                 let ui_tx = handle.state::<TraySender>().0.lock().map(|t| t.clone()).expect("tray channel");
 
+                // First start after the rename from Luna: bring its settings and autostart over.
+                let moved = settings::move_from_luna();
                 let settings = settings::load();
+                if plat::forget_luna_autostart() || (moved && settings.app.start_with_windows) {
+                    let _ = plat::set_autostart(true);
+                }
+                if moved {
+                    plat::remove_luna_install();
+                }
                 let start_hidden = autostarted && settings.app.start_minimized;
                 // Potato Mode left on by a run that did not quit cleanly goes off first.
                 plat::potato::recover();
@@ -528,7 +536,7 @@ mod app {
                 hooks::start(hook_tx);
                 let fwd = tx.clone();
                 std::thread::Builder::new()
-                    .name("luna-hook-forward".into())
+                    .name("akme-hook-forward".into())
                     .spawn(move || {
                         while let Ok(e) = hook_rx.recv() {
                             if fwd.send(EngineMsg::Hook(e)).is_err() {
@@ -537,13 +545,13 @@ mod app {
                         }
                     })?;
                 let tick = tx.clone();
-                std::thread::Builder::new().name("luna-tick".into()).spawn(move || loop {
+                std::thread::Builder::new().name("akme-tick".into()).spawn(move || loop {
                     std::thread::sleep(std::time::Duration::from_secs(1));
                     if tick.send(EngineMsg::Tick).is_err() {
                         break;
                     }
                 })?;
-                std::thread::Builder::new().name("luna-engine".into()).spawn(move || {
+                std::thread::Builder::new().name("akme-engine".into()).spawn(move || {
                     while let Ok(msg) = rx.recv() {
                         engine().handle(msg);
                     }
@@ -568,12 +576,12 @@ mod app {
                         api.prevent_close();
                         let _ = window.hide();
                     } else {
-                        quit_luna(window.app_handle());
+                        quit_akme(window.app_handle());
                     }
                 }
             })
             .build(tauri::generate_context!())
-            .expect("error while building Luna");
+            .expect("error while building Akmē");
 
         app.run(|_app, event| match event {
             RunEvent::ExitRequested { .. } | RunEvent::Exit => shutdown(),

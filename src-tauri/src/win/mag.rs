@@ -28,7 +28,7 @@ pub fn start() {
     let (tx, rx) = channel::<Cmd>();
     let (ready_tx, ready_rx) = channel::<bool>();
     std::thread::Builder::new()
-        .name("luna-magnifier".into())
+        .name("akme-magnifier".into())
         .spawn(move || {
             let ok = unsafe { MagInitialize().as_bool() };
             let _ = ready_tx.send(ok);

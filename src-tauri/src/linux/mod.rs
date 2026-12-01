@@ -23,8 +23,16 @@ fn entry_path() -> Option<PathBuf> {
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").filter(|v| !v.is_empty()).map(|h| PathBuf::from(h).join(".config")))?;
-    Some(base.join("autostart").join("luna.desktop"))
+    Some(base.join("autostart").join("akme.desktop"))
 }
+
+/// Luna, the app's name before Akmē: drops its autostart entry and says whether it was there.
+pub fn forget_luna_autostart() -> bool {
+    entry_path().is_some_and(|p| std::fs::remove_file(p.with_file_name("luna.desktop")).is_ok())
+}
+
+/// Packages are replaced by the package manager, nothing to remove here.
+pub fn remove_luna_install() {}
 
 /// Quotes a path for the Exec key of a desktop entry.
 fn quote(s: &str) -> String {
@@ -39,7 +47,7 @@ fn quote(s: &str) -> String {
     out
 }
 
-/// Start at login through `~/.config/autostart/luna.desktop`.
+/// Start at login through `~/.config/autostart/akme.desktop`.
 pub fn set_autostart(on: bool) -> Result<(), String> {
     let path = entry_path().ok_or("No home folder")?;
     if !on {
@@ -51,7 +59,7 @@ pub fn set_autostart(on: bool) -> Result<(), String> {
     }
     let exe = crate::unix::launcher()?;
     let entry = format!(
-        "[Desktop Entry]\nType=Application\nName=Luna\nComment=Display tuning for games\nExec={} --autostart\nTerminal=false\nX-GNOME-Autostart-enabled=true\n",
+        "[Desktop Entry]\nType=Application\nName=Akmē\nComment=Display tuning for games\nExec={} --autostart\nTerminal=false\nX-GNOME-Autostart-enabled=true\n",
         quote(&exe.display().to_string())
     );
     if let Some(dir) = path.parent() {
@@ -68,7 +76,7 @@ pub fn autostart_enabled() -> bool {
 mod tests {
     #[test]
     fn quotes_exec() {
-        assert_eq!(super::quote("/opt/My Luna/luna"), "\"/opt/My Luna/luna\"");
+        assert_eq!(super::quote("/opt/My Akmē/akme"), "\"/opt/My Akmē/akme\"");
         assert_eq!(super::quote("/a\"b"), "\"/a\\\"b\"");
     }
 }

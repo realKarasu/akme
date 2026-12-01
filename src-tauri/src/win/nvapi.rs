@@ -1,5 +1,5 @@
 //! NVIDIA digital vibrance through NVAPI, loaded at run time from nvapi64.dll.
-//! Nothing is linked: when the DLL or a function is missing, Luna simply falls
+//! Nothing is linked: when the DLL or a function is missing, Akmē simply falls
 //! back to the saturation matrix.
 
 use crate::vibrance::{VibranceBackend, VibranceRange};
@@ -41,7 +41,7 @@ struct ThermalSettings {
     sensors: [[i32; 5]; 3],
 }
 
-/// Reads the graphics card temperature. The DLL stays loaded for the life of Luna.
+/// Reads the graphics card temperature. The DLL stays loaded for the life of Akmē.
 pub struct NvThermo {
     get: NvGetThermal,
     gpu: *mut c_void,
@@ -116,7 +116,7 @@ struct Fns {
     set: Option<NvSetDvc>,
 }
 
-/// The loaded NVAPI functions. The DLL stays loaded for the life of Luna.
+/// The loaded NVAPI functions. The DLL stays loaded for the life of Akmē.
 pub struct NvLib {
     fns: Fns,
     enum_disp: NvEnumDisplay,
@@ -130,7 +130,7 @@ impl NvLib {
     /// Loads and initialises NVAPI. None on any PC without a working NVIDIA driver.
     pub fn load() -> Option<NvLib> {
         unsafe {
-            // Only the copy in System32, never a file placed next to Luna.
+            // Only the copy in System32, never a file placed next to Akmē.
             let lib = LoadLibraryExW(w!("nvapi64.dll"), None, LOAD_LIBRARY_SEARCH_SYSTEM32).ok()?;
             let qi_ptr = GetProcAddress(lib, s!("nvapi_QueryInterface"))?;
             let qi: QueryInterface = std::mem::transmute(qi_ptr);

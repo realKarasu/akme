@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import { resolve } from "node:path";
 
 // Four pages: the app, the crosshair overlay, the look wheel overlay and the
-// "Is Luna safe?" explainer.
+// "Is Akmē safe?" explainer.
 export default defineConfig({
   base: "./",
   plugins: [react()],

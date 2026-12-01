@@ -1,7 +1,7 @@
 //! Frames per second of the game in front, read the way frame counters do it: Windows
-//! reports every Present call of Direct3D 9 to 12 through Event Tracing, so Luna never
-//! touches the game itself. Reading those reports needs Luna to run as administrator.
-//! Vulkan and OpenGL games do not go through Direct3D: for them Luna counts the presents
+//! reports every Present call of Direct3D 9 to 12 through Event Tracing, so Akmē never
+//! touches the game itself. Reading those reports needs Akmē to run as administrator.
+//! Vulkan and OpenGL games do not go through Direct3D: for them Akmē counts the presents
 //! the graphics kernel reports for the process, used only when Direct3D reported none.
 
 use crate::games::FpsReading;
@@ -19,7 +19,7 @@ use windows::Win32::System::Diagnostics::Etw::{
 };
 use windows::Win32::System::Performance::{QueryPerformanceCounter, QueryPerformanceFrequency};
 
-const SESSION: &str = "Luna FPS";
+const SESSION: &str = "Akme FPS";
 /// Microsoft-Windows-DXGI: event 42 is the start of a Present (Direct3D 10 to 12).
 const DXGI: GUID = GUID::from_u128(0xCA11C036_0102_4A2D_A6AD_F03CFED5D3C9);
 /// Microsoft-Windows-D3D9: event 1 is the start of a Present.
@@ -185,7 +185,7 @@ fn start_session() -> Result<PROCESSTRACE_HANDLE, &'static str> {
         stop_by_name();
         return Err("error");
     }
-    let spawned = std::thread::Builder::new().name("luna-fps-trace".into()).spawn(move || unsafe {
+    let spawned = std::thread::Builder::new().name("akme-fps-trace".into()).spawn(move || unsafe {
         // Returns once the session stops or the handle closes.
         let _ = ProcessTrace(&[trace], None, None);
     });

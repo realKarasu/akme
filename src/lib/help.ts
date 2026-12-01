@@ -3,48 +3,48 @@ export type HelpItem = [question: string, answer: string];
 
 export const HELP: HelpItem[] = [
   [
-    "How do I get Luna?",
+    "How do I get Akmē?",
     "Download it for Windows, macOS or Linux from the project's releases page, or build it yourself from the source code with the two commands in the README. There is nothing to buy and no account to make.",
   ],
   [
     "How do I cancel or get a refund?",
-    "There is nothing to cancel and nothing to pay back: Luna is free, has no subscription and never asks for payment. To remove it, quit Luna (your screens go back to normal), then uninstall it like any other app: Apps in Windows Settings, the Applications folder on macOS, or your package manager on Linux.",
+    "There is nothing to cancel and nothing to pay back: Akmē is free, has no subscription and never asks for payment. To remove it, quit Akmē (your screens go back to normal), then uninstall it like any other app: Apps in Windows Settings, the Applications folder on macOS, or your package manager on Linux.",
   ],
   [
     "How do I contact you?",
-    "Open an issue on the project's code page with what you did, what you expected, your system (Windows, macOS or Linux) and its version. Luna sends nothing about you, so a report is the only way we hear about a bug or a question.",
+    "Open an issue on the project's code page with what you did, what you expected, your system (Windows, macOS or Linux) and its version. Akmē sends nothing about you, so a report is the only way we hear about a bug or a question.",
   ],
   [
     "Are crosshair overlays and screen filters allowed in games?",
-    "Luna's crosshair is a separate see-through window drawn above the game, and its colour changes use the same system settings as night light tools, so nothing is loaded into the game. Rules still differ from one game and one tournament to another, so check the rules of the game you play before using them in ranked matches.",
+    "Akmē's crosshair is a separate see-through window drawn above the game, and its colour changes use the same system settings as night light tools, so nothing is loaded into the game. Rules still differ from one game and one tournament to another, so check the rules of the game you play before using them in ranked matches.",
   ],
   [
-    "Does Luna work on macOS and Linux?",
-    "Yes, with fewer tools. Gamma, brightness, contrast, red, green and blue, night vision, the crosshair, the look wheel and binds work on all three systems. On macOS, binds need the Accessibility permission (System Settings > Privacy & Security > Accessibility). On Linux, Luna needs an X11 session, and NVIDIA cards also get the driver's digital vibrance through nvidia-settings. Hue, saturation, sight colours, Ultra Zoom and the Optimizer use Windows features and only exist there.",
+    "Does Akmē work on macOS and Linux?",
+    "Yes, with fewer tools. Gamma, brightness, contrast, red, green and blue, night vision, the crosshair, the look wheel and binds work on all three systems. On macOS, binds need the Accessibility permission (System Settings > Privacy & Security > Accessibility). On Linux, Akmē needs an X11 session, and NVIDIA cards also get the driver's digital vibrance through nvidia-settings. Hue, saturation, sight colours, Ultra Zoom and the Optimizer use Windows features and only exist there.",
   ],
   [
-    "Does Luna touch my games?",
-    "No. Luna never opens, reads or changes a game's files or memory, and it loads nothing into a game. It only uses the screen settings your system offers to every program: the colour curve of each display, the Windows magnifier colour effects and, where the driver allows it, the NVIDIA or AMD vibrance setting.",
+    "Does Akmē touch my games?",
+    "No. Akmē never opens, reads or changes a game's files or memory, and it loads nothing into a game. It only uses the screen settings your system offers to every program: the colour curve of each display, the Windows magnifier colour effects and, where the driver allows it, the NVIDIA or AMD vibrance setting.",
   ],
   [
     "Why does strong gamma look weaker than the slider?",
-    "Windows limits how far a program may bend the colour curve without administrator rights. When a setting goes past that limit, Luna applies the strongest curve Windows accepts and shows a note under the sliders. macOS and Linux have no such limit.",
+    "Windows limits how far a program may bend the colour curve without administrator rights. When a setting goes past that limit, Akmē applies the strongest curve Windows accepts and shows a note under the sliders. macOS and Linux have no such limit.",
   ],
   [
     "How do I put my screens back to normal?",
-    "Use Reset on the Display page, turn tuning off in the sidebar, or quit Luna. Every screen also goes back to normal if Luna closes unexpectedly or the computer restarts.",
+    "Use Reset on the Display page, turn tuning off in the sidebar, or quit Akmē. Every screen also goes back to normal if Akmē closes unexpectedly or the computer restarts.",
   ],
   [
-    "Does Luna work on AMD and Intel graphics?",
-    "Yes. Luna finds the card behind each screen by itself. On Windows it uses NVIDIA's digital vibrance, AMD's saturation setting, and on Intel or any other card a colour boost that looks the same. Gamma, night vision, the crosshair and the look wheel work on every card and every system.",
+    "Does Akmē work on AMD and Intel graphics?",
+    "Yes. Akmē finds the card behind each screen by itself. On Windows it uses NVIDIA's digital vibrance, AMD's saturation setting, and on Intel or any other card a colour boost that looks the same. Gamma, night vision, the crosshair and the look wheel work on every card and every system.",
   ],
   [
     "Can I undo the Optimizer?",
-    "Yes. The Optimizer exists on Windows only, and Luna saves the old value of every Windows setting before it changes it. Undo all, or switching a tweak off, puts that saved value back.",
+    "Yes. The Optimizer exists on Windows only, and Akmē saves the old value of every Windows setting before it changes it. Undo all, or switching a tweak off, puts that saved value back.",
   ],
   [
     "Where are my settings, and are they sent anywhere?",
-    "They are plain JSON files in Luna's settings folder (AppData on Windows, Application Support on macOS, ~/.config/luna on Linux), which you can open from the Settings page. Luna has no account and no statistics: your settings never leave your computer. The only thing it fetches online is the update check, which you can turn off in Settings.",
+    "They are plain JSON files in Akmē's settings folder (AppData on Windows, Application Support on macOS, ~/.config/akme on Linux), which you can open from the Settings page. Akmē has no account and no statistics: your settings never leave your computer. The only thing it fetches online is the update check, which you can turn off in Settings.",
   ],
 ];
 
@@ -52,15 +52,15 @@ export const HELP: HelpItem[] = [
 export const ZOOM_HELP: HelpItem[] = [
   [
     "The zoom does nothing in my game. Why?",
-    "Check that a key is set above, then set the game to borderless or windowed mode: in exclusive full screen, Windows may not be able to magnify the picture. If Luna says magnification is not available on this PC, the Windows magnifier itself is turned off or missing.",
+    "Check that a key is set above, then set the game to borderless or windowed mode: in exclusive full screen, Windows may not be able to magnify the picture. If Akmē says magnification is not available on this PC, the Windows magnifier itself is turned off or missing.",
   ],
   [
     "Is zooming allowed in games?",
-    "Luna uses the Windows magnifier, the same one the accessibility settings use, so nothing is loaded into the game. Some games and tournaments still forbid any zoom tool, so check their rules before using it in ranked matches.",
+    "Akmē uses the Windows magnifier, the same one the accessibility settings use, so nothing is loaded into the game. Some games and tournaments still forbid any zoom tool, so check their rules before using it in ranked matches.",
   ],
   [
     "Why only on Windows?",
-    "Ultra Zoom relies on the Windows magnifier. macOS and Linux have no equivalent that Luna can drive the same way, so the page only appears on Windows.",
+    "Ultra Zoom relies on the Windows magnifier. macOS and Linux have no equivalent that Akmē can drive the same way, so the page only appears on Windows.",
   ],
 ];
 
@@ -68,30 +68,30 @@ export const ZOOM_HELP: HelpItem[] = [
 export const BORDERLESS_HELP: HelpItem[] = [
   [
     "The game still has a frame.",
-    "Set the game to windowed mode in its own video settings first, not full screen. Some games draw their frame again when you change the resolution: Luna takes it off again by itself for remembered games, otherwise press the key again.",
+    "Set the game to windowed mode in its own video settings first, not full screen. Some games draw their frame again when you change the resolution: Akmē takes it off again by itself for remembered games, otherwise press the key again.",
   ],
   [
     "Can the game fill my ultrawide screen?",
-    "By default Luna only takes the frame off and leaves the game where it was. Pick Fill the screen under Size to stretch the window across the whole screen, or 16:9 or 21:9 to centre it in the middle of the screen.",
+    "By default Akmē only takes the frame off and leaves the game where it was. Pick Fill the screen under Size to stretch the window across the whole screen, or 16:9 or 21:9 to centre it in the middle of the screen.",
   ],
   [
     "Nothing happens with one game.",
-    "If the game runs as administrator, Windows does not let other programs change its window. Start Luna as administrator too, or start the game normally. A few anti-cheat systems also lock their window.",
+    "If the game runs as administrator, Windows does not let other programs change its window. Start Akmē as administrator too, or start the game normally. A few anti-cheat systems also lock their window.",
   ],
   [
     "Is it safe with anti-cheat?",
-    "Luna only changes the frame and position of the window through standard Windows calls, the same as moving a window by hand. Nothing is loaded into the game and its files are never touched.",
+    "Akmē only changes the frame and position of the window through standard Windows calls, the same as moving a window by hand. Nothing is loaded into the game and its files are never touched.",
   ],
   [
     "How do I get the frame back?",
-    "Press the key again, click Restore, or close the game. A window Luna changed stays that way until then, even if you quit Luna.",
+    "Press the key again, click Restore, or close the game. A window Akmē changed stays that way until then, even if you quit Akmē.",
   ],
 ];
 
 // Shown on the Clean page.
 export const CLEAN_HELP: HelpItem[] = [
   [
-    "What does Luna delete?",
+    "What does Akmē delete?",
     "Only files that programs make again by themselves: caches, temporary files, old logs and crash reports. Your documents, downloads, game saves, passwords, browsing history and cookies are never on the list, so you stay signed in everywhere.",
   ],
   [
@@ -100,7 +100,7 @@ export const CLEAN_HELP: HelpItem[] = [
   ],
   [
     "Why do some items need administrator?",
-    "Windows Update downloads, the Windows temp folder and system crash dumps belong to Windows itself. Restart Luna as administrator from this page to clean them; Windows asks for permission first.",
+    "Windows Update downloads, the Windows temp folder and system crash dumps belong to Windows itself. Restart Akmē as administrator from this page to clean them; Windows asks for permission first.",
   ],
   [
     "Should I clear the shader cache?",
@@ -115,7 +115,7 @@ export const CLEAN_HELP: HelpItem[] = [
 export const GAMES_HELP: HelpItem[] = [
   [
     "When does a profile start?",
-    "Luna looks at the running programs every two seconds. A couple of seconds after the game opens, its gamma, colour, crosshair and screen mode are set. When it closes, or if Luna quits or crashes, everything goes back.",
+    "Akmē looks at the running programs every two seconds. A couple of seconds after the game opens, its gamma, colour, crosshair and screen mode are set. When it closes, or if Akmē quits or crashes, everything goes back.",
   ],
   [
     "The resolution did not change.",
@@ -123,15 +123,15 @@ export const GAMES_HELP: HelpItem[] = [
   ],
   [
     "Why change another screen for a game?",
-    "Some graphics cards cannot run two fast screens at full speed together, so the best mode of one screen only appears when the other runs slower. Under Other screens, pick the slower mode: Luna sets it first, then the game's screen, and puts both back when the game closes. Modes marked not offered now are tried once the other screens have changed.",
+    "Some graphics cards cannot run two fast screens at full speed together, so the best mode of one screen only appears when the other runs slower. Under Other screens, pick the slower mode: Akmē sets it first, then the game's screen, and puts both back when the game closes. Modes marked not offered now are tried once the other screens have changed.",
   ],
   [
     "The installed games list picked the wrong program.",
-    "Luna reads where Steam, Epic and GOG installed each game and guesses which program in the folder is the game. If a profile never starts, delete it and add the game while it is open, or type its program name. Games from other launchers are added that way too.",
+    "Akmē reads where Steam, Epic and GOG installed each game and guesses which program in the folder is the game. If a profile never starts, delete it and add the game while it is open, or type its program name. Games from other launchers are added that way too.",
   ],
   [
     "The FPS counter shows dashes.",
-    "It counts the game in front. Direct3D 9 to 12 games are counted from their own frames, Vulkan and OpenGL games from what Windows puts on screen. Windows asks for Luna to run as administrator for this, and an overlay cannot show over exclusive full screen.",
+    "It counts the game in front. Direct3D 9 to 12 games are counted from their own frames, Vulkan and OpenGL games from what Windows puts on screen. Windows asks for Akmē to run as administrator for this, and an overlay cannot show over exclusive full screen.",
   ],
   [
     "Can I see the PC details without the FPS?",
@@ -147,7 +147,7 @@ export const GAMES_HELP: HelpItem[] = [
   ],
   [
     "Is Potato Mode safe?",
-    "It only changes priorities and five Optimizer switches that undo cleanly, and it writes down what it changed. Turning it off, quitting Luna or the next start after a crash puts everything back.",
+    "It only changes priorities and five Optimizer switches that undo cleanly, and it writes down what it changed. Turning it off, quitting Akmē or the next start after a crash puts everything back.",
   ],
 ];
 
@@ -158,11 +158,11 @@ export const DEBLOAT_HELP: HelpItem[] = [
   ],
   [
     "Can I undo it?",
-    "Every switch that is not an app writes down the old value before it changes anything. Untick it and press Apply, or press Undo everything, and the old value comes back. Removed apps are different: Luna cannot reinstall them, you get them back for free from the Microsoft Store.",
+    "Every switch that is not an app writes down the old value before it changes anything. Untick it and press Apply, or press Undo everything, and the old value comes back. Removed apps are different: Akmē cannot reinstall them, you get them back for free from the Microsoft Store.",
   ],
   [
     "Why do some switches need administrator?",
-    "They change settings shared by every account of the PC, or Windows services. Restart Luna as administrator from the banner and they unlock. The other switches only change your own account.",
+    "They change settings shared by every account of the PC, or Windows services. Restart Akmē as administrator from the banner and they unlock. The other switches only change your own account.",
   ],
   [
     "Nothing changed on screen.",
@@ -174,7 +174,7 @@ export const DEBLOAT_HELP: HelpItem[] = [
   ],
   [
     "Where do these switches come from?",
-    "They are the settings that well known open source debloat tools document: Win11Debloat by Raphire, WinUtil by Chris Titus Tech and Sophia Script. Luna sets them with its own code, runs none of their scripts and downloads nothing.",
+    "They are the settings that well known open source debloat tools document: Win11Debloat by Raphire, WinUtil by Chris Titus Tech and Sophia Script. Akmē sets them with its own code, runs none of their scripts and downloads nothing.",
   ],
 ];
 
@@ -185,15 +185,15 @@ export const CURSOR_HELP: HelpItem[] = [
   ],
   [
     "How do I go back?",
-    "Press Back to the Windows pointer. Luna saved the pointer scheme and size you had before the first change and puts exactly that back.",
+    "Press Back to the Windows pointer. Akmē saved the pointer scheme and size you had before the first change and puts exactly that back.",
   ],
   [
     "The pointer did not change in my game.",
-    "Many games draw their own pointer and ignore the Windows one. Luna changes the Windows pointer only and never touches a game.",
+    "Many games draw their own pointer and ignore the Windows one. Akmē changes the Windows pointer only and never touches a game.",
   ],
   [
     "Does it stay after a restart?",
-    "Yes. The pointer files are saved in Luna's data folder and Windows loads them at sign-in, even when Luna is not running. Keep that folder if you want to keep the pointer.",
+    "Yes. The pointer files are saved in Akmē's data folder and Windows loads them at sign-in, even when Akmē is not running. Keep that folder if you want to keep the pointer.",
   ],
 ];
 

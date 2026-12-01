@@ -21,7 +21,7 @@ pub struct PotatoStatus {
     pub manual: bool,
     /// The game whose profile turned it on.
     pub game: Option<String>,
-    /// Optimizer switches Luna turned on for it.
+    /// Optimizer switches Akmē turned on for it.
     pub tweaks: Vec<String>,
     /// Programs slowed down right now.
     pub slowed: usize,
@@ -111,7 +111,7 @@ pub fn set_potato(on: bool) -> Result<GamesStatus, String> {
 
 pub fn start(app: AppHandle) {
     let watch = app.clone();
-    let _ = std::thread::Builder::new().name("luna-games".into()).spawn(move || {
+    let _ = std::thread::Builder::new().name("akme-games".into()).spawn(move || {
         let mut n: u64 = 0;
         loop {
             std::thread::sleep(Duration::from_secs(2));
@@ -154,7 +154,7 @@ pub fn start(app: AppHandle) {
         }
     });
 
-    let _ = std::thread::Builder::new().name("luna-fps".into()).spawn(move || {
+    let _ = std::thread::Builder::new().name("akme-fps".into()).spawn(move || {
         let mut shown = String::from("off");
         let mut sampler = plat::sysmon::Sampler::default();
         let mut sys = None;

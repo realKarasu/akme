@@ -3,7 +3,7 @@
   --text: #a3a9b8;
   --head: #eef0f5;
   --muted: #7a8296;
-  /* Moonlight: the colour of the live tuning dot, Luna's one signature. */
+  /* Moonlight: the colour of the live tuning dot, Akmē's one signature. */
   --moon: #efe6c8;
   --accent: #a86dff;
   --accent-2: #d4b6ff;
@@ -21,7 +21,7 @@
   --r-panel: 18px;
   --r-ctl: 10px;
   --font: "Hanken Grotesk", "Segoe UI", system-ui, sans-serif;
-  /* Only the Luna wordmark uses the rounded display face. */
+  /* Only the Akmē wordmark uses the rounded display face. */
   --display: "Unbounded", "Hanken Grotesk", sans-serif;
   --mono: "JetBrains Mono", Consolas, monospace;
   color-scheme: dark;
@@ -149,12 +149,14 @@ p {
   display: block;
 }
 
-/* The painted sky drifts so slowly that it reads as still until you look away. */
+/* A deep night gradient that drifts so slowly it reads as still. */
 .sky-art {
   position: absolute;
   inset: -3%;
-  background-size: cover;
-  background-position: center;
+  background:
+    radial-gradient(80% 60% at 75% 10%, #2a1d4a, transparent 70%),
+    radial-gradient(70% 50% at 10% 90%, #160f2a, transparent 70%),
+    #0b0a14;
   animation: sky-drift 90s ease-in-out infinite alternate;
 }
 

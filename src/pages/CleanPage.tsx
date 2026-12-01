@@ -119,7 +119,7 @@ export function CleanPage() {
         <div className="clean-admin panel">
           <div className="row-text">
             <div className="row-title">{locked.length === 1 ? "One item needs administrator" : `${locked.length} items need administrator`}</div>
-            <div className="muted small">{locked.map((i) => i.title).join(", ")}. Windows asks for permission, then Luna opens again on this page.</div>
+            <div className="muted small">{locked.map((i) => i.title).join(", ")}. Windows asks for permission, then Akmē opens again on this page.</div>
           </div>
           <button type="button" className="btn" disabled={!!busy} onClick={restartAdmin}>
             Restart as administrator

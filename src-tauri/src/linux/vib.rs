@@ -183,7 +183,7 @@ impl Drivers {
             let pending = self.pending.clone();
             let output = m.id.clone();
             let spawned = std::thread::Builder::new()
-                .name("luna-nvidia".into())
+                .name("akme-nvidia".into())
                 .spawn(move || worker(output, rx, pending))
                 .is_ok();
             if spawned {

@@ -4,23 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
-    <meta name="description" content="What Luna does on your computer, what it never does, and how to check it yourself." />
-    <link rel="icon" type="image/svg+xml" href="./luna.svg" />
-    <title>Is Luna safe? | Luna</title>
+    <meta name="description" content="What Akmē does on your computer, what it never does, and how to check it yourself." />
+    <link rel="icon" type="image/svg+xml" href="./akme.svg" />
+    <title>Is Akmē safe? | Akmē</title>
   </head>
   <body>
     <header class="top" role="banner">
       <a class="brand" href="./index.html">
-        <img src="./luna.svg" alt="" width="22" height="22" />
-        <span>Luna</span>
+        <img src="./akme.svg" alt="" width="22" height="22" />
+        <span>Akmē</span>
       </a>
-      <a class="back" href="./index.html">Back to Luna</a>
+      <a class="back" href="./index.html">Back to Akmē</a>
     </header>
 
     <main class="wrap">
-      <h1>Is Luna safe?</h1>
+      <h1>Is Akmē safe?</h1>
       <p class="lead">
-        Yes. Luna is an ordinary program for Windows, macOS and Linux that changes how your screens show colour, using settings your system and
+        Yes. Akmē is an ordinary program for Windows, macOS and Linux that changes how your screens show colour, using settings your system and
         your graphics driver already offer to every app. It never goes inside a game and never reads game memory. The only thing it does online is look for a new
         version of itself on the project's GitHub page, and you can turn that off. All of its code is open, so you can read it and build it
         yourself.
@@ -37,17 +37,17 @@
       </div>
 
       <section aria-labelledby="never">
-        <h2 id="never">What Luna never does</h2>
+        <h2 id="never">What Akmē never does</h2>
         <ul class="facts">
           <li class="no">
             <span class="mark" aria-hidden="true">&times;</span>
             <strong>Go inside games or other programs</strong>
-            <p>No DLL is loaded into another process and no code is started inside one. Luna has no way to reach into a game.</p>
+            <p>No DLL is loaded into another process and no code is started inside one. Akmē has no way to reach into a game.</p>
           </li>
           <li class="no">
             <span class="mark" aria-hidden="true">&times;</span>
             <strong>Read or change game memory</strong>
-            <p>Luna never opens another program with memory rights, so it cannot read or write what a game keeps in memory.</p>
+            <p>Akmē never opens another program with memory rights, so it cannot read or write what a game keeps in memory.</p>
           </li>
           <li class="no">
             <span class="mark" aria-hidden="true">&times;</span>
@@ -62,26 +62,26 @@
           <li class="no">
             <span class="mark" aria-hidden="true">&times;</span>
             <strong>Install a driver or a service</strong>
-            <p>Luna runs as a normal app under your own account and never asks for administrator rights.</p>
+            <p>Akmē runs as a normal app under your own account and never asks for administrator rights.</p>
           </li>
           <li class="no">
             <span class="mark" aria-hidden="true">&times;</span>
             <strong>Send anything about you</strong>
             <p>
               No login, no statistics, no crash reports. The update check only downloads a small file from GitHub; nothing about you, your PC or your
-              settings is sent. Luna works the same with the network unplugged.
+              settings is sent. Akmē works the same with the network unplugged.
             </p>
           </li>
           <li class="no">
             <span class="mark" aria-hidden="true">&times;</span>
             <strong>Delete your files</strong>
-            <p>The only files Luna removes are old ones in your own Temp folder, and only when you press Clean.</p>
+            <p>The only files Akmē removes are old ones in your own Temp folder, and only when you press Clean.</p>
           </li>
         </ul>
       </section>
 
       <section aria-labelledby="does">
-        <h2 id="does">What Luna does, and how</h2>
+        <h2 id="does">What Akmē does, and how</h2>
         <ul class="facts">
           <li class="yes">
             <span class="mark" aria-hidden="true">&check;</span>
@@ -109,7 +109,7 @@
             <span class="mark" aria-hidden="true">&check;</span>
             <strong>Finding your graphics card</strong>
             <p>
-              DXGI, the Windows graphics list, tells Luna which card drives each screen; on Linux, the card list in /sys/class/drm does. Luna reads the
+              DXGI, the Windows graphics list, tells Akmē which card drives each screen; on Linux, the card list in /sys/class/drm does. Akmē reads the
               card's name and maker, nothing else.
             </p>
           </li>
@@ -117,8 +117,8 @@
             <span class="mark" aria-hidden="true">&check;</span>
             <strong>Binds and the look wheel</strong>
             <p>
-              On Windows, a keyboard and mouse listener (low level hooks) tells Luna when a key goes up or down. On macOS and Linux, Luna asks the
-              system which keys are held, about a hundred times a second; macOS only allows this once you turn Luna on under Accessibility. Luna
+              On Windows, a keyboard and mouse listener (low level hooks) tells Akmē when a key goes up or down. On macOS and Linux, Akmē asks the
+              system which keys are held, about a hundred times a second; macOS only allows this once you turn Akmē on under Accessibility. Akmē
               compares the keys with the ones you set and never blocks or changes them. Mouse movement is read only while the look wheel is open.
             </p>
           </li>
@@ -147,10 +147,10 @@
             <span class="mark" aria-hidden="true">&check;</span>
             <strong>Updates</strong>
             <p>
-              A few seconds after it starts, then every 6 hours, Luna reads latest.json from the project's latest GitHub release over HTTPS. When it
-              names a newer version, Luna downloads that package and checks its signature against the key built into Luna, so a file that was
-              changed or did not come from the project is refused. Your screens are put back first, then the new version is installed and Luna starts again.
-              Turn off Automatic updates in Settings and Luna only checks when you press Check now.
+              A few seconds after it starts, then every 6 hours, Akmē reads latest.json from the project's latest GitHub release over HTTPS. When it
+              names a newer version, Akmē downloads that package and checks its signature against the key built into Akmē, so a file that was
+              changed or did not come from the project is refused. Your screens are put back first, then the new version is installed and Akmē starts again.
+              Turn off Automatic updates in Settings and Akmē only checks when you press Check now.
             </p>
           </li>
         </ul>
@@ -162,24 +162,24 @@
           <div class="card">
             <h3>Read the code</h3>
             <p>
-              Luna is MIT licensed. Every system call lives in a handful of small Rust files, one folder per system (win, mac, linux), so the list below
+              Akmē is MIT licensed. Every system call lives in a handful of small Rust files, one folder per system (win, mac, linux), so the list below
               is easy to compare with the source.
             </p>
             <h3>Build your own copy</h3>
-            <p>Install Rust and Node.js, then run these two commands in the Luna folder. The program you get is made only from the code you read.</p>
+            <p>Install Rust and Node.js, then run these two commands in the Akmē folder. The program you get is made only from the code you read.</p>
             <pre class="cmd">npm install
 npm run tauri build</pre>
           </div>
           <div class="card">
             <h3>Compare a download</h3>
             <p>Print the fingerprint of any file and compare it with the one published with each release:</p>
-            <pre class="cmd">Get-FileHash .\Luna_x.y.z_x64-setup.exe     # Windows, PowerShell
-shasum -a 256 Luna_x.y.z_universal.dmg     # macOS
-sha256sum Luna_x.y.z_amd64.AppImage        # Linux</pre>
+            <pre class="cmd">Get-FileHash .\Akme_x.y.z_x64-setup.exe     # Windows, PowerShell
+shasum -a 256 Akme_x.y.z_universal.dmg     # macOS
+sha256sum Akme_x.y.z_amd64.AppImage        # Linux</pre>
             <h3>About the system warnings</h3>
             <p>
               Windows and macOS warn about new programs that are not signed with a paid certificate. It is not a virus alert. On Windows choose More
-              info, then Run anyway. On macOS click Open Anyway in System Settings &gt; Privacy &amp; Security. Or build Luna yourself.
+              info, then Run anyway. On macOS click Open Anyway in System Settings &gt; Privacy &amp; Security. Or build Akmē yourself.
             </p>
           </div>
         </div>
@@ -187,9 +187,9 @@ sha256sum Luna_x.y.z_amd64.AppImage        # Linux</pre>
 
       <section aria-labelledby="list">
         <h2 id="list">Every system function that matters</h2>
-        <p class="lead small">The calls a cautious player may ask about, where Luna uses them, and what it does not use at all.</p>
+        <p class="lead small">The calls a cautious player may ask about, where Akmē uses them, and what it does not use at all.</p>
         <pre class="listing">
-Luna, Windows functions in its own code
+Akmē, Windows functions in its own code
 Source: src-tauri/src (Rust), one file per feature
 Network: update check on github.com only (HTTPS). Administrator rights: never asked for.
 
@@ -214,12 +214,12 @@ Used, and why
   RegQueryValueExW             reads the old value first so Undo can put it back
   HTTPS GET (Rust reqwest)     latest.json and the signed installer from github.com, nothing sent
 
-Programs Luna starts on Windows
+Programs Akmē starts on Windows
   powercfg.exe                 copies the High performance plan, only if Windows hides it
   explorer.exe                 opens your settings folder, only when you click it
-  Luna_x.y.z_x64-setup.exe     a new version, only after its signature is checked
+  Akme_x.y.z_x64-setup.exe     a new version, only after its signature is checked
 
-Never called by Luna's own code
+Never called by Akmē's own code
   CreateRemoteThread           start code inside another program
   QueueUserAPC                 run code inside another program's thread
   SetThreadContext             take over another program's thread
@@ -257,7 +257,7 @@ Result: no injection, no memory access, no driver, nothing sent about you.
     </main>
 
     <footer class="foot" role="contentinfo">
-      <span>Luna, free and open source under the MIT licence.</span>
+      <span>Akmē, free and open source under the MIT licence.</span>
       <span class="muted">An independent project, not affiliated with any other display tuning product.</span>
     </footer>
 

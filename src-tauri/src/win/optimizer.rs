@@ -1,6 +1,6 @@
 //! Windows gaming tweaks. Per-user (HKCU) changes and per-user system settings only.
 //! Each switch reads the live state, backs up the previous values to
-//! %APPDATA%\Luna\optimizer-backup.json before changing anything, and can undo.
+//! %APPDATA%\Akmē\optimizer-backup.json before changing anything, and can undo.
 
 use crate::settings::{data_dir, write_json_atomic};
 use serde::{Deserialize, Serialize};
@@ -403,7 +403,7 @@ fn restore_item(item: &BackupItem) {
 }
 
 /// Windows defaults, used when a switch is turned off but no backup exists
-/// (for example it was changed before Luna was installed).
+/// (for example it was changed before Akmē was installed).
 fn restore_default(id: &str) {
     match id {
         "power" => {
@@ -479,7 +479,7 @@ pub fn set(id: &str, on: bool) -> Result<(), String> {
             return Ok(());
         }
         let items = apply(id)?;
-        // Keep the oldest backup: it holds the value from before Luna touched it.
+        // Keep the oldest backup: it holds the value from before Akmē touched it.
         file.items.entry(id.to_string()).or_insert(items);
         save_backup(&file);
     } else {

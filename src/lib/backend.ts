@@ -13,8 +13,8 @@ type Unlisten = () => void;
 function on<T>(event: string, cb: (payload: T) => void): Unlisten {
   if (!isTauri) {
     const handler = (e: Event) => cb((e as CustomEvent<T>).detail);
-    window.addEventListener(`luna:${event}`, handler);
-    return () => window.removeEventListener(`luna:${event}`, handler);
+    window.addEventListener(`akme:${event}`, handler);
+    return () => window.removeEventListener(`akme:${event}`, handler);
   }
   let off: (() => void) | null = null;
   let cancelled = false;
@@ -65,7 +65,7 @@ let demoDebloat: DebloatItem[] = [
 const demoDebloatReport = (): DebloatReport => ({ items: demoDebloat, admin: false, changed: demoDebloat.filter((i) => i.on && i.reversible).length });
 let demoCursor = false;
 
-const DEMO_KEY = "luna-demo-settings";
+const DEMO_KEY = "akme-demo-settings";
 const DEMO_MONITORS: MonitorInfo[] = [
   {
     id: "\\\\.\\DISPLAY1",
@@ -198,7 +198,7 @@ function demoRecord(): Promise<void> {
   const finish = (b: Bind | null) => {
     window.removeEventListener("keydown", onKey, true);
     window.removeEventListener("mousedown", onMouse, true);
-    window.dispatchEvent(new CustomEvent("luna:bind-recorded", { detail: b }));
+    window.dispatchEvent(new CustomEvent("akme:bind-recorded", { detail: b }));
   };
   const onKey = (e: KeyboardEvent) => {
     e.preventDefault();
@@ -243,7 +243,7 @@ export const api = {
       magnifier: true,
       gammaStrength: {},
       version: "0.9.1",
-      dataDir: "%APPDATA%\\Luna",
+      dataDir: "%APPDATA%\\Akmē",
       autostart: false,
       update: IDLE_UPDATE,
       platform: "windows",
@@ -350,7 +350,7 @@ export const api = {
     demoCursor = false;
     return { applied: false };
   },
-  /** Starts Luna again as administrator, then closes this copy. */
+  /** Starts Akmē again as administrator, then closes this copy. */
   async restartAdmin(page: Page): Promise<void> {
     if (isTauri) return invoke("restart_admin", { page });
   },

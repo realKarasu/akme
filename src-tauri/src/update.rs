@@ -1,12 +1,12 @@
 //! Automatic updates.
 //!
-//! Luna reads `latest.json` from the project's latest GitHub release. When it names a newer
+//! Akmē reads `latest.json` from the project's latest GitHub release. When it names a newer
 //! version, the installer is downloaded, its signature is checked against the public key built
 //! into the app, and the installer runs. Nothing else is sent or received.
 //!
-//! - First check, a few seconds after start: a found update is installed right away and Luna
+//! - First check, a few seconds after start: a found update is installed right away and Akmē
 //!   starts again by itself.
-//! - Later checks, every few hours: the update is downloaded quietly and installed when Luna
+//! - Later checks, every few hours: the update is downloaded quietly and installed when Akmē
 //!   quits, or at once from the Restart button, so a game is never interrupted.
 
 use crate::engine::{self, engine};
@@ -85,11 +85,11 @@ async fn run_check(app: &AppHandle) -> bool {
         s.state = "checking";
         s.error = None;
     });
-    // The screens go back to normal before the installer replaces Luna.
+    // The screens go back to normal before the installer replaces Akmē.
     let mut builder = app.updater_builder().on_before_exit(restore_screens);
     // For testing a release before it goes out. The signature check still applies, so this
     // can only ever install a build signed with the project's key.
-    if let Some(url) = std::env::var("LUNA_UPDATE_ENDPOINT").ok().and_then(|u| u.parse().ok()) {
+    if let Some(url) = std::env::var("AKME_UPDATE_ENDPOINT").ok().and_then(|u| u.parse().ok()) {
         builder = match builder.endpoints(vec![url]) {
             Ok(b) => b,
             Err(e) => {
@@ -180,8 +180,8 @@ async fn run_check(app: &AppHandle) -> bool {
     }
 }
 
-/// Runs the downloaded installer and ends Luna. The screens are put back first through the
-/// updater's before-exit hook. With `restart`, the installer starts Luna again when it is done.
+/// Runs the downloaded installer and ends Akmē. The screens are put back first through the
+/// updater's before-exit hook. With `restart`, the installer starts Akmē again when it is done.
 pub fn install_now(restart: bool) -> Result<(), String> {
     let pending = PENDING.lock().map_err(|e| e.to_string())?.take();
     match pending {
@@ -190,7 +190,7 @@ pub fn install_now(restart: bool) -> Result<(), String> {
     }
 }
 
-/// Called on every way out of Luna: an update that is waiting gets installed now.
+/// Called on every way out of Akmē: an update that is waiting gets installed now.
 pub fn install_pending_on_quit() {
     if has_pending() {
         let _ = install_now(false);
@@ -207,16 +207,16 @@ fn enabled() -> bool {
     engine::engine_ready() && engine().settings.app.auto_update
 }
 
-/// Background checks while Luna runs.
+/// Background checks while Akmē runs.
 pub fn start(app: AppHandle) {
     std::thread::Builder::new()
-        .name("luna-update".into())
+        .name("akme-update".into())
         .spawn(move || {
             std::thread::sleep(FIRST_CHECK);
             let mut first = true;
             loop {
                 if enabled() && tauri::async_runtime::block_on(check_and_download(&app)) && first {
-                    // Luna was just opened: install now, it starts again by itself.
+                    // Akmē was just opened: install now, it starts again by itself.
                     let _ = install_now(true);
                 }
                 first = false;

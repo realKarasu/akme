@@ -96,14 +96,14 @@ unsafe extern "system" fn listener_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lp
 /// A window that is never shown: it only receives the WM_DISPLAYCHANGE broadcast
 /// (message-only windows do not get broadcasts).
 unsafe fn create_display_listener() {
-    let class = w!("LunaDisplayListener");
+    let class = w!("AkmeDisplayListener");
     let instance = GetModuleHandleW(None).map(|h| HINSTANCE(h.0)).unwrap_or_default();
     let wc = WNDCLASSW { lpfnWndProc: Some(listener_proc), hInstance: instance, lpszClassName: class, ..Default::default() };
     RegisterClassW(&wc);
     let _ = CreateWindowExW(
         WS_EX_TOOLWINDOW,
         class,
-        w!("Luna display listener"),
+        w!("Akmē display listener"),
         WS_POPUP,
         0,
         0,
@@ -120,7 +120,7 @@ unsafe fn create_display_listener() {
 pub fn start(tx: Sender<HookEvent>) {
     let _ = SENDER.set(Mutex::new(tx));
     std::thread::Builder::new()
-        .name("luna-input-hooks".into())
+        .name("akme-input-hooks".into())
         .spawn(|| unsafe {
             create_display_listener();
             // Even without input hooks, the loop below still serves the display listener.

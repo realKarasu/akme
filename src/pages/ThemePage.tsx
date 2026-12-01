@@ -6,14 +6,9 @@ import { ACCENTS } from "../lib/defaults";
 import { Panel, Row, Segmented, Select, Slider } from "../components/ui";
 import { Icon } from "../components/Icon";
 import { SKINS, skinInfo } from "../lib/skins";
-import { SKY_ART, type SkyArt } from "../components/SkyCanvas";
 
 const MAX_BYTES = 15 * 1024 * 1024;
 
-const SKIES: { id: SkyArt; name: string }[] = [
-  { id: "sky", name: "Crescent" },
-  { id: "nebula", name: "Nebula" },
-];
 
 export function ThemePage({
   background,
@@ -61,6 +56,7 @@ export function ThemePage({
 
   const skin = skinInfo(t.skin);
   const nebula = skin.id === "nebula";
+  const ownBackdrop = nebula || skin.id === "akme";
   const swatches = nebula ? ACCENTS : skin.accents;
 
   return (
@@ -112,23 +108,20 @@ export function ThemePage({
         </div>
       </Panel>
 
-      {nebula && (
+      {ownBackdrop && (
         <Panel
           title="Background"
-          subtitle="A painted night sky with a few live stars, or a picture or GIF of your own."
+          subtitle={nebula ? "A night sky with live stars, or a picture or GIF of your own." : "Curves of red light, or a picture or GIF of your own."}
         >
           <div className="bg-choices">
-            {SKIES.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                className={`bg-choice ${t.background === s.id ? "active" : ""}`}
-                onClick={() => edit({ background: s.id })}
-              >
-                <span className="bg-sample" style={{ backgroundImage: `url(${SKY_ART[s.id]})` }} />
-                <span>{s.name}</span>
-              </button>
-            ))}
+            <button
+              type="button"
+              className={`bg-choice ${t.background !== "custom" ? "active" : ""}`}
+              onClick={() => edit({ background: "sky" })}
+            >
+              <span className={`bg-sample ${nebula ? "bg-sample-sky" : "bg-sample-akme"}`} />
+              <span>{nebula ? "Night sky" : "Red light"}</span>
+            </button>
             <button
               type="button"
               className={`bg-choice ${t.background === "custom" ? "active" : ""}`}
@@ -255,8 +248,9 @@ export function ThemePage({
             className="btn ghost"
             onClick={() =>
               edit({
-                skin: "nebula",
-                accent: "#a86dff",
+                skin: "akme",
+                accent: "#ff4d5a",
+                background: "sky",
                 effect: 60,
                 font: "hanken",
                 radius: "soft",

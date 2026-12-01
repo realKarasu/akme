@@ -1,4 +1,4 @@
-// Simple line icons drawn for Luna (24 x 24 grid, stroke based).
+// Simple line icons drawn for Akmē (24 x 24 grid, stroke based).
 const PATHS: Record<string, string> = {
   display: "M3 5h18v11H3z M8 20h8 M12 16v4",
   presets: "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z",
@@ -59,22 +59,17 @@ export function Icon({ name, size = 18, className }: { name: string; size?: numb
   );
 }
 
-export function MoonLogo({ size = 26 }: { size?: number }) {
+/** The Akmē mark: a slanted red A with a cut instead of a crossbar. */
+export function AkmeLogo({ size = 26 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
       <defs>
-        <linearGradient id="luna-moon" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f1e6ff" />
-          <stop offset="0.55" stopColor="var(--accent-2, #d4b6ff)" />
-          <stop offset="1" stopColor="var(--accent, #a86dff)" />
+        <linearGradient id="akme-mark" x1="0" y1="0" x2="0.6" y2="1">
+          <stop offset="0" stopColor="#ff4d5a" />
+          <stop offset="1" stopColor="#b3141e" />
         </linearGradient>
       </defs>
-      <path
-        d="M44 50.5A22 22 0 1 1 30 9a17.5 17.5 0 0 0 20.7 29.2A22 22 0 0 1 44 50.5z"
-        fill="url(#luna-moon)"
-      />
-      <circle cx="47" cy="14" r="2.2" fill="#f1e6ff" />
-      <circle cx="54.5" cy="25" r="1.4" fill="#f1e6ff" opacity="0.8" />
+      <path d="M6 58 L31 6 H45 L54 58 H42 L40.4 47 H24.6 L19 58 Z M29.6 37 H39 L36.4 18.6 Z" fill="url(#akme-mark)" fillRule="evenodd" />
     </svg>
   );
 }

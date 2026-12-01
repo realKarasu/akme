@@ -67,7 +67,7 @@ export function FpsView({ reading, look }: { reading: FpsReading | null; look: F
             </div>
           </>
         ) : (
-          <div className="fps-note">{reading.state === "needsAdmin" ? "FPS needs Luna as administrator" : "FPS counter unavailable"}</div>
+          <div className="fps-note">{reading.state === "needsAdmin" ? "FPS needs Akmē as administrator" : "FPS counter unavailable"}</div>
         ))}
       {!onlySys && look.graph && <Graph gaps={running ? (reading?.gaps ?? []) : []} />}
       {(sys || onlySys) && (

@@ -1,4 +1,4 @@
-// Publishes a new Luna version that every installed copy picks up by itself.
+// Publishes a new Akmē version that every installed copy picks up by itself.
 //
 //   npm run release -- 0.4.0 "What changed, in one or two lines"
 //   npm run release -- 0.4.0 --notes-file notes.md
@@ -22,7 +22,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const REPO = "realKarasu/luna";
+const REPO = "realKarasu/akme";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const at = (...p) => join(root, ...p);
 
@@ -111,7 +111,7 @@ if (!resume) {
 
 // ---------------- 2. Windows build, signed here ----------------
 
-const target = process.env.CARGO_TARGET_DIR || (existsSync("D:\\") ? "D:\\cargo-target\\luna" : at("src-tauri", "target"));
+const target = process.env.CARGO_TARGET_DIR || (existsSync("D:\\") ? "D:\\cargo-target\\akme" : at("src-tauri", "target"));
 const env = {
   ...process.env,
   CARGO_TARGET_DIR: target,
@@ -119,12 +119,12 @@ const env = {
   TAURI_SIGNING_PRIVATE_KEY_PASSWORD: process.env.TAURI_SIGNING_PRIVATE_KEY_PASSWORD ?? "",
 };
 const bundle = join(target, "release", "bundle");
-const setup = join(bundle, "nsis", `Luna_${version}_x64-setup.exe`);
-const msi = join(bundle, "msi", `Luna_${version}_x64_en-US.msi`);
+const setup = join(bundle, "nsis", `Akme_${version}_x64-setup.exe`);
+const msi = join(bundle, "msi", `Akme_${version}_x64_en-US.msi`);
 
 if (!resume) {
   try {
-    execFileSync("taskkill", ["/IM", "luna.exe", "/F"], { stdio: "ignore", shell: true });
+    execFileSync("taskkill", ["/IM", "akme.exe", "/F"], { stdio: "ignore", shell: true });
   } catch {
     // Not running.
   }
@@ -138,8 +138,8 @@ for (const f of [setup, `${setup}.sig`, msi]) if (!existsSync(f)) fail(`missing 
 if (!resume) {
   run("git", ["add", "-A"]);
   // The files may already carry this version, leaving nothing to commit.
-  if (out("git", ["status", "--porcelain"])) run("git", ["commit", "-m", `Luna ${version}: ${notes.split("\n")[0]}`]);
-  run("git", ["tag", "-a", tag, "-m", `Luna ${version}`]);
+  if (out("git", ["status", "--porcelain"])) run("git", ["commit", "-m", `Akmē ${version}: ${notes.split("\n")[0]}`]);
+  run("git", ["tag", "-a", tag, "-m", `Akmē ${version}`]);
   run("git", ["push"]);
   run("git", ["push", "origin", tag]);
 }
@@ -215,7 +215,7 @@ const body = `${notes}
 | macOS 10.15 or newer | \`${name(dmg)}\` |
 | Linux | \`${name(appImage)}\`, or \`${name(deb)}\` on Debian and Ubuntu |
 
-Installed copies of Luna 0.3.0 and newer update by themselves. First time on a Mac or on Linux? See the [README](https://github.com/${REPO}#first-launch-system-by-system).
+Installed copies of Akmē 0.3.0 and newer update by themselves. First time on a Mac or on Linux? See the [README](https://github.com/${REPO}#first-launch-system-by-system).
 
 SHA-256 fingerprints (\`Get-FileHash\` on Windows, \`shasum -a 256\` on macOS, \`sha256sum\` on Linux):
 ${assets.map((f) => `- \`${name(f)}\`: \`${hash(f)}\``).join("\n")}
@@ -223,6 +223,6 @@ ${assets.map((f) => `- \`${name(f)}\`: \`${hash(f)}\``).join("\n")}
 const bodyPath = join(bundle, "release-notes.md");
 writeFileSync(bodyPath, body);
 
-run("gh", ["release", "create", tag, ...assets, latestPath, "--repo", REPO, "--title", `Luna ${version}`, "--notes-file", bodyPath]);
+run("gh", ["release", "create", tag, ...assets, latestPath, "--repo", REPO, "--title", `Akmē ${version}`, "--notes-file", bodyPath]);
 
-console.log(`\nLuna ${version} is out. Installed copies pick it up within a few hours, or at their next start.`);
+console.log(`\nAkmē ${version} is out. Installed copies pick it up within a few hours, or at their next start.`);

@@ -1,6 +1,6 @@
 //! Screens and gamma tables through CoreGraphics. Coordinates are points, top-left origin,
 //! the same space the mouse position uses. macOS puts the system tables back by itself when
-//! Luna ends, whatever the reason.
+//! Akmē ends, whatever the reason.
 
 use crate::gamma::Ramp;
 use crate::screens;

@@ -1,6 +1,6 @@
 //! Short text share codes for presets and crosshairs.
 //!
-//! Format: `LUNA-<K>-<base64url>` where K is G (gamma preset), C (colour preset)
+//! Format: `AKME-<K>-<base64url>` where K is G (gamma preset), C (colour preset)
 //! or X (crosshair). The base64 part holds:
 //! `[version][value count][zigzag varint values x100...][name length][name utf-8][crc16]`.
 //! The CRC (CCITT) covers the kind letter and every byte before it, so typos are caught.
@@ -115,15 +115,16 @@ pub fn encode(p: &SharePayload) -> Result<String, String> {
     signed.extend_from_slice(&bytes);
     let crc = crc16(&signed);
     bytes.extend_from_slice(&crc.to_be_bytes());
-    Ok(format!("LUNA-{}-{}", letter, URL_SAFE_NO_PAD.encode(bytes)))
+    Ok(format!("AKME-{}-{}", letter, URL_SAFE_NO_PAD.encode(bytes)))
 }
 
 pub fn decode(code: &str) -> Result<SharePayload, String> {
     let clean: String = code.chars().filter(|c| !c.is_whitespace()).collect();
-    let rest = clean
-        .strip_prefix("LUNA-")
-        .or_else(|| clean.strip_prefix("luna-"))
-        .ok_or("This is not a Luna code (it should start with LUNA-).")?;
+    // Codes made before the rename start with LUNA- and still work.
+    let rest = ["AKME-", "akme-", "LUNA-", "luna-"]
+        .iter()
+        .find_map(|p| clean.strip_prefix(p))
+        .ok_or("This is not an Akmē code (it should start with AKME-).")?;
     let mut parts = rest.splitn(2, '-');
     let letter_part = parts.next().unwrap_or("");
     let body = parts.next().ok_or("The code is incomplete.")?;
@@ -140,7 +141,7 @@ pub fn decode(code: &str) -> Result<SharePayload, String> {
         return Err("The code doesn't check out. Was it copied completely?".into());
     }
     if payload[0] != VERSION {
-        return Err("This code comes from a newer version of Luna.".into());
+        return Err("This code comes from a newer version of Akmē.".into());
     }
     let count = payload[1] as usize;
     if count > MAX_VALUES {
@@ -173,7 +174,7 @@ mod tests {
     fn roundtrip_gamma() {
         let a = p("gamma", "Shadow Lift", &[1.85, 3.0, 96.0, 100.0, 100.0, 100.0]);
         let code = encode(&a).unwrap();
-        assert!(code.starts_with("LUNA-G-"));
+        assert!(code.starts_with("AKME-G-"));
         assert_eq!(decode(&code).unwrap(), a);
     }
 
@@ -181,7 +182,7 @@ mod tests {
     fn roundtrip_color_with_negatives() {
         let a = p("color", "Cool shift", &[-20.0, 115.0, 250.0]);
         let code = encode(&a).unwrap();
-        assert!(code.starts_with("LUNA-C-"));
+        assert!(code.starts_with("AKME-C-"));
         assert_eq!(decode(&code).unwrap(), a);
     }
 
@@ -189,7 +190,7 @@ mod tests {
     fn roundtrip_crosshair_and_unicode_name() {
         let a = p("crosshair", "Étoile ☾", &[3.0, 1.0, 12.0, 8.0, 4.0, 2.0, 2.0, 1.0, 95.0]);
         let code = encode(&a).unwrap();
-        assert!(code.starts_with("LUNA-X-"));
+        assert!(code.starts_with("AKME-X-"));
         assert_eq!(decode(&code).unwrap(), a);
     }
 
@@ -226,16 +227,19 @@ mod tests {
     #[test]
     fn kind_letter_is_signed() {
         let code = encode(&p("gamma", "Lifted", &[1.5])).unwrap();
-        let swapped = code.replacen("LUNA-G-", "LUNA-C-", 1);
+        let old = code.replacen("AKME-", "LUNA-", 1);
+        assert!(decode(&old).is_ok(), "codes from Luna still decode");
+        let swapped = code.replacen("AKME-G-", "AKME-C-", 1);
         assert!(decode(&swapped).is_err());
     }
 
     #[test]
     fn wrong_prefix_and_garbage_are_rejected() {
         assert!(decode("HELLO").is_err());
-        assert!(decode("LUNA-Q-AAAA").is_err());
-        assert!(decode("LUNA-G-!!!!").is_err());
-        assert!(decode("LUNA-G-").is_err());
+        assert!(decode("AKME-Q-AAAA").is_err());
+        assert!(decode("AKME-G-!!!!").is_err());
+        assert!(decode("AKME-G-").is_err());
+        assert!(decode("NOPE-G-AAAA").is_err());
         assert!(decode("").is_err());
     }
 

@@ -9,7 +9,7 @@ use serde::Serialize;
 #[serde(rename_all = "camelCase")]
 pub struct InstalledGame {
     pub name: String,
-    /// File name of the program Luna watches for, like `game.exe`.
+    /// File name of the program Akmē watches for, like `game.exe`.
     pub exe: String,
     /// "Steam", "Epic" or "GOG".
     pub store: String,
@@ -87,7 +87,7 @@ pub fn vdf_values(text: &str, key: &str) -> Vec<String> {
     out
 }
 
-/// Installed games from every store Luna reads, by name. One entry per program.
+/// Installed games from every store Akmē reads, by name. One entry per program.
 pub fn installed() -> Vec<InstalledGame> {
     let mut list = plat::library::installed();
     list.sort_by_key(|g| g.name.to_lowercase());

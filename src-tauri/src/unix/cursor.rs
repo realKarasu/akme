@@ -1,4 +1,4 @@
-//! Luna only changes the mouse pointer on Windows (the page only appears there).
+//! Akmē only changes the mouse pointer on Windows (the page only appears there).
 
 use serde::{Deserialize, Serialize};
 
@@ -24,7 +24,7 @@ pub struct CursorStatus {
     pub applied: bool,
 }
 
-const NOT_HERE: &str = "Luna only changes the mouse pointer on Windows.";
+const NOT_HERE: &str = "Akmē only changes the mouse pointer on Windows.";
 
 pub fn status() -> CursorStatus {
     CursorStatus { applied: false }

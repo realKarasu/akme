@@ -37,7 +37,7 @@ pub fn cursor_pos() -> (i32, i32) {
     super::hooks::cursor()
 }
 
-/// True while Luna's own window has the focus, so mouse binds do not fire on its buttons.
-pub fn luna_in_front() -> bool {
+/// True while Akmē's own window has the focus, so mouse binds do not fire on its buttons.
+pub fn akme_in_front() -> bool {
     crate::input::MAIN_FOCUSED.load(Ordering::Relaxed)
 }

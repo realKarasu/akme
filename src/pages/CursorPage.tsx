@@ -128,10 +128,10 @@ export function CursorPage() {
         <div className="hero-text">
           <div className="hero-title">
             <h1>Cursor</h1>
-            <Chip tone={applied ? "good" : "plain"}>{applied ? "Luna pointer in use" : "Windows pointer"}</Chip>
+            <Chip tone={applied ? "good" : "plain"}>{applied ? "Akmē pointer in use" : "Windows pointer"}</Chip>
           </div>
           <p className="muted">
-            Pick a shape, two colours and a size, and Luna makes it your Windows pointer. The pointer you had is saved the first time and one press puts it back.
+            Pick a shape, two colours and a size, and Akmē makes it your Windows pointer. The pointer you had is saved the first time and one press puts it back.
           </p>
         </div>
         <div className="hero-actions">

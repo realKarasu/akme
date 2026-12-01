@@ -262,18 +262,20 @@ export function Preview({
 
   return (
     <div className="preview">
-      <div className="preview-pick">
-        {REF_PICTURES.map((r) => (
-          <button
-            key={r.id}
-            type="button"
-            className={`pill ${r.id === ref?.id ? "active" : ""}`}
-            onClick={() => onPicture(r.id)}
-          >
-            {r.name}
-          </button>
-        ))}
-      </div>
+      {REF_PICTURES.length > 1 && (
+        <div className="preview-pick">
+          {REF_PICTURES.map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              className={`pill ${r.id === ref?.id ? "active" : ""}`}
+              onClick={() => onPicture(r.id)}
+            >
+              {r.name}
+            </button>
+          ))}
+        </div>
+      )}
       <div
         ref={box}
         className="preview-stage"

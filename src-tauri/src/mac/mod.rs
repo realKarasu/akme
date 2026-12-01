@@ -16,7 +16,7 @@ extern "C" {
     fn AXIsProcessTrusted() -> u8;
 }
 
-/// Luna may read keys and buttons (Privacy & Security > Accessibility).
+/// Akmē may read keys and buttons (Privacy & Security > Accessibility).
 pub fn accessibility_granted() -> bool {
     unsafe { AXIsProcessTrusted() != 0 }
 }
@@ -26,12 +26,12 @@ pub fn note() -> Option<String> {
         None
     } else {
         Some(
-            "Hotkeys and mouse binds need the Accessibility permission: System Settings > Privacy & Security > Accessibility, then turn Luna on.".into(),
+            "Hotkeys and mouse binds need the Accessibility permission: System Settings > Privacy & Security > Accessibility, then turn Akmē on.".into(),
         )
     }
 }
 
-const AGENT: &str = "app.luna.displaytuner";
+const AGENT: &str = "app.akme.displaytuner";
 
 fn agent_path() -> Option<PathBuf> {
     let home = std::env::var_os("HOME").filter(|h| !h.is_empty())?;
@@ -43,6 +43,16 @@ fn xml(s: &str) -> String {
 }
 
 /// Start at login through a per-user LaunchAgent.
+/// Luna, the app's name before Akmē: drops its login item and says whether it was there.
+pub fn forget_luna_autostart() -> bool {
+    let Some(home) = std::env::var_os("HOME").filter(|h| !h.is_empty()) else { return false };
+    let path = PathBuf::from(home).join("Library").join("LaunchAgents").join("app.luna.displaytuner.plist");
+    std::fs::remove_file(path).is_ok()
+}
+
+/// Nothing to do on a Mac: the old Luna.app is a separate bundle the person can drag to the bin.
+pub fn remove_luna_install() {}
+
 pub fn set_autostart(on: bool) -> Result<(), String> {
     let path = agent_path().ok_or("No home folder")?;
     if !on {

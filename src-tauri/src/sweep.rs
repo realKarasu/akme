@@ -18,7 +18,7 @@ pub struct CleanItem {
     pub files: u64,
     /// Ticked when the page opens.
     pub suggested: bool,
-    /// Only Luna running as administrator can clean it, and it does not right now.
+    /// Only Akmē running as administrator can clean it, and it does not right now.
     pub needs_admin: bool,
     /// Name of the program that is open and keeps some of these files in use.
     pub open: Option<String>,
@@ -28,7 +28,7 @@ pub struct CleanItem {
 #[serde(rename_all = "camelCase")]
 pub struct CleanReport {
     pub items: Vec<CleanItem>,
-    /// Luna runs as administrator.
+    /// Akmē runs as administrator.
     pub admin: bool,
 }
 
@@ -160,7 +160,7 @@ mod tests {
     use std::fs;
 
     fn scratch(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("luna-sweep-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("akme-sweep-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(dir.join("a/b")).unwrap();
         fs::write(dir.join("one.tmp"), [0u8; 10]).unwrap();

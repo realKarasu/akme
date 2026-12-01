@@ -4,7 +4,7 @@
 //! no background recording, no transparency, no animations), but only those that are off,
 //! and only those go back. The game, or the program in front, gets high priority; other
 //! programs in your session that run at normal priority drop to below normal with Windows'
-//! efficiency mode. Voice, streaming and system programs are left alone. What Luna changed
+//! efficiency mode. Voice, streaming and system programs are left alone. What Akmē changed
 //! is written to potato.json, so a crash is undone at the next start.
 
 use super::games::{exe_of, foreground_pid, processes};
@@ -26,9 +26,9 @@ use windows::Win32::System::Threading::{
 /// Optimizer switches Potato Mode turns on.
 const TWEAKS: [&str; 5] = ["power", "gameMode", "gameDvr", "transparency", "animations"];
 
-/// Programs never slowed down: Windows itself, Luna, voice chat, streaming and music,
+/// Programs never slowed down: Windows itself, Akmē, voice chat, streaming and music,
 /// and the graphics drivers' own recording.
-const KEEP: [&str; 40] = [
+const KEEP: [&str; 41] = [
     "system",
     "registry",
     "smss.exe",
@@ -51,6 +51,7 @@ const KEEP: [&str; 40] = [
     "shellexperiencehost.exe",
     "searchhost.exe",
     "runtimebroker.exe",
+    "akme.exe",
     "luna.exe",
     "discord.exe",
     "discordptb.exe",
@@ -75,9 +76,9 @@ const KEEP: [&str; 40] = [
 struct Touched {
     pid: u32,
     exe: String,
-    /// Priority class before Luna.
+    /// Priority class before Akmē.
     original: u32,
-    /// Priority class Luna set.
+    /// Priority class Akmē set.
     set: u32,
 }
 

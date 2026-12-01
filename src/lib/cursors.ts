@@ -1,6 +1,6 @@
 import type { CursorDesign, CursorImage, CursorRole, CursorSettings } from "../types";
 
-// The pointer shapes Luna draws. Everything is laid out in a 32 by 32 box and scaled to the
+// The pointer shapes Akmē draws. Everything is laid out in a 32 by 32 box and scaled to the
 // size asked for, so one description gives every pixel size Windows may want.
 
 export const CURSOR_ROLES: { role: string; label: string }[] = [

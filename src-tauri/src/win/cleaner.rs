@@ -419,7 +419,7 @@ pub fn scan() -> CleanReport {
     CleanReport { items, admin }
 }
 
-/// Cleans the items with these ids. What needs administrator is left alone when Luna is not.
+/// Cleans the items with these ids. What needs administrator is left alone when Akmē is not.
 pub fn run(ids: &[String]) -> CleanResult {
     let mut res = CleanResult::default();
     let admin = admin();

@@ -18,6 +18,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "akme"
+version = "0.9.1"
+dependencies = [
+ "base64 0.22.1",
+ "device_query",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-single-instance",
+ "tauri-plugin-updater",
+ "windows 0.62.2",
+ "winreg 0.55.0",
+ "x11-dl",
+]
+
+[[package]]
 name = "alloc-no-stdlib"
 version = "3.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2222,23 +2239,6 @@ name = "log"
 version = "0.4.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
-
-[[package]]
-name = "luna"
-version = "0.9.1"
-dependencies = [
- "base64 0.22.1",
- "device_query",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tauri-plugin-single-instance",
- "tauri-plugin-updater",
- "windows 0.62.2",
- "winreg 0.55.0",
- "x11-dl",
-]
 
 [[package]]
 name = "macos-accessibility-client"

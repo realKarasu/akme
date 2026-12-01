@@ -1,49 +1,51 @@
 <p align="center">
-  <img src="docs/banner.png" alt="Luna: a gamer at a desk at night, the screen split between a dull grey half and a bright, tuned half" width="100%">
+  <img src="docs/banner.png" alt="Akmē on the Display page: gamma and colour sliders next to a before and after preview of a game" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://github.com/realKarasu/luna/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/realKarasu/luna?label=download&color=4f6bd8"></a>
-  <img alt="Windows, macOS and Linux" src="https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-1f2a44">
+  <a href="https://github.com/realKarasu/akme/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/realKarasu/akme?label=download&color=ff4d5a"></a>
+  <img alt="Windows, macOS and Linux" src="https://img.shields.io/badge/Windows%20%7C%20macOS%20%7C%20Linux-2a0a0d">
   <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-2f7d5b"></a>
 </p>
 
 <h3 align="center">Make your games easier to see, on every screen you own.</h3>
 
 <p align="center">
-  Luna brightens dark corners, makes colours pop, puts a crosshair in the middle of your screen<br>
+  Akmē brightens dark corners, makes colours pop, puts a crosshair in the middle of your screen<br>
   and gives you night vision at the press of a key. It runs on Windows, macOS and Linux.
 </p>
+
+<p align="center"><sub>Akmē was called Luna up to version 0.9.1. Installed copies of Luna update to Akmē by themselves and keep their settings.</sub></p>
 
 ---
 
 ## Free and open source, forever
 
-Luna costs nothing today and will cost nothing tomorrow. There is no paid version, no subscription, no licence key, no account and no advert. It collects nothing about you: your settings stay on your computer. The whole source code is public under the [MIT licence](LICENSE), so anyone can read it, check it, build it and keep it alive.
+Akmē costs nothing today and will cost nothing tomorrow. There is no paid version, no subscription, no licence key, no account and no advert. It collects nothing about you: your settings stay on your computer. The whole source code is public under the [MIT licence](LICENSE), so anyone can read it, check it, build it and keep it alive.
 
 ## Download
 
-Pick your system on the **[latest release page](https://github.com/realKarasu/luna/releases/latest)**:
+Pick your system on the **[latest release page](https://github.com/realKarasu/akme/releases/latest)**:
 
 | Your computer | File to download | |
 | --- | --- | --- |
-| **Windows 10 or 11** (64-bit) | `Luna_x.y.z_x64-setup.exe` | Recommended. An `.msi` is there too. |
-| **macOS 10.15 or newer** (Apple silicon and Intel) | `Luna_x.y.z_universal.dmg` | One file for every Mac. |
-| **Linux** (64-bit, X11) | `Luna_x.y.z_amd64.AppImage` | Runs on most distributions. |
-| **Debian, Ubuntu, Mint, Pop!_OS** | `Luna_x.y.z_amd64.deb` | Installs like any other package. |
+| **Windows 10 or 11** (64-bit) | `Akme_x.y.z_x64-setup.exe` | Recommended. An `.msi` is there too. |
+| **macOS 10.15 or newer** (Apple silicon and Intel) | `Akme_x.y.z_universal.dmg` | One file for every Mac. |
+| **Linux** (64-bit, X11) | `Akme_x.y.z_amd64.AppImage` | Runs on most distributions. |
+| **Debian, Ubuntu, Mint, Pop!_OS** | `Akme_x.y.z_amd64.deb` | Installs like any other package. |
 
-Once installed, Luna keeps itself up to date: new versions are downloaded and checked against the project's signature by the app itself. You can turn that off in Settings.
+Once installed, Akmē keeps itself up to date: new versions are downloaded and checked against the project's signature by the app itself. You can turn that off in Settings.
 
-## What Luna does
+## What Akmē does
 
 - **See into the dark.** Raise gamma and brightness so enemies hiding in shadows stand out, without washing out the rest of the picture.
-- **Make colours pop.** Turn up vibrance so players and items jump off the background. Luna finds your graphics card (NVIDIA, AMD, Intel) by itself and uses the best setting it has.
+- **Make colours pop.** Turn up vibrance so players and items jump off the background. Akmē finds your graphics card (NVIDIA, AMD, Intel) by itself and uses the best setting it has.
 - **One setting per screen.** Each monitor gets its own look, saved for next time.
 - **Presets in one click.** 27 ready-made looks, your own presets, and share codes to swap them with friends.
 - **Crosshair overlay.** 10 designs, any colour and size, on top of any game, on the screen you choose.
 - **Night vision and zoom.** Hold a key for a green or blue night vision look, or to magnify the middle of the screen.
 - **Borderless window** (Windows). Takes the frame off a game in windowed mode, keeping its size or filling the screen, by key or by itself for the games you pick.
-- **Game profiles** (Windows). Pick a gamma and colour preset, a crosshair, a resolution and refresh rate for each game, on one screen or several: Luna sets them when the game starts and puts everything back when it closes. Games installed by Steam, Epic and GOG are listed for you.
+- **Game profiles** (Windows). Pick a gamma and colour preset, a crosshair, a resolution and refresh rate for each game, on one screen or several: Akmē sets them when the game starts and puts everything back when it closes. Games installed by Steam, Epic and GOG are listed for you.
 - **FPS counter and Potato Mode** (Windows). A small frame counter in a corner of the screen, with a frame time graph and the load of the PC if you want them, and one switch that gives the game everything a slow PC has.
 - **Look wheel.** Hold a key, point at a preset, let go: the look changes instantly.
 - **Optimizer** (Windows). Ten common gaming tweaks in one place, each one with an undo.
@@ -52,15 +54,15 @@ Once installed, Luna keeps itself up to date: new versions are downloaded and ch
 - **Cursor** (Windows). Draw your own Windows pointer: four shapes, two colours, any size from 32 to 128 px, and one press to get the old one back.
 - **Five styles.** Change the whole look of the app: Nebula, Observatoire, Calibration, Terrain or Studio.
 
-Luna never opens, reads or changes a game's files or memory. It only uses the screen settings your system offers to every program, like night light tools do.
+Akmē never opens, reads or changes a game's files or memory. It only uses the screen settings your system offers to every program, like night light tools do.
 
 ## Your first five minutes
 
-1. **Install and open Luna.** It sits in the system tray (the menu bar on macOS) while it runs.
+1. **Install and open Akmē.** It sits in the system tray (the menu bar on macOS) while it runs.
 2. **Pick your screen** at the top of the Display page, then try a preset or move the Gamma slider. The preview shows the change before and after.
 3. **Set your keys** on the Binds page: one for night vision, one for the look wheel, one to switch tuning on and off.
 4. **Turn on the crosshair** if you want one, and choose its shape and colour.
-5. **Done.** Quit Luna or press Reset at any time and your screens go back to exactly how they were.
+5. **Done.** Quit Akmē or press Reset at any time and your screens go back to exactly how they were.
 
 ## First launch, system by system
 
@@ -69,18 +71,18 @@ Luna never opens, reads or changes a game's files or memory. It only uses the sc
 
 <br>
 
-Luna is not signed with a paid certificate, so SmartScreen warns about it the first few times it is downloaded. This is not a virus alert. Click **More info**, then **Run anyway**. Luna installs for your user only and never asks for administrator rights.
+Akmē is not signed with a paid certificate, so SmartScreen warns about it the first few times it is downloaded. This is not a virus alert. Click **More info**, then **Run anyway**. Akmē installs for your user only and never asks for administrator rights.
 
 </details>
 
 <details>
-<summary><b>macOS</b>: "Luna can't be opened" and the Accessibility permission</summary>
+<summary><b>macOS</b>: "Akmē can't be opened" and the Accessibility permission</summary>
 
 <br>
 
-1. Open the `.dmg` and drag **Luna** into **Applications**.
-2. The first time you open it, macOS stops it because it does not come from the App Store. Open **System Settings > Privacy & Security**, scroll down and click **Open Anyway** next to Luna, then confirm.
-3. For your keys and mouse buttons to work in games, allow Luna in **System Settings > Privacy & Security > Accessibility**. Luna shows a reminder until this is on.
+1. Open the `.dmg` and drag **Akmē** into **Applications**.
+2. The first time you open it, macOS stops it because it does not come from the App Store. Open **System Settings > Privacy & Security**, scroll down and click **Open Anyway** next to Akmē, then confirm.
+3. For your keys and mouse buttons to work in games, allow Akmē in **System Settings > Privacy & Security > Accessibility**. Akmē shows a reminder until this is on.
 
 </details>
 
@@ -91,11 +93,11 @@ Luna is not signed with a paid certificate, so SmartScreen warns about it the fi
 
 - **AppImage**: make it executable, then run it.
   ```sh
-  chmod +x Luna_*_amd64.AppImage
-  ./Luna_*_amd64.AppImage
+  chmod +x Akme_*_amd64.AppImage
+  ./Akme_*_amd64.AppImage
   ```
-- **.deb**: `sudo apt install ./Luna_*_amd64.deb`, then open Luna from your app menu.
-- Luna needs an **X11 session**. On GNOME or KDE with Wayland, pick the "on Xorg" session at the login screen. Under Wayland Luna still opens but shows a note, because Wayland does not let programs change screen colours or read keys.
+- **.deb**: `sudo apt install ./Akme_*_amd64.deb`, then open Akmē from your app menu.
+- Akmē needs an **X11 session**. On GNOME or KDE with Wayland, pick the "on Xorg" session at the login screen. Under Wayland Akmē still opens but shows a note, because Wayland does not let programs change screen colours or read keys.
 - NVIDIA cards get the driver's digital vibrance through `nvidia-settings`, which comes with the NVIDIA driver.
 - The crosshair needs a desktop with a compositor (the default on GNOME, KDE, Cinnamon and Xfce) to be see-through.
 
@@ -122,7 +124,7 @@ Luna is not signed with a paid certificate, so SmartScreen warns about it the fi
 | Debloat, Cursor | ✓ | | |
 | Automatic updates | ✓ | ✓ | ✓ (AppImage) |
 
-The empty boxes are not missing work: they rely on features that only Windows offers to ordinary programs, like the full-screen colour filter and the magnifier. Luna hides what your system cannot do instead of showing buttons that do nothing.
+The empty boxes are not missing work: they rely on features that only Windows offers to ordinary programs, like the full-screen colour filter and the magnifier. Akmē hides what your system cannot do instead of showing buttons that do nothing.
 
 ## Questions
 
@@ -130,16 +132,16 @@ The empty boxes are not missing work: they rely on features that only Windows of
 The crosshair is a separate see-through window above the game, and colour changes use the same system settings as night light tools. Nothing is loaded into the game. Rules still differ between games and tournaments, so check the rules of the game you play before using it in ranked matches.
 
 **How do I put everything back?**
-Press Reset on the Display page, switch tuning off in the sidebar, or quit Luna. If Luna ever closes unexpectedly, your screens are put back the next time it starts.
+Press Reset on the Display page, switch tuning off in the sidebar, or quit Akmē. If Akmē ever closes unexpectedly, your screens are put back the next time it starts.
 
 **Where are my settings?**
-In plain JSON files: `%APPDATA%\Luna` on Windows, `~/Library/Application Support/Luna` on macOS, `~/.config/luna` on Linux. The Settings page has a button that opens the folder.
+In plain JSON files: `%APPDATA%\Akmē` on Windows, `~/Library/Application Support/Akmē` on macOS, `~/.config/akme` on Linux. The Settings page has a button that opens the folder.
 
-**Does Luna connect to the internet?**
+**Does Akmē connect to the internet?**
 Only to check this repository for a new version, which you can turn off in Settings. Nothing about you or your computer is ever sent.
 
 **I found a bug or have an idea.**
-[Open an issue](https://github.com/realKarasu/luna/issues) with what you did, what you expected and your system. Luna sends no reports by itself, so an issue is the only way we hear about it.
+[Open an issue](https://github.com/realKarasu/akme/issues) with what you did, what you expected and your system. Akmē sends no reports by itself, so an issue is the only way we hear about it.
 
 ## All the details
 
@@ -156,14 +158,14 @@ Only to check this repository for a new version, which you can turn off in Setti
 ### Presets
 - 15 built-in gamma presets and 12 colour presets as cards with live thumbnails.
 - Save your own, rename, delete, and **Restore defaults** to bring deleted built-ins back.
-- **Share codes** (`LUNA-G-...`, `LUNA-C-...`, `LUNA-X-...`) with a checksum, so a mistyped code is caught.
+- **Share codes** (`AKME-G-...`, `AKME-C-...`, `AKME-X-...`) with a checksum, so a mistyped code is caught.
 
 ### Game tools
 - **Ultra Zoom** (Windows): hold a key or mouse button to magnify the middle of a chosen screen (1.5x to 8x).
 - **Rust profile**: **Green NVG** and **Blue NVG** (gamma 3.00 with a tint while a bind is held), plus **Green True Black** and **Red Black Holo** on Windows, a colour matrix that pushes a sight's colour toward black.
-- **Borderless** (Windows): pick an open window and click Make borderless, or press your key in game. By default the game keeps its size and place; it can also fill the screen, sit centred at 16:9, 21:9 or 4:3, or take a custom size. Remember a game and Luna does it by itself each time it opens.
-- **Game profiles** (Windows): add a game from the ones Steam, Epic and GOG installed, from the open programs, or by its program name. A profile can also set the mode of your other screens, for graphics cards that only offer a screen's best mode when another screen runs slower: the other screens change first and everything goes back in reverse. While it runs, Luna applies its gamma preset, colour preset, crosshair (hidden, shown, or a saved slot), screen resolution and refresh rate, Potato Mode and Borderless. Everything goes back when it closes, when Luna quits, and at the next start after a crash. Profiles start about two seconds after the game.
-- **FPS counter** (Windows): frames per second, frame time and 1% low of the game in front, in the corner and on the screen you choose. It can show the frames, the PC details, or both, with the colour, size and background you choose (a background of 0 leaves only the numbers). A frame time graph and a block of PC details (processor and graphics card load, card temperature, video memory and memory in use) can be added under it. Frames are read from Windows' own events, from the game for Direct3D 9 to 12 and from the display for Vulkan and OpenGL, so counting needs Luna to run as administrator; the PC details do not. It cannot show over exclusive full screen, and processor temperature is not read.
+- **Borderless** (Windows): pick an open window and click Make borderless, or press your key in game. By default the game keeps its size and place; it can also fill the screen, sit centred at 16:9, 21:9 or 4:3, or take a custom size. Remember a game and Akmē does it by itself each time it opens.
+- **Game profiles** (Windows): add a game from the ones Steam, Epic and GOG installed, from the open programs, or by its program name. A profile can also set the mode of your other screens, for graphics cards that only offer a screen's best mode when another screen runs slower: the other screens change first and everything goes back in reverse. While it runs, Akmē applies its gamma preset, colour preset, crosshair (hidden, shown, or a saved slot), screen resolution and refresh rate, Potato Mode and Borderless. Everything goes back when it closes, when Akmē quits, and at the next start after a crash. Profiles start about two seconds after the game.
+- **FPS counter** (Windows): frames per second, frame time and 1% low of the game in front, in the corner and on the screen you choose. It can show the frames, the PC details, or both, with the colour, size and background you choose (a background of 0 leaves only the numbers). A frame time graph and a block of PC details (processor and graphics card load, card temperature, video memory and memory in use) can be added under it. Frames are read from Windows' own events, from the game for Direct3D 9 to 12 and from the display for Vulkan and OpenGL, so counting needs Akmē to run as administrator; the PC details do not. It cannot show over exclusive full screen, and processor temperature is not read.
 - **Potato Mode** (Windows): the game in front gets high priority, other programs in your session slow down with Windows' efficiency mode, and the power plan, Game Mode, background recording, transparency and animations switches go on if they were off. Voice chat, streaming, music and system programs are left alone. By switch, by key, or per game profile, and undone when it stops.
 - **Binds**: keyboard keys or mouse buttons for Zoom, Borderless, FPS counter, Potato Mode, NVG, Tuning on/off, four colour keys and the look wheel. Click a key box and press the key to record it.
 - **Look wheel**: hold F7 (changeable), point with the mouse at one of up to 8 presets, release to apply.
@@ -183,22 +185,22 @@ Only to check this repository for a new version, which you can turn off in Setti
 - **Browsers**: page and picture caches of Chrome, Edge, Brave, Vivaldi, Opera, Opera GX, Arc and Firefox, for every profile. History, passwords and cookies stay.
 - **Apps and games**: Discord, Steam, Epic Games Launcher, Battle.net, Spotify, Teams and Slack caches, and the NVIDIA, AMD and Intel shader caches.
 - **Developer tools**: npm, Yarn, pip, NuGet, Cargo and Go download caches.
-- The safe items are ticked by default; the Recycle Bin, shader caches, thumbnails and package caches are left for you to choose. Files a program holds open are skipped, and Luna says which program is open.
-- Items that belong to Windows need administrator: **Restart as administrator** reopens Luna on the Clean page after Windows asks for permission.
-- Luna never follows links or junctions out of a folder, and never touches documents, downloads or game saves.
+- The safe items are ticked by default; the Recycle Bin, shader caches, thumbnails and package caches are left for you to choose. Files a program holds open are skipped, and Akmē says which program is open.
+- Items that belong to Windows need administrator: **Restart as administrator** reopens Akmē on the Clean page after Windows asks for permission.
+- Akmē never follows links or junctions out of a folder, and never touches documents, downloads or game saves.
 
 ### Debloat (Windows)
 
 - The page reads the PC first: a switch is on when the setting is already in place, and apps that are not installed say so.
 - **Minimal**, **Recommended** and **Advanced** tick more and more switches; **Custom** is your own pick. A preset never unticks what is already in place. Nothing changes until you press **Apply**.
-- Every switch that is not an app saves the old value before changing it. Untick it and apply, or press **Undo everything**, and it comes back. Removed apps are not reinstalled by Luna: they are free in the Microsoft Store.
-- Switches that change the whole PC or Windows services need administrator. As administrator Luna can also make a restore point first.
-- The switches are the ones documented by open source tools: Win11Debloat by Raphire, WinUtil by Chris Titus Tech and Sophia Script. Luna sets them with its own code, runs none of their scripts and downloads nothing.
+- Every switch that is not an app saves the old value before changing it. Untick it and apply, or press **Undo everything**, and it comes back. Removed apps are not reinstalled by Akmē: they are free in the Microsoft Store.
+- Switches that change the whole PC or Windows services need administrator. As administrator Akmē can also make a restore point first.
+- The switches are the ones documented by open source tools: Win11Debloat by Raphire, WinUtil by Chris Titus Tech and Sophia Script. Akmē sets them with its own code, runs none of their scripts and downloads nothing.
 
 ### Cursor (Windows)
 
 - Pick a shape (Classic, Sharp, Round, Dot), a colour, an outline and a size. The preview shows the ten pointers that change over a light and a dark background.
-- **Use this pointer** writes the pointer files in Luna's data folder and makes them the Windows pointer. The scheme and size you had are saved the first time; **Back to the Windows pointer** restores them.
+- **Use this pointer** writes the pointer files in Akmē's data folder and makes them the Windows pointer. The scheme and size you had are saved the first time; **Back to the Windows pointer** restores them.
 - The busy and working circles stay the Windows ones, and games that draw their own pointer keep it.
 
 ### Styles and settings
@@ -207,9 +209,9 @@ Only to check this repository for a new version, which you can turn off in Setti
 - Start with your computer, start minimized to the tray, close to tray, and a tray icon with quick toggles.
 
 ### Updates
-- Luna checks this repository's latest release a few seconds after it starts, then every 6 hours.
+- Akmē checks this repository's latest release a few seconds after it starts, then every 6 hours.
 - A new version is downloaded and its signature is checked against the public key built into the app, so only files signed by the project are accepted.
-- Found at start: it installs right away and Luna opens again. Found later: it waits and installs when Luna quits, or at once from **Restart to update**, so a game is never cut off.
+- Found at start: it installs right away and Akmē opens again. Found later: it waits and installs when Akmē quits, or at once from **Restart to update**, so a game is never cut off.
 - **Automatic updates** can be turned off in Settings; **Check now** still works.
 
 </details>
@@ -232,7 +234,7 @@ Only to check this repository for a new version, which you can turn off in Setti
 | Clean | File system, `SHQueryRecycleBinW`, `SHEmptyRecycleBinW` | | |
 | Updates | NSIS installer | `.app` bundle | AppImage |
 
-Windows limits how far a gamma ramp may move from neutral for programs without administrator rights. When a curve is refused, Luna applies the strongest version Windows accepts and tells you how much of it is active. macOS and Linux have no such limit.
+Windows limits how far a gamma ramp may move from neutral for programs without administrator rights. When a curve is refused, Akmē applies the strongest version Windows accepts and tells you how much of it is active. macOS and Linux have no such limit.
 
 </details>
 
@@ -283,10 +285,9 @@ The script bumps the version, builds and signs the Windows installers, pushes th
 
 Bug reports, ideas, translations and pull requests are all welcome. If you are new to open source, an issue describing what you saw is already a real help. Testing on a Mac or a Linux machine with an unusual setup is especially useful.
 
-> Luna is an independent project. It is not affiliated with, endorsed by or connected to any other display tuning product or company.
+> Akmē is an independent project. It is not affiliated with, endorsed by or connected to any other display tuning product or company.
 
 ## Licence
 
 [MIT](LICENSE). Free to use, change and share, forever.
 
-The system logos on the banner come from [Font Awesome Free](https://fontawesome.com) (CC BY 4.0).

@@ -72,8 +72,8 @@ fn place(raw: isize, x: i32, y: i32, w: i32, h: i32, visible: bool) {
     }
 }
 
-/// True when the window in front belongs to Luna itself.
-pub fn luna_in_front() -> bool {
+/// True when the window in front belongs to Akmē itself.
+pub fn akme_in_front() -> bool {
     unsafe {
         let fg = GetForegroundWindow();
         if fg.0.is_null() {

@@ -98,7 +98,7 @@ export function BorderlessPage() {
   const fitFor = (w: WindowInfo) => remembered(w)?.fit ?? fit;
   const remember = (w: WindowInfo) => {
     setGames((g) => [...g.filter((x) => !sameExe(x.exe, w.exe)), { exe: w.exe, name: w.title, fit: { ...fit } }]);
-    toast(`Luna will make ${w.title} borderless every time it opens.`, "good");
+    toast(`Akmē will make ${w.title} borderless every time it opens.`, "good");
   };
 
   // The small picture shows the chosen screen, or the primary one.
@@ -240,7 +240,7 @@ export function BorderlessPage() {
           </Panel>
 
           {b.games.length > 0 && (
-            <Panel title="Remembered games" subtitle="Luna takes their frame off by itself, a couple of seconds after they open.">
+            <Panel title="Remembered games" subtitle="Akmē takes their frame off by itself, a couple of seconds after they open.">
               <div className="bind-list">
                 {b.games.map((g) => (
                   <div className="bind-row win-row" key={g.exe}>

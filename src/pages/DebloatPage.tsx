@@ -27,7 +27,7 @@ const PRESET_NOTE: Record<Preset, string> = {
   custom: "Starts from how your PC is now. Tick what you want.",
 };
 
-/** Luna can change this item now. */
+/** Akmē can change this item now. */
 const free = (i: DebloatItem) => i.available && !i.needsAdmin;
 /** The ticks a preset gives: what is already in place, plus everything up to its level. */
 const ticksFor = (items: DebloatItem[], preset: Preset) =>
@@ -105,7 +105,7 @@ export function DebloatPage() {
       show(r.report);
       setErrors(r.errors);
       setAfter(["explorer"]);
-      toast(r.errors.length ? `Put back, except ${count(r.errors.length, "setting")}.` : "Everything Luna changed is back as it was.", r.errors.length ? "info" : "good");
+      toast(r.errors.length ? `Put back, except ${count(r.errors.length, "setting")}.` : "Everything Akmē changed is back as it was.", r.errors.length ? "info" : "good");
     } catch (e) {
       toast(errorText(e), "bad");
     }
@@ -189,7 +189,7 @@ export function DebloatPage() {
 
       {removing.length > 0 && (
         <div className="note warn">
-          {count(removing.length, "app")} will be removed: {removing.map((i) => i.title).join(", ")}. Luna cannot reinstall them, the Microsoft Store can.
+          {count(removing.length, "app")} will be removed: {removing.map((i) => i.title).join(", ")}. Akmē cannot reinstall them, the Microsoft Store can.
         </div>
       )}
 
@@ -197,7 +197,7 @@ export function DebloatPage() {
         <div className="clean-admin panel">
           <div className="row-text">
             <div className="row-title">{count(locked, "switch", "switches")} need administrator</div>
-            <div className="muted small">They change settings shared by every account, or Windows services. Windows asks for permission, then Luna opens again on this page.</div>
+            <div className="muted small">They change settings shared by every account, or Windows services. Windows asks for permission, then Akmē opens again on this page.</div>
           </div>
           <button type="button" className="btn" disabled={!!busy} onClick={restartAdmin}>
             Restart as administrator
@@ -275,7 +275,7 @@ export function DebloatPage() {
       )}
 
       <p className="muted small debloat-credits">
-        The switches are the ones documented by the open source projects Win11Debloat (Raphire), WinUtil (Chris Titus Tech) and Sophia Script. Luna sets them with its own code and runs none of their scripts.
+        The switches are the ones documented by the open source projects Win11Debloat (Raphire), WinUtil (Chris Titus Tech) and Sophia Script. Akmē sets them with its own code and runs none of their scripts.
       </p>
     </div>
   );

@@ -1,14 +1,14 @@
 [package]
-name = "luna"
+name = "akme"
 version = "0.9.1"
-description = "Luna: per-screen display tuning, crosshair overlay and gaming tweaks for Windows, macOS and Linux"
-authors = ["Luna contributors"]
+description = "Akmē: per-screen display tuning, crosshair overlay and gaming tweaks for Windows, macOS and Linux"
+authors = ["Akmē contributors"]
 license = "MIT"
 edition = "2021"
 rust-version = "1.80"
 
 [lib]
-name = "luna_lib"
+name = "akme_lib"
 crate-type = ["rlib"]
 
 [build-dependencies]

@@ -113,7 +113,7 @@ export function defaultSettings(): Settings {
       slots: Array(8).fill(null),
       slotNames: Array(8).fill(""),
     },
-    theme: { background: "sky", accent: "#a86dff", effect: 60, font: "hanken", radius: "soft", skin: "nebula" },
+    theme: { background: "sky", accent: "#ff4d5a", effect: 60, font: "hanken", radius: "soft", skin: "akme" },
     app: { startWithWindows: false, startMinimized: false, closeToTray: true, autoUpdate: true },
   };
 }

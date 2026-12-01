@@ -4,8 +4,8 @@
 //! a registry value, a service start type or an app removal, read live from Windows.
 //!
 //! Before a registry value or a service changes, the old value goes to
-//! %APPDATA%\Luna\debloat-backup.json, so it can be put back. Removed apps are the only thing
-//! Luna cannot put back: they install again from the Microsoft Store.
+//! %APPDATA%\Akmē\debloat-backup.json, so it can be put back. Removed apps are the only thing
+//! Akmē cannot put back: they install again from the Microsoft Store.
 
 use super::optimizer::RegData;
 use crate::settings::{data_dir, write_json_atomic};
@@ -553,9 +553,9 @@ pub struct DebloatItem {
     pub on: bool,
     /// False when this PC does not have what the switch changes.
     pub available: bool,
-    /// Luna has to run as administrator to change it, and it does not right now.
+    /// Akmē has to run as administrator to change it, and it does not right now.
     pub needs_admin: bool,
-    /// Luna can put it back. False for removed apps.
+    /// Akmē can put it back. False for removed apps.
     pub reversible: bool,
     /// "" at once, "explorer", "signout" or "restart".
     pub after: String,
@@ -566,7 +566,7 @@ pub struct DebloatItem {
 pub struct DebloatReport {
     pub items: Vec<DebloatItem>,
     pub admin: bool,
-    /// Switches Luna has a saved old value for.
+    /// Switches Akmē has a saved old value for.
     pub changed: usize,
 }
 
@@ -635,7 +635,7 @@ fn reg_delete(machine: bool, path: &str, name: &str) -> Result<(), String> {
 
 fn denied(e: std::io::Error) -> String {
     if e.kind() == std::io::ErrorKind::PermissionDenied {
-        "Windows refused the change. It needs Luna as administrator, or Windows protects this setting.".into()
+        "Windows refused the change. It needs Akmē as administrator, or Windows protects this setting.".into()
     } else {
         e.to_string()
     }
@@ -850,7 +850,7 @@ fn turn_on(item: &Item, file: &mut BackupFile) -> Result<(), String> {
         Kind::Key { key, .. } => hive(false).create_subkey(key).map_err(denied).and_then(|(k, _)| k.set_value("", &"").map_err(denied)),
     };
     // What did change is remembered even when a later value failed. The oldest backup
-    // stays: it holds the values from before Luna touched them.
+    // stays: it holds the values from before Akmē touched them.
     if !saved.is_empty() {
         file.items.entry(item.id.to_string()).or_insert(saved);
     }
@@ -860,7 +860,7 @@ fn turn_on(item: &Item, file: &mut BackupFile) -> Result<(), String> {
 fn turn_off(item: &Item, file: &mut BackupFile) -> Result<(), String> {
     let saved = file.items.remove(item.id);
     match &item.kind {
-        Apps(_) => Err("Luna cannot put a removed app back. Install it again from the Microsoft Store.".into()),
+        Apps(_) => Err("Akmē cannot put a removed app back. Install it again from the Microsoft Store.".into()),
         Kind::Key { root, .. } => match hive(false).delete_subkey_all(root) {
             Ok(()) => Ok(()),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
@@ -929,7 +929,7 @@ pub fn apply(on: &[String], off: &[String]) -> Vec<String> {
     errors
 }
 
-/// Puts back every switch Luna has an old value for.
+/// Puts back every switch Akmē has an old value for.
 pub fn undo_all() -> Vec<String> {
     let ids: Vec<String> = load_backup().items.keys().cloned().collect();
     apply(&[], &ids)
@@ -938,10 +938,10 @@ pub fn undo_all() -> Vec<String> {
 /// A Windows restore point, for going back with System Restore. Needs administrator.
 pub fn restore_point() -> Result<(), String> {
     if !admin() {
-        return Err("A restore point needs Luna as administrator.".into());
+        return Err("A restore point needs Akmē as administrator.".into());
     }
     powershell(
-        "$ErrorActionPreference='Stop'; Checkpoint-Computer -Description 'Luna debloat' -RestorePointType MODIFY_SETTINGS -WarningAction Stop",
+        "$ErrorActionPreference='Stop'; Checkpoint-Computer -Description 'Akme debloat' -RestorePointType MODIFY_SETTINGS -WarningAction Stop",
     )
     .map(|_| ())
     .map_err(|e| {

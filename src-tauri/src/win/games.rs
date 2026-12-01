@@ -1,6 +1,6 @@
 //! What the game profiles need from Windows: the running programs, the program in front
-//! and the screen modes. A mode Luna sets is temporary: Windows forgets it at sign-out,
-//! and Luna puts the saved one back when the game closes, at quit and after a crash.
+//! and the screen modes. A mode Akmē sets is temporary: Windows forgets it at sign-out,
+//! and Akmē puts the saved one back when the game closes, at quit and after a crash.
 
 use crate::settings::DisplayMode;
 use std::collections::HashSet;
@@ -20,7 +20,7 @@ use windows::Win32::System::Threading::{
 };
 use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowThreadProcessId};
 
-/// Screens whose mode Luna changed, so they can be put back.
+/// Screens whose mode Akmē changed, so they can be put back.
 static CHANGED: LazyLock<Mutex<HashSet<String>>> = LazyLock::new(|| Mutex::new(HashSet::new()));
 
 fn wide(s: &str) -> Vec<u16> {
@@ -161,7 +161,7 @@ fn is_back(device: &str) -> bool {
     }
 }
 
-/// Puts back the screens' own modes, in this order, if Luna changed them. A screen can
+/// Puts back the screens' own modes, in this order, if Akmē changed them. A screen can
 /// only take its fast mode back once another one has slowed down, so it tries a few times.
 pub fn restore_modes(devices: &[String]) {
     let mine: Vec<&String> = {
@@ -182,7 +182,7 @@ pub fn restore_modes(devices: &[String]) {
     }
 }
 
-/// Every screen Luna changed back to its own mode. Safe from the panic hook.
+/// Every screen Akmē changed back to its own mode. Safe from the panic hook.
 pub fn restore_all_modes() {
     let devices: Vec<String> = match CHANGED.try_lock() {
         Ok(mut g) => g.drain().collect(),

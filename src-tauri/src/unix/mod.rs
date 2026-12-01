@@ -22,7 +22,7 @@ pub fn open_dir(dir: &std::path::Path) {
     let _ = std::process::Command::new(opener).arg(dir).spawn();
 }
 
-/// The program to start at login: the AppImage when Luna runs from one, else this binary.
+/// The program to start at login: the AppImage when Akmē runs from one, else this binary.
 pub fn launcher() -> Result<std::path::PathBuf, String> {
     if let Some(p) = std::env::var_os("APPIMAGE").filter(|p| !p.is_empty()) {
         return Ok(p.into());
@@ -31,7 +31,7 @@ pub fn launcher() -> Result<std::path::PathBuf, String> {
 }
 
 pub fn relaunch_admin(_page: &str) -> Result<(), String> {
-    Err("Only Luna on Windows can restart as administrator.".into())
+    Err("Only Akmē on Windows can restart as administrator.".into())
 }
 
 pub fn wait_for_exit(_pid: u32) {}
