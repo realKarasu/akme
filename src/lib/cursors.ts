@@ -150,6 +150,10 @@ function shape(role: string, design: CursorDesign): { parts: Part[]; hot: [numbe
   }
 }
 
+// The shapes above fill the 32 box, but the pointer Windows ships only uses about two thirds of
+// it (its arrow is 19 pixels tall). Drawing at this scale makes 32 px match Windows size 1.
+const FIT = 0.72;
+
 const hex = (v: string, fallback: string) => (/^#[0-9a-f]{6}$/i.test(v) ? v : fallback);
 
 /** Draws one pointer on a canvas context, filling a square of `size` pixels from its origin. */
@@ -160,6 +164,10 @@ export function drawCursor(ctx: CanvasRenderingContext2D, role: string, look: Cu
   const edge = hex(look.outline, "#101216");
   ctx.save();
   ctx.scale(size / 32, size / 32);
+  // Shrink around the hot spot, so the pixel that clicks stays where it is.
+  ctx.translate(hot[0], hot[1]);
+  ctx.scale(FIT, FIT);
+  ctx.translate(-hot[0], -hot[1]);
   ctx.lineJoin = style.round ? "round" : "miter";
   ctx.lineCap = style.round ? "round" : "square";
   ctx.miterLimit = 6;

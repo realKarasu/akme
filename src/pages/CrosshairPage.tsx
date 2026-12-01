@@ -4,10 +4,16 @@ import { useStore } from "../store";
 import { api, errorText } from "../lib/backend";
 import { CROSSHAIR_COLORS, CROSSHAIR_DESIGNS, DEFAULT_CROSSHAIR } from "../lib/defaults";
 import { crosshairFromPayload, crosshairPayload } from "../lib/presets";
-import { refById } from "../lib/refs";
-import { Panel, Row, Select, Slider, Toggle } from "../components/ui";
+import { Panel, Row, Segmented, Select, Slider, Toggle } from "../components/ui";
 import { CrosshairSvg } from "../components/CrosshairSvg";
 import { Icon } from "../components/Icon";
+
+type Stage = "black" | "grey" | "white";
+const STAGES: { value: Stage; label: string }[] = [
+  { value: "black", label: "Black" },
+  { value: "grey", label: "Grey" },
+  { value: "white", label: "White" },
+];
 
 export function CrosshairPage() {
   const { settings, monitors, update, toast } = useStore();
@@ -16,7 +22,22 @@ export function CrosshairPage() {
   const [code, setCode] = useState("");
   const [shareCode, setShareCode] = useState("");
   const [slot, setSlot] = useState(0);
-  const bg = refById("night")?.url;
+  const [stage, setStage] = useState<Stage>(() => {
+    try {
+      const v = localStorage.getItem("luna.xhStage");
+      return STAGES.some((s) => s.value === v) ? (v as Stage) : "black";
+    } catch {
+      return "black";
+    }
+  });
+  const pickStage = (v: Stage) => {
+    setStage(v);
+    try {
+      localStorage.setItem("luna.xhStage", v);
+    } catch {
+      /* the choice just does not stick */
+    }
+  };
 
   const edit = (patch: Partial<Crosshair>) => update((s) => ({ ...s, crosshair: { ...s.crosshair, current: { ...s.crosshair.current, ...patch } } }));
   const setCh = (patch: Partial<typeof ch>) => update((s) => ({ ...s, crosshair: { ...s.crosshair, ...patch } }));
@@ -77,9 +98,12 @@ export function CrosshairPage() {
     <div className="page crosshair-page">
       <div className="xh-grid">
         <Panel title="Crosshair" subtitle="An always-on-top sight in the middle of the screen. Mouse clicks go straight through it.">
-          <div className="xh-stage" style={bg ? { backgroundImage: `url(${bg})` } : undefined}>
+          <div className={`xh-stage ${stage}`}>
             <CrosshairSvg c={c} size={256} />
           </div>
+          <Row title="Preview background" desc="Check that the sight reads over light and dark scenes.">
+            <Segmented small value={stage} options={STAGES} onChange={(v) => pickStage(v as Stage)} />
+          </Row>
           <Row title="Show crosshair" desc={ch.enabled ? "Showing now." : "Hidden."}>
             <Toggle on={ch.enabled} label="Show crosshair" onChange={(v) => setCh({ enabled: v })} />
           </Row>

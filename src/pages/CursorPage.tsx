@@ -120,7 +120,7 @@ export function CursorPage() {
     setBusy(null);
   };
 
-  const shown = Math.min(96, Math.max(32, look.size));
+  const shown = Math.min(128, Math.max(32, Math.round(look.size / 16) * 16));
 
   return (
     <div className="page cursor-page">
@@ -152,10 +152,13 @@ export function CursorPage() {
           </div>
           <Swatches label="Colour" value={look.color} colors={FILLS} onChange={(hex) => edit({ color: hex })} />
           <Swatches label="Outline" value={look.outline} colors={EDGES} onChange={(hex) => edit({ outline: hex })} />
-          <Slider label="Size" value={look.size} min={32} max={128} step={8} def={32} unit=" px" onChange={(v) => edit({ size: v })} hint="32 is the normal Windows size. Windows scales it with the screen." />
+          <Slider label="Size" value={look.size} min={32} max={128} step={16} def={32} unit=" px" onChange={(v) => edit({ size: v })} />
+          <p className="muted small" style={{ marginTop: 8 }}>
+            Same as size {Math.round((look.size - 32) / 16) + 1} in Windows settings. 32 px is size 1, 48 px is size 2, 64 px is size 3
+          </p>
         </Panel>
 
-        <Panel title="Preview" subtitle="The ten pointers that change, over a light and a dark background.">
+        <Panel title="Preview" subtitle="The ten pointers that change, over a light and a dark background. The two big ones are at the size you picked.">
           <div className="cursor-stage">
             <div className="cursor-big light">
               <Sample role="Arrow" look={look} px={shown} />

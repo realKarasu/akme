@@ -11,7 +11,7 @@ export function ZoomPage() {
   const rec = useBindRecorder();
   const factor = settings.zoom.factor;
   const key = settings.binds.zoom;
-  const pic = refById("island")?.url;
+  const pic = refById("forest")?.url;
   const setFactor = (v: number) => update((s) => ({ ...s, zoom: { ...s.zoom, factor: v } }));
 
   const monitorOptions = [

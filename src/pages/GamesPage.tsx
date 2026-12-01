@@ -161,7 +161,7 @@ export function GamesPage() {
   const shows = !fps.showFps ? "pc" : fps.details ? "both" : "fps";
   // The preview draws the counter a little smaller than on a 1080p screen so it fits the panel.
   const unit = 0.72 * (fps.size / 100);
-  const stagePic = refById("blocks")?.url;
+  const stagePic = refById("desert")?.url;
   const fpsChip = !fps.enabled
     ? "Off"
     : !fps.showFps || fpsState === "running"

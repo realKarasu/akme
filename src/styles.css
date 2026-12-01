@@ -1538,9 +1538,17 @@ a.btn {
   place-items: center;
   border-radius: calc(var(--r-panel) - 6px);
   border: 1px solid var(--line-2);
-  background: #111 center / cover;
+  background: #0c0d10;
   margin-bottom: 8px;
   overflow: hidden;
+}
+
+.xh-stage.grey {
+  background: #7d828a;
+}
+
+.xh-stage.white {
+  background: #f1f2f4;
 }
 
 .design-grid {
