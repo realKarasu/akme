@@ -4,6 +4,7 @@
 
 pub mod borderless;
 pub mod cleaner;
+pub mod credential;
 pub mod cursor;
 pub mod debloat;
 pub mod fps;

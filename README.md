@@ -203,6 +203,13 @@ Only to check this repository for a new version, which you can turn off in Setti
 - The busy and working circles stay the Windows ones, and games that draw their own pointer keep it.
 - **Your own pointer**: pick the folder of a pointer pack (.cur and .ani files). Akmē finds which file is which pointer from the pack's `theme.json` or install `.inf`, or from the file names, copies the files into its data folder and makes them the Windows pointer. Pointers the pack does not have stay the Windows ones. Animated pointers keep moving, and the size stays the one set in Windows.
 
+### Discord (Windows)
+
+- **Read this first**: these pages use your own Discord token to act as your account. Discord does not allow that, and it can get your account limited or banned. Deleted messages and removed friends cannot be brought back.
+- **Account**: paste your token once. Akmē checks it with Discord, keeps it in Windows Credential Manager (never in its settings files or logs, never shown again) and sends it only to discord.com. Change your status, custom status, display name, about me and picture. When Discord asks for a password or a captcha, Akmē says so and stops. **Sign out** forgets the token.
+- **Friends**: friends, received and sent requests, and blocked people, with search and select all. Remove, accept, decline, cancel or unblock many at once, one by one at a slow pace, with pause and stop.
+- **Messages**: pick a conversation or paste a server channel id, and optionally dates. Akmē counts your own messages, asks, then deletes them about one a second or slower. It follows Discord's rate limits and slows down when asked. Jobs keep running when you change page.
+
 ### Styles and settings
 - Six styles that change the whole look of the app, each with its own fonts and one detail of its own: **Akmē** (the default: black with curves of light in red, blue, green, violet, amber, cyan, pink or white, the logo and accent taking the same colour, or your own picture or GIF), **Nebula** (animated night sky, or your own picture or GIF), **Observatoire** (graphite night, tick marks under every slider), **Calibration** (light measuring lab, grey step wedge under the preview), **Terrain** (phosphor green, sight brackets, segmented sliders) and **Studio** (dense grading suite with a live histogram).
 - Accent colour for every style.

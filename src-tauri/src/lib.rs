@@ -9,6 +9,7 @@ pub mod settings;
 pub mod sharecode;
 pub mod vibrance;
 
+mod discord;
 mod engine;
 mod fit;
 mod games;
@@ -504,7 +505,21 @@ mod app {
                 quit_app,
                 update_status,
                 update_check,
-                update_install
+                update_install,
+                crate::discord::discord_sign_in,
+                crate::discord::discord_sign_out,
+                crate::discord::discord_profile,
+                crate::discord::discord_set_presence,
+                crate::discord::discord_set_name,
+                crate::discord::discord_set_bio,
+                crate::discord::discord_set_avatar,
+                crate::discord::discord_relations,
+                crate::discord::discord_relations_start,
+                crate::discord::discord_conversations,
+                crate::discord::discord_scan_start,
+                crate::discord::discord_delete_start,
+                crate::discord::discord_job_control,
+                crate::discord::discord_jobs
             ])
             .setup(move |app| {
                 let handle = app.handle().clone();

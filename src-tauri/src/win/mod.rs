@@ -3,6 +3,7 @@
 pub mod adl;
 pub mod borderless;
 pub mod cleaner;
+pub mod credential;
 pub mod cursor;
 pub mod cursor_pack;
 pub mod debloat;

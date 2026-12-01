@@ -428,3 +428,67 @@ export type Page =
   | "binds"
   | "theme"
   | "settings";
+
+// ---------------- Discord ----------------
+
+export type DiscordPresence = "online" | "idle" | "dnd" | "invisible";
+
+export interface DiscordProfile {
+  id: string;
+  username: string;
+  globalName: string | null;
+  avatarUrl: string | null;
+  bio: string | null;
+  status: DiscordPresence | null;
+  customText: string | null;
+  customEmoji: string | null;
+}
+
+export type RelationKind = "friend" | "blocked" | "incoming" | "outgoing";
+
+export interface DiscordRelation {
+  id: string;
+  kind: RelationKind;
+  username: string;
+  globalName: string | null;
+  nickname: string | null;
+  avatarUrl: string | null;
+}
+
+export interface DiscordConversation {
+  id: string;
+  kind: "dm" | "group";
+  name: string;
+  avatarUrl: string | null;
+  lastMessageId: string | null;
+}
+
+/** How fast a job goes. Careful is the default. */
+export type DiscordPace = "careful" | "normal";
+
+export interface RelationTask {
+  id: string;
+  /** remove unfriends, cancels, declines or unblocks; accept accepts a request. */
+  action: "remove" | "accept";
+}
+
+export interface DiscordJob {
+  slot: "friends" | "messages";
+  kind: "relations" | "scan" | "delete";
+  state: "running" | "paused" | "done" | "stopped" | "failed";
+  channel: string | null;
+  label: string;
+  total: number;
+  done: number;
+  failed: number;
+  /** Own messages found while counting. */
+  found: number;
+  /** System messages that cannot be deleted. */
+  skipped: number;
+  /** Messages looked at while counting. */
+  seen: number;
+  etaSecs: number | null;
+  error: string | null;
+  /** Discord asked to slow down; the job now goes slower. */
+  slowed: boolean;
+}
