@@ -197,6 +197,29 @@ export const CURSOR_HELP: HelpItem[] = [
   ],
 ];
 
+export const HARDWARE_HELP: HelpItem[] = [
+  [
+    "Why are processor temperatures and voltages missing?",
+    "Windows gives programs no way to read them. Akmē reads them through PawnIO, a small signed driver you install from pawnio.eu, and it needs administrator. Without PawnIO everything else on the page still works. Graphics card temperatures need neither.",
+  ],
+  [
+    "Does Akmē install a driver?",
+    "No. Akmē only uses PawnIO when you installed it yourself, and it never uses the old WinRing0 driver that antivirus programs flag. It only reads sensors and never changes a clock, a voltage or a fan.",
+  ],
+  [
+    "Does this page slow my PC down?",
+    "No. The live values are read once a second, only while this page is open. They stop as soon as you open another page or hide Akmē.",
+  ],
+  [
+    "Why are some values missing?",
+    "Each value comes from Windows, the BIOS or the graphics driver, and some of them leave fields empty. Intel and other graphics cards give load and video memory but no clocks or temperatures. A row without a value is hidden.",
+  ],
+  [
+    "Why does the clock differ from CPU-Z?",
+    "Akmē shows the clock Windows measures for each thread over the last second, and the processor clock is the fastest thread. Tools that sample the cores directly can show a slightly different number, and clocks change many times a second.",
+  ],
+];
+
 /** The questions for a page: its own, or the general ones. */
 export function helpFor(page: string): HelpItem[] {
   switch (page) {
@@ -212,6 +235,8 @@ export function helpFor(page: string): HelpItem[] {
       return DEBLOAT_HELP;
     case "cursor":
       return CURSOR_HELP;
+    case "hardware":
+      return HARDWARE_HELP;
     default:
       return HELP;
   }

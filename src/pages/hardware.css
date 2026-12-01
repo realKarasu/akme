@@ -1,0 +1,138 @@
+/* ---------------- hardware page ---------------- */
+
+.hw-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1120px) {
+  .hw-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.hw-facts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.hw-facts + .hw-facts {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.hw-fact {
+  display: grid;
+  grid-template-columns: minmax(120px, 38%) minmax(0, 1fr);
+  gap: 12px;
+  padding: 4px 0;
+  font-size: 13px;
+}
+
+.hw-fact dt {
+  margin: 0;
+}
+
+.hw-fact dd {
+  margin: 0;
+  color: var(--head);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.hw-facts.live dd {
+  color: var(--accent-2);
+}
+
+.hw-sub {
+  margin: 16px 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.hw-instructions {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.6;
+}
+
+.hw-threads {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+}
+
+.hw-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+  font-variant-numeric: tabular-nums;
+}
+
+.hw-thread-top {
+  display: flex;
+  justify-content: space-between;
+  color: var(--head);
+}
+
+.hw-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line-2);
+  overflow: hidden;
+}
+
+.hw-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.4s var(--ease);
+}
+
+.hw-gpu {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.hw-gpu .hw-facts + .hw-facts {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+@media (max-width: 760px) {
+  .hw-gpu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.hw-module-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--head);
+}
+
+.hw-banner-actions {
+  display: flex;
+  gap: 10px;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hw-fill {
+    transition: none;
+  }
+}
