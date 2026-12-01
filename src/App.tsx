@@ -22,7 +22,7 @@ import { CleanPage } from "./pages/CleanPage";
 import { BindsPage } from "./pages/Binds";
 import { ThemePage } from "./pages/ThemePage";
 import { SettingsPage } from "./pages/SettingsPage";
-import { skinInfo } from "./lib/skins";
+import { skinFamily, skinInfo } from "./lib/skins";
 
 const FONTS: Record<Theme["font"], string> = {
   hanken: '"Hanken Grotesk", "Segoe UI", system-ui, sans-serif',
@@ -50,7 +50,9 @@ function applyTheme(t: Theme) {
   const r = root.style;
   const skin = skinInfo(t.skin);
   const accent = /^#[0-9a-f]{6}$/i.test(t.accent) ? t.accent : skin.accent;
-  root.dataset.skin = skin.id;
+  root.dataset.skin = skinFamily(skin);
+  if (skin.glow) root.dataset.glow = skin.glow;
+  else delete root.dataset.glow;
   r.setProperty("--accent", accent);
   // On the light skin the second accent is a darker shade, so it still reads as ink.
   r.setProperty(
@@ -160,7 +162,7 @@ function Shell() {
   }, []);
 
   const custom = settings.theme.background === "custom" && background;
-  const skinId = skinInfo(settings.theme.skin).id;
+  const skinId = skinFamily(skinInfo(settings.theme.skin));
   const backdrop = skinId === "nebula" || skinId === "akme";
 
   return (

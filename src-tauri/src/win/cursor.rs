@@ -1,14 +1,18 @@
 //! The mouse pointer: Akmē draws the pointer shapes, this writes them as .cur files in
 //! %APPDATA%\Akme\cursors and tells Windows to use them, for this user only.
 //!
+//! It also takes a pointer pack someone downloaded (a folder of .cur and .ani files) and
+//! copies it to %APPDATA%\Akme\cursors\imported-<time>.
+//!
 //! What Windows had before (the pointer files and the pointer size) goes to
 //! %APPDATA%\Akme\cursor-backup.json the first time, and "Windows pointer" puts it back.
 
+use super::cursor_pack::{self, PackEntry, ALL_ROLES};
 use crate::settings::{data_dir, write_json_atomic};
 use base64::Engine;
 use serde::{Deserialize, Serialize};
 use std::ffi::c_void;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use windows::Win32::UI::WindowsAndMessaging::{
     SystemParametersInfoW, SPIF_SENDCHANGE, SPIF_UPDATEINIFILE, SPI_SETCURSORS, SYSTEM_PARAMETERS_INFO_ACTION,
     SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS,
@@ -48,7 +52,22 @@ pub struct CursorRole {
 pub struct CursorStatus {
     /// Windows uses Akmē's pointer right now.
     pub applied: bool,
+    /// The name of the imported pack in use, None when it is the pointer drawn in Akmē.
+    pub pack: Option<String>,
 }
+
+/// One file of a pointer pack, as the page read it: its path inside the folder and its bytes.
+#[derive(Clone, Debug, Deserialize)]
+pub struct PackFile {
+    pub path: String,
+    /// Base64.
+    pub data: String,
+}
+
+/// Bigger than any real pointer file, an animated one included.
+const MAX_FILE: usize = 4 << 20;
+const MAX_PACK: usize = 64 << 20;
+const IMPORTED: &str = "imported-";
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 struct SavedValue {
@@ -76,6 +95,11 @@ fn cursor_dir() -> PathBuf {
     data_dir().join("cursors")
 }
 
+/// Holds the name of the imported pack in use.
+fn pack_path() -> PathBuf {
+    data_dir().join("cursor-pack.txt")
+}
+
 fn key() -> Result<RegKey, String> {
     RegKey::predef(HKEY_CURRENT_USER).create_subkey(CURSORS).map(|(k, _)| k).map_err(|e| e.to_string())
 }
@@ -93,9 +117,54 @@ fn read_saved(key: &RegKey, name: &str) -> SavedValue {
     SavedValue { name: name.into(), text: key.get_value::<String, _>(name).ok(), expand }
 }
 
-/// The text values Akmē changes: every shape and the scheme name (the default value).
+/// The text values Akmē changes: every pointer and the scheme name (the default value).
 fn saved_names() -> impl Iterator<Item = &'static str> {
-    ROLES.into_iter().chain([""])
+    ALL_ROLES.into_iter().chain([""])
+}
+
+fn restore(key: &RegKey, v: &SavedValue) -> Result<(), String> {
+    match &v.text {
+        Some(text) if v.expand => set_path(key, &v.name, text),
+        Some(text) => key.set_value(&v.name, text).map_err(|e| e.to_string()),
+        None => {
+            let _ = key.delete_value(&v.name);
+            Ok(())
+        }
+    }
+}
+
+/// Saves what Windows has the first time. A backup from an older Akmē, made when it only
+/// changed ten pointers, gets the others now: Akmē never touched them.
+fn ensure_backup(key: &RegKey) -> Result<Backup, String> {
+    let saved = std::fs::read_to_string(backup_path()).ok().and_then(|t| serde_json::from_str::<Backup>(&t).ok());
+    let fresh = saved.is_none();
+    let mut backup = saved.unwrap_or_else(|| Backup {
+        values: Vec::new(),
+        base_size: key.get_value::<u32, _>("CursorBaseSize").ok(),
+        scheme_source: key.get_value::<u32, _>("Scheme Source").ok(),
+        accessibility_size: RegKey::predef(HKEY_CURRENT_USER)
+            .open_subkey_with_flags(ACCESSIBILITY, KEY_READ)
+            .ok()
+            .and_then(|k| k.get_value::<u32, _>("CursorSize").ok()),
+    });
+    let missing: Vec<SavedValue> =
+        saved_names().filter(|n| !backup.values.iter().any(|v| v.name == *n)).map(|n| read_saved(key, n)).collect();
+    if fresh || !missing.is_empty() {
+        backup.values.extend(missing);
+        write_json_atomic(&backup_path(), &backup).map_err(|e| format!("Akmē could not save your current pointer: {e}"))?;
+    }
+    Ok(backup)
+}
+
+/// Deletes the imported packs, all but `keep`.
+fn remove_imported(keep: Option<&Path>) {
+    let Ok(dir) = std::fs::read_dir(cursor_dir()) else { return };
+    for entry in dir.flatten() {
+        let path = entry.path();
+        if entry.file_name().to_string_lossy().starts_with(IMPORTED) && Some(path.as_path()) != keep {
+            let _ = std::fs::remove_dir_all(&path);
+        }
+    }
 }
 
 fn reload() {
@@ -178,7 +247,10 @@ pub fn cur_file(images: &[(u32, u32, u32, Vec<u8>)]) -> Result<Vec<u8>, String> 
 }
 
 pub fn status() -> CursorStatus {
-    CursorStatus { applied: backup_path().exists() }
+    let applied = backup_path().exists();
+    let pack =
+        if applied { std::fs::read_to_string(pack_path()).ok().map(|n| n.trim().to_string()).filter(|n| !n.is_empty()) } else { None };
+    CursorStatus { applied, pack }
 }
 
 /// Writes the pointer files and makes Windows use them at `size` pixels (32 to 256).
@@ -204,18 +276,10 @@ pub fn apply(roles: &[CursorRole], size: u32) -> Result<CursorStatus, String> {
     }
 
     let key = key()?;
-    // The first time only: later the registry already holds Akmē's files.
-    if !backup_path().exists() {
-        let backup = Backup {
-            values: saved_names().map(|n| read_saved(&key, n)).collect(),
-            base_size: key.get_value::<u32, _>("CursorBaseSize").ok(),
-            scheme_source: key.get_value::<u32, _>("Scheme Source").ok(),
-            accessibility_size: RegKey::predef(HKEY_CURRENT_USER)
-                .open_subkey_with_flags(ACCESSIBILITY, KEY_READ)
-                .ok()
-                .and_then(|k| k.get_value::<u32, _>("CursorSize").ok()),
-        };
-        write_json_atomic(&backup_path(), &backup).map_err(|e| format!("Akmē could not save your current pointer: {e}"))?;
+    let backup = ensure_backup(&key)?;
+    // The pointers Akmē does not draw go back to what they were, in case a pack had them.
+    for v in backup.values.iter().filter(|v| !v.name.is_empty() && !ROLES.contains(&v.name.as_str())) {
+        restore(&key, v)?;
     }
     for (name, path) in &files {
         set_path(&key, name, &path.to_string_lossy())?;
@@ -229,6 +293,63 @@ pub fn apply(roles: &[CursorRole], size: u32) -> Result<CursorStatus, String> {
         // The slider in Windows Settings: 1 is 32 pixels, each step adds 16.
         let _ = k.set_value("CursorSize", &((size - 32) / 16 + 1).min(15));
     }
+    let _ = std::fs::remove_file(pack_path());
+    remove_imported(None);
+    Ok(status())
+}
+
+/// Makes a downloaded pointer pack the Windows pointer. `folder` is the name of the folder
+/// picked, used when the pack does not name itself. The pointer size stays as it is.
+pub fn import(folder: &str, files: &[PackFile]) -> Result<CursorStatus, String> {
+    let mut total = 0;
+    let mut decoded = Vec::new();
+    for f in files {
+        if f.data.len() > MAX_FILE / 3 * 4 + 8 {
+            continue;
+        }
+        let Ok(data) = base64::engine::general_purpose::STANDARD.decode(&f.data) else { continue };
+        total += data.len();
+        if total > MAX_PACK {
+            return Err("This folder is too big for a pointer pack.".into());
+        }
+        decoded.push((f.path.replace('\\', "/"), data));
+    }
+    let entries: Vec<PackEntry> = decoded.iter().map(|(path, data)| PackEntry { path, data }).collect();
+    let found = cursor_pack::map(&entries);
+    if found.roles.is_empty() {
+        return Err("Akmē found no Windows pointer files (.cur or .ani) in this folder.".into());
+    }
+    let name = cursor_pack::clean_name(found.name.as_deref().unwrap_or(folder));
+
+    let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
+    let dir = cursor_dir().join(format!("{IMPORTED}{stamp}"));
+    std::fs::create_dir_all(&dir).map_err(|e| format!("Akmē could not make its pointer folder: {e}"))?;
+    let mut files = Vec::new();
+    for (role, i) in &found.roles {
+        let data = entries[*i].data;
+        let Some(kind) = cursor_pack::kind(data) else { continue };
+        let path = dir.join(format!("{role}.{}", kind.ext()));
+        if let Err(e) = std::fs::write(&path, data) {
+            let _ = std::fs::remove_dir_all(&dir);
+            return Err(format!("Akmē could not write {}: {e}", path.display()));
+        }
+        files.push((*role, path));
+    }
+
+    let key = key()?;
+    let backup = ensure_backup(&key)?;
+    // Pointers the pack leaves out get back what Windows had, not the drawn ones.
+    for v in backup.values.iter().filter(|v| !v.name.is_empty() && !files.iter().any(|(r, _)| *r == v.name)) {
+        restore(&key, v)?;
+    }
+    for (role, path) in &files {
+        set_path(&key, role, &path.to_string_lossy())?;
+    }
+    let _ = key.set_value("", &name);
+    let _ = key.set_value("Scheme Source", &1u32);
+    reload();
+    let _ = std::fs::write(pack_path(), &name);
+    remove_imported(Some(&dir));
     Ok(status())
 }
 
@@ -236,17 +357,12 @@ pub fn apply(roles: &[CursorRole], size: u32) -> Result<CursorStatus, String> {
 pub fn reset() -> Result<CursorStatus, String> {
     let Some(backup) = std::fs::read_to_string(backup_path()).ok().and_then(|t| serde_json::from_str::<Backup>(&t).ok()) else {
         let _ = std::fs::remove_file(backup_path());
+        let _ = std::fs::remove_file(pack_path());
         return Ok(status());
     };
     let key = key()?;
     for v in &backup.values {
-        match &v.text {
-            Some(text) if v.expand => set_path(&key, &v.name, text)?,
-            Some(text) => key.set_value(&v.name, text).map_err(|e| e.to_string())?,
-            None => {
-                let _ = key.delete_value(&v.name);
-            }
-        }
+        restore(&key, v)?;
     }
     match backup.scheme_source {
         Some(n) => {
@@ -269,6 +385,8 @@ pub fn reset() -> Result<CursorStatus, String> {
         }
     }
     let _ = std::fs::remove_file(backup_path());
+    let _ = std::fs::remove_file(pack_path());
+    remove_imported(None);
     Ok(status())
 }
 

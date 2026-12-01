@@ -51,8 +51,8 @@ Once installed, Akmē keeps itself up to date: new versions are downloaded and c
 - **Optimizer** (Windows). Ten common gaming tweaks in one place, each one with an undo.
 - **Clean** (Windows). Finds the caches, temporary files, old logs and crash reports that pile up on a PC and deletes the ones you tick.
 - **Debloat** (Windows). Ninety or so switches for the data Windows sends, the ads, Copilot and Recall, the taskbar, File Explorer, services and the apps that came with the PC, with Minimal, Recommended and Advanced presets or your own pick.
-- **Cursor** (Windows). Draw your own Windows pointer: four shapes, two colours, any size from 32 to 128 px, and one press to get the old one back.
-- **Six styles.** Change the whole look of the app: Akmē, Nebula, Observatoire, Calibration, Terrain or Studio.
+- **Cursor** (Windows). Draw your own Windows pointer (four shapes, two colours, any size from 32 to 128 px) or import a pointer pack you downloaded, and one press to get the old one back.
+- **Six styles.** Change the whole look of the app: Akmē, Nebula, Observatoire, Calibration, Terrain or Studio. Akmē comes in eight colours of light.
 
 Akmē never opens, reads or changes a game's files or memory. It only uses the screen settings your system offers to every program, like night light tools do.
 
@@ -201,9 +201,10 @@ Only to check this repository for a new version, which you can turn off in Setti
 - Pick a shape (Classic, Sharp, Round, Dot), a colour, an outline and a size. The preview shows the ten pointers that change over a light and a dark background.
 - **Use this pointer** writes the pointer files in Akmē's data folder and makes them the Windows pointer. The scheme and size you had are saved the first time; **Back to the Windows pointer** restores them.
 - The busy and working circles stay the Windows ones, and games that draw their own pointer keep it.
+- **Your own pointer**: pick the folder of a pointer pack (.cur and .ani files). Akmē finds which file is which pointer from the pack's `theme.json` or install `.inf`, or from the file names, copies the files into its data folder and makes them the Windows pointer. Pointers the pack does not have stay the Windows ones. Animated pointers keep moving, and the size stays the one set in Windows.
 
 ### Styles and settings
-- Six styles that change the whole look of the app, each with its own fonts and one detail of its own: **Akmē** (the default: black with curves of red light, or your own picture or GIF), **Nebula** (animated night sky, or your own picture or GIF), **Observatoire** (graphite night, tick marks under every slider), **Calibration** (light measuring lab, grey step wedge under the preview), **Terrain** (phosphor green, sight brackets, segmented sliders) and **Studio** (dense grading suite with a live histogram).
+- Six styles that change the whole look of the app, each with its own fonts and one detail of its own: **Akmē** (the default: black with curves of light in red, blue, green, violet, amber, cyan, pink or white, the logo and accent taking the same colour, or your own picture or GIF), **Nebula** (animated night sky, or your own picture or GIF), **Observatoire** (graphite night, tick marks under every slider), **Calibration** (light measuring lab, grey step wedge under the preview), **Terrain** (phosphor green, sight brackets, segmented sliders) and **Studio** (dense grading suite with a live histogram).
 - Accent colour for every style.
 - Start with your computer, start minimized to the tray, close to tray, and a tray icon with quick toggles.
 

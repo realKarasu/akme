@@ -1,14 +1,14 @@
-/** Black with a few curves of red light, drawn in SVG so it stays sharp at any size. */
+/** Black with a few curves of light in the colour picked, drawn in SVG so it stays sharp at any size. */
 export function AkmeBackdrop() {
   return (
     <div className="akme-backdrop" aria-hidden="true">
       <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
         <defs>
           <linearGradient id="akme-line" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="#7e0d12" stopOpacity="0" />
-            <stop offset="0.45" stopColor="#ff4d5a" />
-            <stop offset="0.7" stopColor="#ffb3b6" />
-            <stop offset="1" stopColor="#7e0d12" stopOpacity="0" />
+            <stop offset="0" style={{ stopColor: "var(--ak-deep)", stopOpacity: 0 }} />
+            <stop offset="0.45" style={{ stopColor: "var(--ak-mid)" }} />
+            <stop offset="0.7" style={{ stopColor: "var(--ak-hi)" }} />
+            <stop offset="1" style={{ stopColor: "var(--ak-deep)", stopOpacity: 0 }} />
           </linearGradient>
           <filter id="akme-glow" x="-20%" y="-20%" width="140%" height="140%">
             <feGaussianBlur stdDeviation="14" />

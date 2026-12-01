@@ -216,6 +216,11 @@ mod app {
     }
 
     #[tauri::command]
+    async fn cursor_import(folder: String, files: Vec<plat::cursor::PackFile>) -> Result<plat::cursor::CursorStatus, String> {
+        plat::cursor::import(&folder, &files)
+    }
+
+    #[tauri::command]
     async fn cursor_reset() -> Result<plat::cursor::CursorStatus, String> {
         plat::cursor::reset()
     }
@@ -480,6 +485,7 @@ mod app {
                 restart_explorer,
                 cursor_status,
                 cursor_apply,
+                cursor_import,
                 cursor_reset,
                 restart_admin,
                 borderless_windows,

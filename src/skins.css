@@ -190,7 +190,6 @@
 }
 
 :where(html[data-skin]:not([data-skin="nebula"])) .nav-title,
-:where(html[data-skin]:not([data-skin="nebula"])) .tuning-card-top,
 :where(html[data-skin]:not([data-skin="nebula"])) .badge {
   text-transform: none;
   letter-spacing: 0;
@@ -211,8 +210,7 @@
   color: var(--accent);
 }
 
-:where(html[data-skin]:not([data-skin="nebula"])) .status.on .dot,
-:where(html[data-skin]:not([data-skin="nebula"])) .tuning-card.on .dot {
+:where(html[data-skin]:not([data-skin="nebula"])) .status.on .dot {
   box-shadow: none;
 }
 
@@ -278,7 +276,6 @@
 
 :where(html[data-skin]:not([data-skin="nebula"])) .num,
 :where(html[data-skin]:not([data-skin="nebula"])) .slider-value,
-:where(html[data-skin]:not([data-skin="nebula"])) .tuning-card-line,
 :where(html[data-skin]:not([data-skin="nebula"])) .statusbar {
   font-variant-numeric: tabular-nums;
 }
@@ -472,19 +469,6 @@
 
 [data-skin="calibration"] .nav-item.active svg {
   color: var(--accent);
-}
-
-[data-skin="calibration"] .tuning-card {
-  align-self: center;
-  flex-direction: row;
-  align-items: center;
-  padding: 4px 10px;
-  border-radius: 4px;
-  background: var(--raised);
-}
-
-[data-skin="calibration"] .tuning-card-line {
-  display: none;
 }
 
 [data-skin="calibration"] .panel,
@@ -834,24 +818,6 @@
 
 [data-skin="terrain"] .nav-item.active {
   box-shadow: inset 2px 0 0 var(--accent);
-}
-
-[data-skin="terrain"] .tuning-card {
-  width: 60px;
-  padding: 8px 4px;
-  align-items: center;
-  text-align: center;
-  border-radius: 3px;
-}
-
-[data-skin="terrain"] .tuning-card-top {
-  flex-direction: column;
-  gap: 4px;
-  font-size: 11px;
-}
-
-[data-skin="terrain"] .tuning-card-line {
-  display: none;
 }
 
 /* Signature: sight brackets on the corners of every panel. */
@@ -1281,6 +1247,154 @@
   --mono: "JetBrains Mono", Consolas, monospace;
   --r-panel: 14px;
   --r-ctl: 8px;
+  /* The colour of the light: deep, bright and pale, and the shade in the far corner. */
+  --ak-deep: #7e0d12;
+  --ak-mid: #ff4d5a;
+  --ak-hi: #ffb3b6;
+  --ak-shade: #2a0a0d;
+}
+
+[data-glow="red"] {
+  --ak-deep: #7e0d12;
+  --ak-mid: #ff4d5a;
+  --ak-hi: #ffb3b6;
+  --ak-shade: #2a0a0d;
+}
+
+/* Akmē in its colours of light. Same look, the neutrals lean a little toward the light. */
+:root[data-skin="akme"][data-glow] {
+  --line: rgb(var(--ak-ink) / 0.07);
+  --line-2: rgb(var(--ak-ink) / 0.13);
+  --glass: rgb(var(--ak-ink) / 0.03);
+  --logo-1: color-mix(in srgb, var(--ak-mid) 85%, #fff);
+  --logo-2: color-mix(in srgb, var(--ak-mid) 85%, #000);
+  --logo-3: color-mix(in srgb, var(--ak-mid) 70%, #fff);
+  --logo-4: color-mix(in srgb, var(--ak-deep) 80%, #000);
+  --logo-5: color-mix(in srgb, var(--ak-deep) 80%, var(--ak-mid));
+}
+
+/* Red keeps the colours of the drawn logo. */
+:root[data-skin="akme"][data-glow="red"] {
+  --ak-ink: 245 233 234;
+  --logo-1: #ff4352;
+  --logo-2: #e3283a;
+  --logo-3: #ff6470;
+  --logo-4: #6e0710;
+  --logo-5: #a01424;
+}
+
+[data-glow="blue"] {
+  --ak-deep: #0d2a7e;
+  --ak-mid: #4d8bff;
+  --ak-hi: #b3cdff;
+  --ak-shade: #0a142a;
+}
+
+:root[data-skin="akme"][data-glow="blue"] {
+  --ak-ink: 233 238 245;
+  --surface: rgba(14, 17, 24, 0.82);
+  --raised: #161b25;
+  --head: #e9eef5;
+  --text: #b9c2cf;
+  --muted: #8a93a0;
+}
+
+[data-glow="green"] {
+  --ak-deep: #0d6b2a;
+  --ak-mid: #3ddc72;
+  --ak-hi: #b3f5c8;
+  --ak-shade: #0a2a14;
+}
+
+:root[data-skin="akme"][data-glow="green"] {
+  --ak-ink: 233 245 238;
+  --surface: rgba(14, 20, 17, 0.82);
+  --raised: #161e19;
+  --head: #e9f5ee;
+  --text: #b9cfc1;
+  --muted: #8aa092;
+}
+
+[data-glow="violet"] {
+  --ak-deep: #3f0d7e;
+  --ak-mid: #9d5cff;
+  --ak-hi: #d6bdff;
+  --ak-shade: #1a0a2a;
+}
+
+:root[data-skin="akme"][data-glow="violet"] {
+  --ak-ink: 238 233 245;
+  --surface: rgba(18, 15, 24, 0.82);
+  --raised: #1b1725;
+  --head: #eee9f5;
+  --text: #c3b9cf;
+  --muted: #938aa0;
+}
+
+[data-glow="amber"] {
+  --ak-deep: #7a3e05;
+  --ak-mid: #ffa53d;
+  --ak-hi: #ffd9a8;
+  --ak-shade: #2a1a0a;
+}
+
+:root[data-skin="akme"][data-glow="amber"] {
+  --ak-ink: 245 239 233;
+  --surface: rgba(22, 18, 14, 0.82);
+  --raised: #201a15;
+  --head: #f5efe9;
+  --text: #cfc4b9;
+  --muted: #a0968a;
+}
+
+[data-glow="cyan"] {
+  --ak-deep: #075e6b;
+  --ak-mid: #2fd8e8;
+  --ak-hi: #b0f3f8;
+  --ak-shade: #0a2427;
+}
+
+:root[data-skin="akme"][data-glow="cyan"] {
+  --ak-ink: 233 244 245;
+  --surface: rgba(13, 20, 22, 0.82);
+  --raised: #151e21;
+  --head: #e9f4f5;
+  --text: #b9cdcf;
+  --muted: #8a9ea0;
+}
+
+[data-glow="pink"] {
+  --ak-deep: #7e0d55;
+  --ak-mid: #ff4dbd;
+  --ak-hi: #ffb3e3;
+  --ak-shade: #2a0a20;
+}
+
+:root[data-skin="akme"][data-glow="pink"] {
+  --ak-ink: 245 233 241;
+  --surface: rgba(22, 15, 20, 0.82);
+  --raised: #20161d;
+  --head: #f5e9f1;
+  --text: #cfb9c7;
+  --muted: #a08a98;
+}
+
+[data-glow="silver"] {
+  --ak-deep: #3a3f4a;
+  --ak-mid: #d9dee8;
+  --ak-hi: #ffffff;
+  --ak-shade: #1c1d22;
+}
+
+:root[data-skin="akme"][data-glow="silver"] {
+  --ak-ink: 242 242 244;
+  --surface: rgba(17, 17, 19, 0.82);
+  --raised: #1b1b1e;
+  --head: #f2f2f4;
+  --text: #c4c4c9;
+  --muted: #909096;
+  --logo-4: #5a606c;
+  --logo-5: #8a909c;
 }
 
 [data-skin="akme"] .brand-name {
@@ -1305,8 +1419,8 @@
   inset: 0;
   overflow: hidden;
   background:
-    radial-gradient(90% 70% at 100% 0%, rgba(126, 13, 18, 0.55), transparent 70%),
-    radial-gradient(70% 60% at 0% 100%, rgba(42, 10, 13, 0.9), transparent 75%),
+    radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--ak-deep) 55%, transparent), transparent 70%),
+    radial-gradient(70% 60% at 0% 100%, color-mix(in srgb, var(--ak-shade) 90%, transparent), transparent 75%),
     #0b0b0f;
 }
 
@@ -1319,9 +1433,56 @@
 
 .bg-sample-akme {
   background:
-    linear-gradient(160deg, transparent 52%, rgba(255, 77, 90, 0.9) 54%, transparent 57%),
-    radial-gradient(90% 70% at 100% 0%, rgba(126, 13, 18, 0.7), transparent 70%),
+    linear-gradient(160deg, transparent 52%, color-mix(in srgb, var(--ak-mid) 90%, transparent) 54%, transparent 57%),
+    radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--ak-deep) 70%, transparent), transparent 70%),
     #0b0b0f;
+}
+
+/* A light colour to pick: the same sample drawn in that light. */
+.light-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.light-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 120px;
+  padding: 6px 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--r-ctl) + 6px);
+  background: var(--glass);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.light-choice:hover {
+  border-color: var(--line-2);
+}
+
+.light-choice.active {
+  border-color: var(--accent);
+  color: var(--head);
+}
+
+.light-choice:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.light-choice .bg-sample {
+  width: 100%;
+  height: 64px;
+  border-radius: var(--r-ctl);
+}
+
+.light-choice span:last-child {
+  padding: 0 4px;
 }
 
 .bg-sample-sky {

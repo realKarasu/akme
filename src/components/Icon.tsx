@@ -85,19 +85,19 @@ export function Icon({ name, size = 18, className }: { name: string; size?: numb
   );
 }
 
-/** The Akmē mark: a slanted red A with a cut instead of a crossbar. */
+/** The Akmē mark: a slanted A with a cut instead of a crossbar, red or the colour of the Akmē light. */
 export function AkmeLogo({ size = 26 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="163 138 705 705" aria-hidden="true">
       <defs>
         <linearGradient id="akme-stroke" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stopColor="#ff4352" />
-          <stop offset="0.5" stopColor="#e3283a" />
-          <stop offset="1" stopColor="#ff6470" />
+          <stop offset="0" style={{ stopColor: "var(--logo-1, #ff4352)" }} />
+          <stop offset="0.5" style={{ stopColor: "var(--logo-2, #e3283a)" }} />
+          <stop offset="1" style={{ stopColor: "var(--logo-3, #ff6470)" }} />
         </linearGradient>
         <linearGradient id="akme-leg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#6e0710" />
-          <stop offset="1" stopColor="#a01424" />
+          <stop offset="0" style={{ stopColor: "var(--logo-4, #6e0710)" }} />
+          <stop offset="1" style={{ stopColor: "var(--logo-5, #a01424)" }} />
         </linearGradient>
       </defs>
       <path d="M540 535H708L848 768H662Z" fill="url(#akme-leg)" />

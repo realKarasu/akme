@@ -2,7 +2,7 @@
 // small demo backend so the interface can still be explored.
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import type { AppState, Bind, CleanItem, CleanReport, CleanResult, CursorRole, CursorStatus, DebloatItem, DebloatReport, DebloatResult, DisplayMode, Fit, GamesStatus, InstalledGame, MonitorInfo, Page, PotatoStatus, Settings, SharePayload, TweakStatus, UpdateStatus, WindowInfo } from "../types";
+import type { AppState, Bind, CleanItem, CleanReport, CleanResult, CursorRole, CursorStatus, PackFile, DebloatItem, DebloatReport, DebloatResult, DisplayMode, Fit, GamesStatus, InstalledGame, MonitorInfo, Page, PotatoStatus, Settings, SharePayload, TweakStatus, UpdateStatus, WindowInfo } from "../types";
 import { defaultSettings } from "./defaults";
 import { decodeShare, encodeShare } from "./sharecode";
 
@@ -336,18 +336,24 @@ export const api = {
   },
   async cursorStatus(): Promise<CursorStatus> {
     if (isTauri) return invoke("cursor_status");
-    return { applied: demoCursor };
+    return { applied: demoCursor, pack: null };
   },
   /** Makes the drawn pointers the Windows ones. `size` is the pointer size in pixels. */
   async cursorApply(roles: CursorRole[], size: number): Promise<CursorStatus> {
     if (isTauri) return invoke("cursor_apply", { roles, size });
     demoCursor = true;
-    return { applied: true };
+    return { applied: true, pack: null };
+  },
+  /** Makes a downloaded pointer pack the Windows pointer. `folder` names it when the pack does not. */
+  async cursorImport(folder: string, files: PackFile[]): Promise<CursorStatus> {
+    if (isTauri) return invoke("cursor_import", { folder, files });
+    demoCursor = true;
+    return { applied: true, pack: folder };
   },
   async cursorReset(): Promise<CursorStatus> {
     if (isTauri) return invoke("cursor_reset");
     demoCursor = false;
-    return { applied: false };
+    return { applied: false, pack: null };
   },
   /** Starts Akmē again as administrator, then closes this copy. */
   async restartAdmin(page: Page): Promise<void> {

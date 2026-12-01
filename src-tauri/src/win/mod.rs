@@ -4,6 +4,7 @@ pub mod adl;
 pub mod borderless;
 pub mod cleaner;
 pub mod cursor;
+pub mod cursor_pack;
 pub mod debloat;
 pub mod display;
 pub mod fps;

@@ -5,7 +5,7 @@ import { api, errorText } from "../lib/backend";
 import { ACCENTS } from "../lib/defaults";
 import { Panel, Row, Segmented, Select, Slider } from "../components/ui";
 import { Icon } from "../components/Icon";
-import { SKINS, skinInfo } from "../lib/skins";
+import { AKME_COLOURS, SKINS, skinFamily, skinInfo } from "../lib/skins";
 
 const MAX_BYTES = 15 * 1024 * 1024;
 
@@ -55,8 +55,10 @@ export function ThemePage({
   };
 
   const skin = skinInfo(t.skin);
-  const nebula = skin.id === "nebula";
-  const ownBackdrop = nebula || skin.id === "akme";
+  const family = skinFamily(skin);
+  const nebula = family === "nebula";
+  const akme = family === "akme";
+  const ownBackdrop = nebula || akme;
   const swatches = nebula ? ACCENTS : skin.accents;
 
   return (
@@ -66,16 +68,23 @@ export function ThemePage({
         subtitle="The whole look of the app. Your settings and presets stay the same."
       >
         <div className="skin-grid" role="radiogroup" aria-label="Style">
-          {SKINS.map((k) => {
-            const [bg, surface, text, muted] = k.sample;
+          {SKINS.filter((k) => !k.base).map((k) => {
+            const on = family === k.id;
+            // Akmē keeps the colour of light already picked.
+            const pickSkin = () => {
+              if (!on) edit({ skin: k.id, accent: k.accent });
+            };
+            // The card of the style in use shows its colour of light.
+            const shown = on ? skin : k;
+            const [bg, surface, text, muted] = shown.sample;
             return (
               <button
                 key={k.id}
                 type="button"
                 role="radio"
-                aria-checked={skin.id === k.id}
-                className={`skin-card ${skin.id === k.id ? "active" : ""}`}
-                onClick={() => edit({ skin: k.id, accent: k.accent })}
+                aria-checked={on}
+                className={`skin-card ${on ? "active" : ""}`}
+                onClick={pickSkin}
               >
                 <span
                   className={`skin-sample skin-sample-${k.id}`}
@@ -83,7 +92,7 @@ export function ThemePage({
                   aria-hidden="true"
                 >
                   <span className="ss-side" style={{ background: surface }}>
-                    <i style={{ background: k.accent }} />
+                    <i style={{ background: shown.accent }} />
                     <i style={{ background: muted }} />
                     <i style={{ background: muted }} />
                   </span>
@@ -91,7 +100,7 @@ export function ThemePage({
                     <span className="ss-panel" style={{ background: surface }}>
                       <i className="ss-line" style={{ background: text }} />
                       <i className="ss-track" style={{ background: muted }}>
-                        <b style={{ background: k.accent }} />
+                        <b style={{ background: shown.accent }} />
                       </i>
                     </span>
                     <span
@@ -108,10 +117,30 @@ export function ThemePage({
         </div>
       </Panel>
 
+      {akme && (
+        <Panel title="Light" subtitle="The colour of the curves behind the panels, of the logo and of the accent. The rest of the look stays the same.">
+          <div className="light-choices" role="radiogroup" aria-label="Colour of the light">
+            {AKME_COLOURS.map((k) => (
+              <button
+                key={k.id}
+                type="button"
+                role="radio"
+                aria-checked={skin.id === k.id}
+                className={`light-choice ${skin.id === k.id ? "active" : ""}`}
+                onClick={() => edit({ skin: k.id, accent: k.accent })}
+              >
+                <span className="bg-sample bg-sample-akme" data-glow={k.glow} />
+                <span>{k.base ? k.name : "Red light"}</span>
+              </button>
+            ))}
+          </div>
+        </Panel>
+      )}
+
       {ownBackdrop && (
         <Panel
           title="Background"
-          subtitle={nebula ? "A night sky with live stars, or a picture or GIF of your own." : "Curves of red light, or a picture or GIF of your own."}
+          subtitle={nebula ? "A night sky with live stars, or a picture or GIF of your own." : "Curves of light in the colour picked above, or a picture or GIF of your own."}
         >
           <div className="bg-choices">
             <button
@@ -120,7 +149,7 @@ export function ThemePage({
               onClick={() => edit({ background: "sky" })}
             >
               <span className={`bg-sample ${nebula ? "bg-sample-sky" : "bg-sample-akme"}`} />
-              <span>{nebula ? "Night sky" : "Red light"}</span>
+              <span>{nebula ? "Night sky" : "Curves of light"}</span>
             </button>
             <button
               type="button"
@@ -177,7 +206,7 @@ export function ThemePage({
         subtitle={
           nebula
             ? undefined
-            : `Accent for ${skin.name}. Font and corners come with the style.`
+            : `Accent for ${skinInfo(family).name}. Font and corners come with the style.`
         }
       >
         <Row title="Accent colour">

@@ -141,6 +141,14 @@ export interface CursorRole {
 export interface CursorStatus {
   /** Akmē's pointer is the one Windows shows. */
   applied: boolean;
+  /** Name of the imported pack in use, null for the pointer drawn here. */
+  pack: string | null;
+}
+
+/** One file of a pointer pack: its path inside the folder and its bytes in base64. */
+export interface PackFile {
+  path: string;
+  data: string;
 }
 
 export type DebloatCategory = "privacy" | "ads" | "ai" | "taskbar" | "explorer" | "system" | "services" | "apps";
@@ -269,7 +277,20 @@ export interface Theme {
   skin: Skin;
 }
 
-export type Skin = "akme" | "nebula" | "observatoire" | "calibration" | "terrain" | "studio";
+export type Skin =
+  | "akme"
+  | "akme-blue"
+  | "akme-green"
+  | "akme-violet"
+  | "akme-amber"
+  | "akme-cyan"
+  | "akme-pink"
+  | "akme-silver"
+  | "nebula"
+  | "observatoire"
+  | "calibration"
+  | "terrain"
+  | "studio";
 
 export interface Settings {
   version: number;

@@ -7,7 +7,7 @@ import { AkmeLogo, Icon } from "./Icon";
 import { SECTIONS, sectionOf, visibleTabs, type Section } from "../lib/nav";
 
 export function TitleBar({ onHelp }: { onHelp: () => void }) {
-  const { settings, info, toast } = useStore();
+  const { settings, info, toast, update } = useStore();
   const ready = info.update.state === "ready";
   const restart = () => api.updateInstall().catch((e) => toast(errorText(e), "bad"));
   return (
@@ -25,10 +25,16 @@ export function TitleBar({ onHelp }: { onHelp: () => void }) {
         <button type="button" className="title-btn" title="Questions and answers about this page" onClick={onHelp}>
           <Icon name="help" size={15} /> Questions
         </button>
-        <span className={`status ${settings.tuningOn ? "on" : "off"}`}>
+        <button
+          type="button"
+          className={`status ${settings.tuningOn ? "on" : "off"}`}
+          aria-pressed={settings.tuningOn}
+          title="Turn display tuning on or off"
+          onClick={() => update((s) => ({ ...s, tuningOn: !s.tuningOn }))}
+        >
           <span className="dot" />
           {settings.tuningOn ? "Tuning active" : "Tuning paused"}
-        </span>
+        </button>
         {ready && (
           <button
             type="button"
@@ -55,52 +61,31 @@ export function TitleBar({ onHelp }: { onHelp: () => void }) {
 }
 
 export function Sidebar({ page, onSection }: { page: Page; onSection: (s: Section) => void }) {
-  const { settings, monitors, update, info } = useStore();
-  const mon = monitors.find((m) => m.id === settings.selectedMonitor) ?? monitors[0];
-  const gammaId = mon ? settings.activeGamma[mon.id] : "";
-  const gamma = settings.gammaPresets.find((p) => p.id === gammaId);
-  const color = settings.colorPresets.find((p) => p.id === settings.activeColor);
-  const presetLabel = [gamma?.name, color?.name].filter(Boolean).join(" + ") || (mon && settings.tones[mon.id] ? "Custom" : "Neutral");
+  const { info } = useStore();
   const current = sectionOf(page);
+  const shown = SECTIONS.filter((s) => visibleTabs(s, info).length > 0);
+  const item = (s: Section) => (
+    <button
+      key={s.id}
+      type="button"
+      className={`nav-item ${current.id === s.id ? "active" : ""}`}
+      aria-current={current.id === s.id ? "page" : undefined}
+      onClick={() => onSection(s)}
+    >
+      <Icon name={s.icon} />
+      <span>{s.label}</span>
+    </button>
+  );
 
   return (
     <aside className="sidebar">
       <nav className="nav-groups" aria-label="Sections">
-        <div className="nav-group">
-          {SECTIONS.filter((s) => visibleTabs(s, info).length > 0).map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className={`nav-item ${current.id === s.id ? "active" : ""}`}
-              aria-current={current.id === s.id ? "page" : undefined}
-              onClick={() => onSection(s)}
-            >
-              <Icon name={s.icon} />
-              <span>{s.label}</span>
-            </button>
-          ))}
-        </div>
+        <div className="nav-group">{shown.filter((s) => s.id !== "settings").map(item)}</div>
       </nav>
       <div className="side-spacer" />
-      <button
-        type="button"
-        className={`tuning-card ${settings.tuningOn ? "on" : ""}`}
-        onClick={() => update((s) => ({ ...s, tuningOn: !s.tuningOn }))}
-        title="Turn display tuning on or off"
-      >
-        <div className="tuning-card-top">
-          <span className="dot" />
-          <span>{settings.tuningOn ? "Tuning on" : "Tuning off"}</span>
-        </div>
-        <div className="tuning-card-line">
-          <span className="muted">Preset</span>
-          <span className="ellipsis">{presetLabel}</span>
-        </div>
-        <div className="tuning-card-line">
-          <span className="muted">Display</span>
-          <span>{mon?.label ?? "None"}</span>
-        </div>
-      </button>
+      <nav className="nav-group" aria-label="Settings">
+        {shown.filter((s) => s.id === "settings").map(item)}
+      </nav>
     </aside>
   );
 }
