@@ -15,7 +15,7 @@ export interface Section {
   tabs: Tab[];
 }
 
-/** The menu: six sections, each with its pages as tabs. */
+/** The menu: eight sections, each with its pages as tabs. */
 export const SECTIONS: Section[] = [
   {
     id: "display",
@@ -52,6 +52,27 @@ export const SECTIONS: Section[] = [
       { page: "optimizer", label: "Optimizer", name: "Optimizer" },
       { page: "clean", label: "Clean", name: "Clean", windowsOnly: true },
       { page: "debloat", label: "Debloat", name: "Debloat", windowsOnly: true },
+    ],
+  },
+  {
+    id: "pc",
+    label: "PC",
+    icon: "section-pc",
+    tabs: [
+      { page: "hardware", label: "Hardware", name: "Hardware", windowsOnly: true },
+      { page: "processes", label: "Processes", name: "Processes", windowsOnly: true },
+      { page: "checkup", label: "Checkup", name: "Checkup", windowsOnly: true },
+      { page: "scan", label: "Virus scan", name: "Virus scan", windowsOnly: true },
+    ],
+  },
+  {
+    id: "discord",
+    label: "Discord",
+    icon: "section-discord",
+    tabs: [
+      { page: "discord", label: "Account", name: "Discord", windowsOnly: true },
+      { page: "friends", label: "Friends", name: "Friends", windowsOnly: true },
+      { page: "messages", label: "Messages", name: "Messages", windowsOnly: true },
     ],
   },
   {

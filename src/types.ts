@@ -407,4 +407,24 @@ export interface CleanResult {
   skipped: number;
 }
 
-export type Page = "display" | "presets" | "crosshair" | "zoom" | "borderless" | "games" | "optimizer" | "clean" | "debloat" | "cursor" | "binds" | "theme" | "settings";
+export type Page =
+  | "display"
+  | "presets"
+  | "crosshair"
+  | "zoom"
+  | "borderless"
+  | "games"
+  | "optimizer"
+  | "clean"
+  | "debloat"
+  | "hardware"
+  | "processes"
+  | "checkup"
+  | "scan"
+  | "discord"
+  | "friends"
+  | "messages"
+  | "cursor"
+  | "binds"
+  | "theme"
+  | "settings";

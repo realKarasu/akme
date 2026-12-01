@@ -53,6 +53,8 @@ const PATHS: Record<string, string> = {
   cursor: "M5 3l5.5 16 2.3-6.7L19.5 10z",
   help: "M12 3a9 9 0 1 0 .01 0 M9.6 9.6a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.9 M12 17h.01",
   search: "M11 4a7 7 0 1 0 .01 0 M16 16l4 4",
+  "section-pc": "M6 6h12v12H6z M9 9h6v6H9z M9 2v4 M15 2v4 M9 18v4 M15 18v4 M2 9h4 M2 15h4 M18 9h4 M18 15h4",
+  "section-discord": "M4 5h16v11H9l-5 4z M9 10.5h.01 M15 10.5h.01",
   wheel: "M12 3a9 9 0 1 0 .01 0 M12 3v18 M3 12h18 M5.6 5.6l12.8 12.8 M18.4 5.6 5.6 18.4",
 };
 

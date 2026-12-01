@@ -11,6 +11,13 @@ import { Icon } from "./components/Icon";
 import { helpFor } from "./lib/help";
 import { DebloatPage } from "./pages/DebloatPage";
 import { CursorPage } from "./pages/CursorPage";
+import { HardwarePage } from "./pages/HardwarePage";
+import { ProcessesPage } from "./pages/ProcessesPage";
+import { CheckupPage } from "./pages/CheckupPage";
+import { ScanPage } from "./pages/ScanPage";
+import { DiscordPage } from "./pages/DiscordPage";
+import { FriendsPage } from "./pages/FriendsPage";
+import { MessagesPage } from "./pages/MessagesPage";
 import { DisplayPage } from "./pages/Display";
 import { PresetsPage } from "./pages/Presets";
 import { CrosshairPage } from "./pages/CrosshairPage";
@@ -197,6 +204,13 @@ function Shell() {
           {page === "optimizer" && info.optimizer && <OptimizerPage />}
           {page === "clean" && info.platform === "windows" && <CleanPage />}
           {page === "debloat" && info.platform === "windows" && <DebloatPage />}
+          {page === "hardware" && info.platform === "windows" && <HardwarePage />}
+          {page === "processes" && info.platform === "windows" && <ProcessesPage />}
+          {page === "checkup" && info.platform === "windows" && <CheckupPage />}
+          {page === "scan" && info.platform === "windows" && <ScanPage />}
+          {page === "discord" && info.platform === "windows" && <DiscordPage />}
+          {page === "friends" && info.platform === "windows" && <FriendsPage />}
+          {page === "messages" && info.platform === "windows" && <MessagesPage />}
           {page === "cursor" && info.platform === "windows" && <CursorPage />}
           {page === "binds" && <BindsPage />}
           {page === "theme" && (
