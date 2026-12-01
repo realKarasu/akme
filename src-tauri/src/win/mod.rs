@@ -19,6 +19,7 @@ pub mod nvapi;
 pub mod optimizer;
 pub mod potato;
 pub mod procs;
+pub mod scan;
 pub mod shortcut;
 pub mod sysmon;
 pub mod vib;

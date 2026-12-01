@@ -15,6 +15,7 @@ mod fit;
 mod games;
 mod input;
 mod library;
+mod scan;
 mod screens;
 mod sweep;
 mod taskman;
@@ -566,7 +567,19 @@ mod app {
                 quit_app,
                 update_status,
                 update_check,
-                update_install
+                update_install,
+                crate::scan::commands::scan_pick,
+                crate::scan::commands::scan_file,
+                crate::scan::commands::scan_defender,
+                crate::scan::commands::scan_key_status,
+                crate::scan::commands::scan_key_save,
+                crate::scan::commands::scan_key_remove,
+                crate::scan::commands::scan_vt_lookup,
+                crate::scan::commands::scan_vt_upload,
+                crate::scan::commands::scan_vt_cancel,
+                crate::scan::commands::scan_history,
+                crate::scan::commands::scan_history_clear,
+                crate::scan::commands::scan_open
             ])
             .setup(move |app| {
                 let handle = app.handle().clone();

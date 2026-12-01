@@ -3,6 +3,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import type { AppState, Bind, CleanItem, CleanReport, CleanResult, CursorRole, CursorStatus, PackFile, DebloatItem, DebloatReport, DebloatResult, DisplayMode, Fit, GamesStatus, HardwareReport, InstalledGame, LiveReading, MonitorInfo, Page, PotatoStatus, Settings, SharePayload, TweakStatus, UpdateStatus, WindowInfo, CheckupProgress, CheckupReport, ProcessSnapshot, StartupEntry } from "../types";
+import type { DefenderResult, FileReport, ScanHistoryEntry, VtReport } from "../types";
 import { defaultSettings } from "./defaults";
 import { DEMO_REPORT, demoLive } from "./hardware";
 import { decodeShare, encodeShare } from "./sharecode";
@@ -476,6 +477,85 @@ export const api = {
     return demoCheckup((p) => window.dispatchEvent(new CustomEvent("akme:checkup-progress", { detail: p })));
   },
   onCheckupProgress: (cb: (p: CheckupProgress) => void) => on<CheckupProgress>("checkup-progress", cb),
+
+  // Virus scan. Files go to Rust by path, never as data; the VirusTotal key never comes back.
+  async scanPick(): Promise<string | null> {
+    if (isTauri) return invoke("scan_pick");
+    return null;
+  },
+  async scanFile(path: string): Promise<FileReport> {
+    if (isTauri) return invoke("scan_file", { path });
+    return { ...DEMO_SCAN, path, name: path.split(/[\\/]/).pop() || path };
+  },
+  async scanDefender(path: string, sha256: string): Promise<DefenderResult> {
+    if (isTauri) return invoke("scan_defender", { path, sha256 });
+    return { state: "clean", threats: [], detail: null };
+  },
+  async scanKeyStatus(): Promise<boolean> {
+    if (isTauri) return invoke("scan_key_status");
+    return demoScanKey;
+  },
+  async scanKeySave(key: string): Promise<void> {
+    if (isTauri) return invoke("scan_key_save", { key });
+    demoScanKey = true;
+  },
+  async scanKeyRemove(): Promise<void> {
+    if (isTauri) return invoke("scan_key_remove");
+    demoScanKey = false;
+  },
+  /** What VirusTotal knows about the hash; null when it never saw the file. */
+  async scanVtLookup(sha256: string, name: string): Promise<VtReport | null> {
+    if (isTauri) return invoke("scan_vt_lookup", { sha256, name });
+    return null;
+  },
+  /** Sends the file itself. Only after the user confirmed. */
+  async scanVtUpload(path: string, sha256: string): Promise<VtReport> {
+    if (isTauri) return invoke("scan_vt_upload", { path, sha256 });
+    throw new Error("Uploading only works in the app.");
+  },
+  async scanVtCancel(): Promise<void> {
+    if (isTauri) return invoke("scan_vt_cancel");
+  },
+  async scanHistory(): Promise<ScanHistoryEntry[]> {
+    if (isTauri) return invoke("scan_history");
+    return [];
+  },
+  async scanHistoryClear(): Promise<void> {
+    if (isTauri) return invoke("scan_history_clear");
+  },
+  /** Opens VirusTotal in the browser: the key page, or a file's report. */
+  async scanOpen(target: "key" | "report", sha256?: string): Promise<void> {
+    if (isTauri) return invoke("scan_open", { target, sha256: sha256 ?? null });
+  },
+  /** What a VirusTotal request is doing: waiting for the rate limit, uploading, analysing. */
+  onScanProgress: (cb: (text: string) => void) => on<string>("scan-progress", cb),
+};
+
+let demoScanKey = false;
+const DEMO_SCAN: FileReport = {
+  path: "",
+  name: "",
+  size: 360448,
+  kind: "Windows program (PE)",
+  md5: "d41d8cd98f00b204e9800998ecf8427e",
+  sha1: "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+  sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  entropy: 6.1,
+  pe: {
+    machine: "x64",
+    bits: 64,
+    timestamp: 1700000000,
+    dll: false,
+    driver: false,
+    dotnet: false,
+    subsystem: "Windows GUI",
+    sections: [{ name: ".text", virtualSize: 200000, rawSize: 200704, entropy: 6.3, executable: true, writable: false }],
+    importDlls: ["KERNEL32.dll", "USER32.dll"],
+    importFunctions: 120,
+    embeddedSignature: false,
+    packed: null,
+  },
+  signature: { status: "none", signer: null, catalog: false, note: null },
 };
 
 export async function windowAction(action: "minimize" | "maximize" | "close") {
