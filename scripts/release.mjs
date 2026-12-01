@@ -5,7 +5,7 @@
 //   npm run release -- 0.4.0 --resume "notes"     (tag already pushed: wait for CI and publish)
 //
 // 1. Writes the version into every file that carries it.
-// 2. Builds the Windows installers here and signs them with the updater key.
+// 2. Fetches the PawnIO modules, builds the Windows installers here and signs them with the updater key.
 // 3. Commits, tags and pushes. The tag starts GitHub Actions, which builds macOS and Linux.
 // 4. Waits for that run, downloads its packages and signs them here, so the key never leaves
 //    this machine.
@@ -128,7 +128,9 @@ if (!resume) {
   } catch {
     // Not running.
   }
-  // npm is a .cmd file on Windows, so this one call goes through the shell.
+  // npm is a .cmd file on Windows, so these calls go through the shell.
+  // The PawnIO modules the Hardware page reads sensors with ship inside the installer.
+  run("npm", ["run", "fetch:pawnio"], { shell: true });
   run("npm", ["run", "tauri", "build"], { env, shell: true });
 }
 for (const f of [setup, `${setup}.sig`, msi]) if (!existsSync(f)) fail(`missing after the build: ${f}`);
