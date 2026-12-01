@@ -1,6 +1,6 @@
 [package]
 name = "akme"
-version = "0.9.3"
+version = "0.9.4"
 description = "Akme: per-screen display tuning, crosshair overlay and gaming tweaks for Windows, macOS and Linux"
 authors = ["Akme contributors"]
 license = "MIT"

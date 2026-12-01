@@ -1,7 +1,7 @@
 {
   "name": "akme",
   "private": true,
-  "version": "0.9.3",
+  "version": "0.9.4",
   "description": "Akmē: per-screen display tuning, crosshair overlay and Windows gaming tweaks",
   "license": "MIT",
   "type": "module",
