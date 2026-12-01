@@ -114,7 +114,10 @@ fn find(entries: &[PackEntry], cursors: &[usize], near: &str, file: &str) -> Opt
         .copied()
 }
 
-fn from_theme_json(text: &str) -> Option<(Option<String>, Vec<(String, String)>)> {
+/// A pack's name, if it gives one, and its (role, file) pairs.
+type Described = (Option<String>, Vec<(String, String)>);
+
+fn from_theme_json(text: &str) -> Option<Described> {
     let v: serde_json::Value = serde_json::from_str(text.trim_start_matches('\u{feff}')).ok()?;
     let name = ["displayName", "themeName", "name"].iter().find_map(|k| v.get(k)?.as_str()).map(str::to_string);
     let pairs = v
@@ -164,7 +167,7 @@ fn fields(line: &str) -> Vec<String> {
     out.iter().map(|f| f.trim().to_string()).collect()
 }
 
-fn from_inf(text: &str) -> (Option<String>, Vec<(String, String)>) {
+fn from_inf(text: &str) -> Described {
     let lines: Vec<&str> = text.lines().map(|l| l.split(';').next().unwrap_or("").trim()).collect();
     let mut strings = Vec::new();
     let mut section = String::new();
