@@ -21,6 +21,13 @@ interface Store {
   toasts: Toast[];
   toast: (text: string, tone?: Toast["tone"]) => void;
   setInfo: (patch: Partial<Store["info"]>) => void;
+  /**
+   * A file another page wants scanned (absolute path), or null. Set it with setScanTarget to open
+   * the Virus scan page on that file: the app switches to the page, which scans the file and then
+   * sets it back to null. Only the path is shared, never the file's content.
+   */
+  scanTarget: string | null;
+  setScanTarget: (path: string | null) => void;
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -51,6 +58,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     startPage: null,
   });
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const [scanTarget, setScanTarget] = useState<string | null>(null);
   const latest = useRef(settings);
   const pending = useRef<number | null>(null);
   const inFlight = useRef(false);
@@ -135,8 +143,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [replace, send, toast]);
 
   const value = useMemo(
-    () => ({ ready, settings, monitors, info, update, replace, toasts, toast, setInfo }),
-    [ready, settings, monitors, info, update, replace, toasts, toast, setInfo],
+    () => ({ ready, settings, monitors, info, update, replace, toasts, toast, setInfo, scanTarget, setScanTarget }),
+    [ready, settings, monitors, info, update, replace, toasts, toast, setInfo, scanTarget],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

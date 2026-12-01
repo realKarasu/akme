@@ -13,6 +13,7 @@ pub mod library;
 pub mod mag;
 pub mod optimizer;
 pub mod potato;
+pub mod scan;
 pub mod sysmon;
 pub mod window;
 

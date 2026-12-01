@@ -1,0 +1,276 @@
+/* Virus scan page. */
+
+.scan-page .panel + .panel {
+  margin-top: 16px;
+}
+
+.scan-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 36px 16px;
+  text-align: center;
+  border: 1px dashed var(--line);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.scan-drop p {
+  margin: 0;
+}
+
+.scan-drop.over,
+.scan-page.dragging .scan-drop {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+}
+
+.scan-file .panel-head p {
+  word-break: break-all;
+}
+
+.scan-step {
+  margin: 18px 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.scan-step:first-of-type {
+  margin-top: 4px;
+}
+
+.scan-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px 18px;
+}
+
+.scan-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.scan-fact > span:last-child {
+  overflow-wrap: anywhere;
+}
+
+.scan-hashes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.scan-hash {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.scan-hash code,
+.scan-table code,
+.scan-chips code {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.scan-pe {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.scan-pe .note {
+  margin: 0;
+}
+
+.scan-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.scan-table th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 4px 8px 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.scan-table td {
+  padding: 5px 8px 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.scan-table td.scan-high {
+  color: var(--warn);
+}
+
+.scan-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.scan-chips code {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-ctl);
+}
+
+.scan-defender {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.scan-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.scan-key p {
+  margin: 0 0 10px;
+}
+
+.scan-page .link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent-2);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.scan-vt-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.scan-confirm p {
+  margin: 0 0 10px;
+}
+
+.scan-vt {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.scan-vt-head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 18px;
+  align-items: center;
+}
+
+.scan-score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 110px;
+  padding: 10px 14px;
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--line);
+}
+
+.scan-score strong {
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.scan-score.good strong {
+  color: var(--good);
+}
+
+.scan-score.warn strong {
+  color: var(--warn);
+}
+
+.scan-score.bad strong {
+  color: var(--bad);
+}
+
+.scan-engines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 4px 16px;
+  font-size: 13px;
+}
+
+.scan-engines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.scan-engines li span:last-child {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.scan-engines li.malicious span:last-child {
+  color: var(--bad);
+}
+
+.scan-engines li.suspicious span:last-child {
+  color: var(--warn);
+}
+
+.scan-history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.scan-history li {
+  display: grid;
+  grid-template-columns: 110px 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.scan-history li:last-child {
+  border-bottom: 0;
+}
+
+.scan-history-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scan-history li .chip {
+  justify-self: start;
+}
+
+@media (max-width: 720px) {
+  .scan-vt-head {
+    grid-template-columns: 1fr;
+  }
+
+  .scan-history li {
+    grid-template-columns: auto 1fr;
+  }
+}

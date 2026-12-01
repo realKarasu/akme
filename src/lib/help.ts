@@ -197,6 +197,33 @@ export const CURSOR_HELP: HelpItem[] = [
   ],
 ];
 
+export const SCAN_HELP: HelpItem[] = [
+  [
+    "What does Akmē send to VirusTotal, and when?",
+    "Nothing until you press a VirusTotal button. Check the hash sends only the file's SHA-256 hash, a fingerprint that does not reveal what is inside. The file itself leaves your PC only when VirusTotal has never seen it, you press Upload the file and then confirm. Each request also carries your key, and nothing else about you.",
+  ],
+  [
+    "Who can see a file I upload?",
+    "VirusTotal keeps uploaded files and makes them available to its paying customers, mostly security companies. Never upload documents, saves or anything with your name or passwords in it. A program you downloaded is usually fine.",
+  ],
+  [
+    "Where is my VirusTotal key kept?",
+    "In Windows Credential Manager, under Akme/VirusTotal, never in Akmē's settings file. Once saved, the page only knows that a key exists. Remove key deletes it from this PC. A free key allows 4 requests a minute and 500 a day, and Akmē waits on its own when you go faster.",
+  ],
+  [
+    "What does the scan on this PC check?",
+    "Akmē reads the file without running it: its size, type and hashes, and for programs the processor it targets, when it was built, the libraries it loads, how random each section looks and who signed it. Then Microsoft Defender scans it without deleting or moving anything.",
+  ],
+  [
+    "Why does Defender say it is not the active antivirus?",
+    "When another antivirus is installed, Windows turns Defender's scanner off and it cannot scan files on request. Your other antivirus still protects you, and VirusTotal still works.",
+  ],
+  [
+    "Does a clean result mean the file is safe?",
+    "No result can promise that. A new or targeted threat can pass every engine for a few days. Trust a file more when it is signed by the publisher you expect, VirusTotal has known it for a while and no engine flags it.",
+  ],
+];
+
 /** The questions for a page: its own, or the general ones. */
 export function helpFor(page: string): HelpItem[] {
   switch (page) {
@@ -212,6 +239,8 @@ export function helpFor(page: string): HelpItem[] {
       return DEBLOAT_HELP;
     case "cursor":
       return CURSOR_HELP;
+    case "scan":
+      return SCAN_HELP;
     default:
       return HELP;
   }

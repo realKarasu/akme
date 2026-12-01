@@ -428,3 +428,97 @@ export type Page =
   | "binds"
   | "theme"
   | "settings";
+
+// ---------------- Virus scan ----------------
+
+export interface ScanSection {
+  name: string;
+  virtualSize: number;
+  rawSize: number;
+  /** 0 to 8 bits per byte; null when the section lies past what Akmē read. */
+  entropy: number | null;
+  executable: boolean;
+  writable: boolean;
+}
+
+export interface PeInfo {
+  machine: string;
+  bits: number;
+  /** Link time as Unix seconds. Reproducible builds put a hash here instead of a date. */
+  timestamp: number;
+  dll: boolean;
+  driver: boolean;
+  dotnet: boolean;
+  subsystem: string;
+  sections: ScanSection[];
+  importDlls: string[];
+  importFunctions: number;
+  embeddedSignature: boolean;
+  /** Why the file looks packed, if it does. */
+  packed: string | null;
+}
+
+export interface FileSignature {
+  status: "valid" | "none" | "invalid";
+  signer: string | null;
+  /** Signed through a Windows catalog rather than inside the file. */
+  catalog: boolean;
+  note: string | null;
+}
+
+export interface FileReport {
+  path: string;
+  name: string;
+  size: number;
+  kind: string;
+  md5: string;
+  sha1: string;
+  sha256: string;
+  entropy: number;
+  pe: PeInfo | null;
+  signature: FileSignature | null;
+}
+
+export interface DefenderResult {
+  state: "clean" | "threat" | "notActive" | "missing" | "failed";
+  threats: string[];
+  detail: string | null;
+}
+
+export interface VtStats {
+  malicious: number;
+  suspicious: number;
+  harmless: number;
+  undetected: number;
+  other: number;
+}
+
+export interface VtEngine {
+  name: string;
+  category: string;
+  result: string | null;
+}
+
+export interface VtReport {
+  sha256: string;
+  name: string | null;
+  typeDescription: string | null;
+  stats: VtStats;
+  engines: VtEngine[];
+  threatLabel: string | null;
+  /** Unix seconds. */
+  firstSeen: number | null;
+  lastAnalysis: number | null;
+  reputation: number;
+  timesSubmitted: number;
+  link: string;
+}
+
+export interface ScanHistoryEntry {
+  sha256: string;
+  name: string;
+  date: number;
+  verdict: "clean" | "threat" | "malicious" | "suspicious" | "unknown";
+  defender: DefenderResult["state"] | null;
+  vt: VtStats | null;
+}

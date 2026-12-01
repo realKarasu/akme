@@ -203,6 +203,12 @@ Only to check this repository for a new version, which you can turn off in Setti
 - The busy and working circles stay the Windows ones, and games that draw their own pointer keep it.
 - **Your own pointer**: pick the folder of a pointer pack (.cur and .ani files). Akmē finds which file is which pointer from the pack's `theme.json` or install `.inf`, or from the file names, copies the files into its data folder and makes them the Windows pointer. Pointers the pack does not have stay the Windows ones. Animated pointers keep moving, and the size stays the one set in Windows.
 
+### Virus scan (Windows)
+
+- Pick a file or drop it on the window. On this PC, Akmē reads its size, type and SHA-256, SHA-1 and MD5 hashes, and for programs the processor, build date, imported libraries, sections with their entropy, a packing hint and the Authenticode signature. Microsoft Defender then scans it without deleting or moving anything (when Defender is not the active antivirus, the page says so).
+- **VirusTotal** uses your own free key, kept in Windows Credential Manager. **Check the hash** sends only the SHA-256. When VirusTotal does not know the file, **Upload the file** sends it after a warning: uploaded files become available to VirusTotal's paying customers.
+- The last 20 scans are kept in Akmē's data folder.
+
 ### Styles and settings
 - Six styles that change the whole look of the app, each with its own fonts and one detail of its own: **Akmē** (the default: black with curves of light in red, blue, green, violet, amber, cyan, pink or white, the logo and accent taking the same colour, or your own picture or GIF), **Nebula** (animated night sky, or your own picture or GIF), **Observatoire** (graphite night, tick marks under every slider), **Calibration** (light measuring lab, grey step wedge under the preview), **Terrain** (phosphor green, sight brackets, segmented sliders) and **Studio** (dense grading suite with a live histogram).
 - Accent colour for every style.
