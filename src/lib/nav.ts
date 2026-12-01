@@ -20,7 +20,7 @@ export const SECTIONS: Section[] = [
   {
     id: "display",
     label: "Display",
-    icon: "display",
+    icon: "section-display",
     tabs: [
       { page: "display", label: "Adjust", name: "Display" },
       { page: "presets", label: "Presets", name: "Presets" },
@@ -29,7 +29,7 @@ export const SECTIONS: Section[] = [
   {
     id: "aim",
     label: "Aim",
-    icon: "crosshair",
+    icon: "section-aim",
     tabs: [
       { page: "crosshair", label: "Crosshair", name: "Crosshair" },
       { page: "zoom", label: "Zoom", name: "Zoom", windowsOnly: true },
@@ -38,7 +38,7 @@ export const SECTIONS: Section[] = [
   {
     id: "games",
     label: "Games",
-    icon: "games",
+    icon: "section-games",
     tabs: [
       { page: "games", label: "Performance", name: "Games", windowsOnly: true },
       { page: "borderless", label: "Borderless", name: "Borderless", windowsOnly: true },
@@ -47,7 +47,7 @@ export const SECTIONS: Section[] = [
   {
     id: "system",
     label: "System",
-    icon: "optimizer",
+    icon: "section-system",
     tabs: [
       { page: "optimizer", label: "Optimizer", name: "Optimizer" },
       { page: "clean", label: "Clean", name: "Clean", windowsOnly: true },
@@ -57,7 +57,7 @@ export const SECTIONS: Section[] = [
   {
     id: "look",
     label: "Look",
-    icon: "theme",
+    icon: "section-look",
     tabs: [
       { page: "theme", label: "Theme", name: "Theme" },
       { page: "cursor", label: "Cursor", name: "Cursor", windowsOnly: true },
@@ -66,7 +66,7 @@ export const SECTIONS: Section[] = [
   {
     id: "settings",
     label: "Settings",
-    icon: "settings",
+    icon: "section-settings",
     tabs: [
       { page: "settings", label: "General", name: "Settings" },
       { page: "binds", label: "Binds", name: "Binds" },

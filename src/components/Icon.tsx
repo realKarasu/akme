@@ -1,3 +1,21 @@
+import aimMask from "../assets/sections/aim.png";
+import displayMask from "../assets/sections/display.png";
+import gamesMask from "../assets/sections/games.png";
+import lookMask from "../assets/sections/look.png";
+import settingsMask from "../assets/sections/settings.png";
+import systemMask from "../assets/sections/system.png";
+
+// The six section icons, solid shapes cut like the Akmē A. Each one is an alpha mask
+// painted with the text colour, so hover and active states still recolour it.
+const MASKS: Record<string, string> = {
+  "section-display": displayMask,
+  "section-aim": aimMask,
+  "section-games": gamesMask,
+  "section-system": systemMask,
+  "section-look": lookMask,
+  "section-settings": settingsMask,
+};
+
 // Simple line icons drawn for Akmē (24 x 24 grid, stroke based).
 const PATHS: Record<string, string> = {
   display: "M3 5h18v11H3z M8 20h8 M12 16v4",
@@ -39,6 +57,15 @@ const PATHS: Record<string, string> = {
 };
 
 export function Icon({ name, size = 18, className }: { name: string; size?: number; className?: string }) {
+  const mask = MASKS[name];
+  if (mask) {
+    const m = `url(${mask}) center / contain no-repeat`;
+    return (
+      <svg className={className} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ mask: m, WebkitMask: m }}>
+        <rect width="24" height="24" fill="currentColor" />
+      </svg>
+    );
+  }
   const d = PATHS[name] ?? PATHS.info;
   return (
     <svg
