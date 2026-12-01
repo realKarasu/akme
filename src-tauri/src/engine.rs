@@ -10,12 +10,12 @@
 use crate::color::{self, ColorParams, Holo};
 use crate::games::ActiveGame;
 use crate::gamma::{self, Ramp, Tone};
-use crate::settings::{self, Crosshair, DisplayMode, FpsSettings, GameProfile, Settings};
 use crate::input::HookEvent;
 use crate::plat::display::{self, MonitorInfo};
 use crate::plat::vib::Drivers;
 use crate::plat::window::{self, Overlay};
 use crate::plat::{borderless, fps, games as plat_games, hooks, mag, potato, sysmon};
+use crate::settings::{self, Crosshair, DisplayMode, FpsSettings, GameProfile, Settings};
 use crate::vibrance::{self, VibranceBackend};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
@@ -144,9 +144,16 @@ fn game_path() -> std::path::PathBuf {
 /// What the games thread does after a look at the running programs.
 pub enum GameStep {
     /// `modes` in the order to set them: the other screens, then the game's own.
-    Started { exe: String, modes: Vec<(String, DisplayMode)>, potato: bool },
+    Started {
+        exe: String,
+        modes: Vec<(String, DisplayMode)>,
+        potato: bool,
+    },
     /// `screens` in the order to put them back: the game's own, then the others.
-    Ended { screens: Vec<String>, potato: bool },
+    Ended {
+        screens: Vec<String>,
+        potato: bool,
+    },
     Same,
 }
 
@@ -241,8 +248,7 @@ impl Engine {
         let monitors = display::enumerate();
 
         // If the last run did not exit cleanly, its saved originals are still on disk.
-        let previous: Option<RestoreFile> =
-            std::fs::read_to_string(restore_path()).ok().and_then(|t| serde_json::from_str(&t).ok());
+        let previous: Option<RestoreFile> = std::fs::read_to_string(restore_path()).ok().and_then(|t| serde_json::from_str(&t).ok());
         if let Some(prev) = &previous {
             for (id, r) in &prev.ramps {
                 if let Some(r) = vec_to_ramp(r) {
@@ -297,8 +303,7 @@ impl Engine {
         }
         e.write_restore_file();
         // A game was running when the last run stopped: its look and screen mode go back.
-        let left: Option<GameRun> =
-            std::fs::read_to_string(game_path()).ok().and_then(|t| serde_json::from_str(&t).ok());
+        let left: Option<GameRun> = std::fs::read_to_string(game_path()).ok().and_then(|t| serde_json::from_str(&t).ok());
         if let Some(run) = left {
             e.put_back_look(&run.look);
             if run.mode && run.screens.is_empty() {
@@ -630,8 +635,7 @@ impl Engine {
             return GameStep::Same;
         }
         if let Some(run) = self.game.take() {
-            let still = running.contains(&run.exe)
-                && self.settings.games.iter().any(|g| g.enabled && g.exe.to_lowercase() == run.exe);
+            let still = running.contains(&run.exe) && self.settings.games.iter().any(|g| g.enabled && g.exe.to_lowercase() == run.exe);
             if still {
                 self.game = Some(run);
                 return GameStep::Same;
@@ -641,12 +645,8 @@ impl Engine {
             self.changed_here();
             return GameStep::Ended { screens: run.screens, potato: run.potato };
         }
-        let Some(p) = self
-            .settings
-            .games
-            .iter()
-            .find(|g| g.enabled && !g.exe.is_empty() && running.contains(&g.exe.to_lowercase()))
-            .cloned()
+        let Some(p) =
+            self.settings.games.iter().find(|g| g.enabled && !g.exe.is_empty() && running.contains(&g.exe.to_lowercase())).cloned()
         else {
             return GameStep::Same;
         };
@@ -762,20 +762,11 @@ impl Engine {
                         return;
                     }
                     self.recording = false;
-                    let payload = if vk == 0x1B {
-                        None
-                    } else {
-                        Some(settings::Bind { vk, label: hooks::key_label(vk) })
-                    };
+                    let payload = if vk == 0x1B { None } else { Some(settings::Bind { vk, label: hooks::key_label(vk) }) };
                     let _ = self.app.emit("bind-recorded", payload);
                     return;
                 }
-                if vk == 0x7A
-                    && self.settings.crosshair.hotkey
-                    && hooks::is_down(0x11)
-                    && hooks::is_down(0x12)
-                    && hooks::is_down(0x10)
-                {
+                if vk == 0x7A && self.settings.crosshair.hotkey && hooks::is_down(0x11) && hooks::is_down(0x12) && hooks::is_down(0x10) {
                     self.toggle_crosshair();
                     return;
                 }
@@ -860,10 +851,7 @@ impl Engine {
             if let Some(p) = s.color_presets.iter().find(|p| p.id == id) {
                 return Some(WheelItem { id: p.id.clone(), name: p.name.clone(), kind: "color".into() });
             }
-            s.gamma_presets
-                .iter()
-                .find(|p| p.id == id)
-                .map(|p| WheelItem { id: p.id.clone(), name: p.name.clone(), kind: "gamma".into() })
+            s.gamma_presets.iter().find(|p| p.id == id).map(|p| WheelItem { id: p.id.clone(), name: p.name.clone(), kind: "gamma".into() })
         };
         let mut items: Vec<WheelItem> = s.wheel_presets.iter().filter_map(|id| find(id)).take(8).collect();
         if items.is_empty() {
@@ -932,10 +920,8 @@ impl Engine {
     /// ramps back when the system or a game reset them.
     fn tick(&mut self) {
         self.ticks += 1;
-        if self.dirty {
-            if settings::save(&self.settings).is_ok() {
-                self.dirty = false;
-            }
+        if self.dirty && settings::save(&self.settings).is_ok() {
+            self.dirty = false;
         }
         if self.ticks % 3 != 0 || self.shut_down {
             return;

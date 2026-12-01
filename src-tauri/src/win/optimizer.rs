@@ -11,9 +11,8 @@ use windows::Win32::Foundation::{LocalFree, HLOCAL, LPARAM, WPARAM};
 use windows::Win32::System::Power::{PowerGetActiveScheme, PowerSetActiveScheme};
 use windows::Win32::UI::Accessibility::{STICKYKEYS, STICKYKEYS_FLAGS};
 use windows::Win32::UI::WindowsAndMessaging::{
-    SendMessageTimeoutW, SystemParametersInfoW, ANIMATIONINFO, HWND_BROADCAST, SMTO_ABORTIFHUNG, SPIF_SENDCHANGE,
-    SPIF_UPDATEINIFILE, SPI_GETANIMATION, SPI_GETMOUSE, SPI_GETSTICKYKEYS, SPI_SETANIMATION, SPI_SETMOUSE,
-    SPI_SETSTICKYKEYS, WM_SETTINGCHANGE,
+    SendMessageTimeoutW, SystemParametersInfoW, ANIMATIONINFO, HWND_BROADCAST, SMTO_ABORTIFHUNG, SPIF_SENDCHANGE, SPIF_UPDATEINIFILE,
+    SPI_GETANIMATION, SPI_GETMOUSE, SPI_GETSTICKYKEYS, SPI_SETANIMATION, SPI_SETMOUSE, SPI_SETSTICKYKEYS, WM_SETTINGCHANGE,
 };
 use winreg::enums::{HKEY_CURRENT_USER, KEY_READ};
 use winreg::RegKey;
@@ -158,43 +157,29 @@ fn set_mouse(mut v: [i32; 3]) -> Result<(), String> {
 
 fn get_sticky() -> Option<u32> {
     let mut sk = STICKYKEYS { cbSize: std::mem::size_of::<STICKYKEYS>() as u32, dwFlags: STICKYKEYS_FLAGS(0) };
-    unsafe {
-        SystemParametersInfoW(SPI_GETSTICKYKEYS, sk.cbSize, Some(&mut sk as *mut _ as *mut _), Default::default()).ok()?
-    };
+    unsafe { SystemParametersInfoW(SPI_GETSTICKYKEYS, sk.cbSize, Some(&mut sk as *mut _ as *mut _), Default::default()).ok()? };
     Some(sk.dwFlags.0)
 }
 
 fn set_sticky(flags: u32) -> Result<(), String> {
     let mut sk = STICKYKEYS { cbSize: std::mem::size_of::<STICKYKEYS>() as u32, dwFlags: STICKYKEYS_FLAGS(flags) };
     unsafe {
-        SystemParametersInfoW(
-            SPI_SETSTICKYKEYS,
-            sk.cbSize,
-            Some(&mut sk as *mut _ as *mut _),
-            SPIF_UPDATEINIFILE | SPIF_SENDCHANGE,
-        )
-        .map_err(|e| e.to_string())
+        SystemParametersInfoW(SPI_SETSTICKYKEYS, sk.cbSize, Some(&mut sk as *mut _ as *mut _), SPIF_UPDATEINIFILE | SPIF_SENDCHANGE)
+            .map_err(|e| e.to_string())
     }
 }
 
 fn get_animation() -> Option<i32> {
     let mut ai = ANIMATIONINFO { cbSize: std::mem::size_of::<ANIMATIONINFO>() as u32, iMinAnimate: 0 };
-    unsafe {
-        SystemParametersInfoW(SPI_GETANIMATION, ai.cbSize, Some(&mut ai as *mut _ as *mut _), Default::default()).ok()?
-    };
+    unsafe { SystemParametersInfoW(SPI_GETANIMATION, ai.cbSize, Some(&mut ai as *mut _ as *mut _), Default::default()).ok()? };
     Some(ai.iMinAnimate)
 }
 
 fn set_animation(on: i32) -> Result<(), String> {
     let mut ai = ANIMATIONINFO { cbSize: std::mem::size_of::<ANIMATIONINFO>() as u32, iMinAnimate: on };
     unsafe {
-        SystemParametersInfoW(
-            SPI_SETANIMATION,
-            ai.cbSize,
-            Some(&mut ai as *mut _ as *mut _),
-            SPIF_UPDATEINIFILE | SPIF_SENDCHANGE,
-        )
-        .map_err(|e| e.to_string())
+        SystemParametersInfoW(SPI_SETANIMATION, ai.cbSize, Some(&mut ai as *mut _ as *mut _), SPIF_UPDATEINIFILE | SPIF_SENDCHANGE)
+            .map_err(|e| e.to_string())
     }
 }
 
@@ -213,9 +198,7 @@ fn parse_guid(s: &str) -> Option<GUID> {
 }
 
 fn find_guid_in(text: &str) -> Option<GUID> {
-    text.split(|c: char| !(c.is_ascii_hexdigit() || c == '-'))
-        .find(|w| w.len() == 36 && w.matches('-').count() == 4)
-        .and_then(parse_guid)
+    text.split(|c: char| !(c.is_ascii_hexdigit() || c == '-')).find(|w| w.len() == 36 && w.matches('-').count() == 4).and_then(parse_guid)
 }
 
 fn active_scheme() -> Option<GUID> {
@@ -245,11 +228,9 @@ fn powercfg(args: &[&str]) -> Option<String> {
 
 fn high_perf_guids() -> Vec<GUID> {
     let mut v = vec![GUID::from_u128(HIGH_PERFORMANCE)];
-    if let Some(extra) = load_backup().items.get("powerCopy").and_then(|i| i.first().cloned()) {
-        if let BackupItem::Power { guid } = extra {
-            if let Some(g) = parse_guid(&guid) {
-                v.push(g);
-            }
+    if let Some(BackupItem::Power { guid }) = load_backup().items.get("powerCopy").and_then(|i| i.first().cloned()) {
+        if let Some(g) = parse_guid(&guid) {
+            v.push(g);
         }
     }
     v
@@ -294,9 +275,7 @@ fn is_on(id: &str) -> Option<bool> {
             high_perf_guids().contains(&a)
         }
         "gameMode" => reg_dword(GAMEBAR, "AutoGameModeEnabled").unwrap_or(1) == 1,
-        "gameDvr" => {
-            reg_dword(GAMECONFIG, "GameDVR_Enabled") == Some(0) && reg_dword(GAMEDVR, "AppCaptureEnabled") == Some(0)
-        }
+        "gameDvr" => reg_dword(GAMECONFIG, "GameDVR_Enabled") == Some(0) && reg_dword(GAMEDVR, "AppCaptureEnabled") == Some(0),
         "flipModel" => gpu_settings_has_flip(),
         "mouseAccel" => get_mouse()?[2] == 0,
         "stickyKeys" => get_sticky()? & SKF_HOTKEYACTIVE == 0,
@@ -316,8 +295,7 @@ fn apply(id: &str) -> Result<Vec<BackupItem>, String> {
             b.push(BackupItem::Power { guid: guid_string(&current) });
             if !set_scheme(&GUID::from_u128(HIGH_PERFORMANCE)) {
                 // Some PCs hide the plan: make a personal copy of it, then use that.
-                let out = powercfg(&["/duplicatescheme", "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"])
-                    .ok_or("powercfg is not available.")?;
+                let out = powercfg(&["/duplicatescheme", "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"]).ok_or("powercfg is not available.")?;
                 let copy = find_guid_in(&out).ok_or("This PC has no High performance plan.")?;
                 if !set_scheme(&copy) {
                     return Err("Windows refused to switch the power plan.".into());
@@ -417,11 +395,8 @@ fn restore_default(id: &str) {
         }
         "flipModel" => {
             if let Some(RegData::Sz { value }) = reg_read(GPUPREFS, "DirectXUserGlobalSettings") {
-                let rest: Vec<&str> = value
-                    .split(';')
-                    .map(|p| p.trim())
-                    .filter(|p| !p.is_empty() && !p.starts_with("SwapEffectUpgradeEnable="))
-                    .collect();
+                let rest: Vec<&str> =
+                    value.split(';').map(|p| p.trim()).filter(|p| !p.is_empty() && !p.starts_with("SwapEffectUpgradeEnable=")).collect();
                 if rest.is_empty() {
                     reg_delete(GPUPREFS, "DirectXUserGlobalSettings");
                 } else {
@@ -458,12 +433,7 @@ pub fn status() -> Vec<TweakStatus> {
     IDS.iter()
         .map(|id| {
             let on = is_on(id);
-            TweakStatus {
-                id: id.to_string(),
-                on: on.unwrap_or(false),
-                available: on.is_some(),
-                backed_up: backup.items.contains_key(*id),
-            }
+            TweakStatus { id: id.to_string(), on: on.unwrap_or(false), available: on.is_some(), backed_up: backup.items.contains_key(*id) }
         })
         .collect()
 }
@@ -505,10 +475,7 @@ pub fn optimize_all() -> Vec<String> {
 
 pub fn undo_all() -> Vec<String> {
     let file = load_backup();
-    IDS.iter()
-        .filter(|id| file.items.contains_key(**id))
-        .filter_map(|id| set(id, false).err().map(|e| format!("{id}: {e}")))
-        .collect()
+    IDS.iter().filter(|id| file.items.contains_key(**id)).filter_map(|id| set(id, false).err().map(|e| format!("{id}: {e}"))).collect()
 }
 
 #[cfg(test)]

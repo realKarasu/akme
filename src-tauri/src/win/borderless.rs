@@ -13,15 +13,13 @@ use windows::core::{BOOL, PWSTR};
 use windows::Win32::Foundation::{CloseHandle, GetLastError, SetLastError, ERROR_ACCESS_DENIED, HWND, LPARAM, POINT, RECT, WIN32_ERROR};
 use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_CLOAKED};
 use windows::Win32::Graphics::Gdi::{ClientToScreen, GetMonitorInfoW, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST};
-use windows::Win32::System::Threading::{
-    OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
-};
+use windows::Win32::System::Threading::{OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION};
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GetClassNameW, GetClientRect, GetForegroundWindow, GetWindow, GetWindowLongPtrW, GetWindowRect,
-    GetWindowTextW, GetWindowThreadProcessId, IsIconic, IsWindow, IsWindowVisible, SetWindowLongPtrW, SetWindowPos,
-    ShowWindowAsync, GWL_EXSTYLE, GWL_STYLE, GW_OWNER, HWND_TOP, SWP_ASYNCWINDOWPOS, SWP_FRAMECHANGED, SWP_NOACTIVATE,
-    SWP_NOOWNERZORDER, SWP_NOZORDER, SW_RESTORE, WS_CAPTION, WS_EX_CLIENTEDGE, WS_EX_DLGMODALFRAME, WS_EX_STATICEDGE,
-    WS_EX_TOOLWINDOW, WS_EX_WINDOWEDGE, WS_MAXIMIZE, WS_MAXIMIZEBOX, WS_MINIMIZEBOX, WS_SYSMENU, WS_THICKFRAME,
+    EnumWindows, GetClassNameW, GetClientRect, GetForegroundWindow, GetWindow, GetWindowLongPtrW, GetWindowRect, GetWindowTextW,
+    GetWindowThreadProcessId, IsIconic, IsWindow, IsWindowVisible, SetWindowLongPtrW, SetWindowPos, ShowWindowAsync, GWL_EXSTYLE,
+    GWL_STYLE, GW_OWNER, HWND_TOP, SWP_ASYNCWINDOWPOS, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOOWNERZORDER, SWP_NOZORDER, SW_RESTORE,
+    WS_CAPTION, WS_EX_CLIENTEDGE, WS_EX_DLGMODALFRAME, WS_EX_STATICEDGE, WS_EX_TOOLWINDOW, WS_EX_WINDOWEDGE, WS_MAXIMIZE, WS_MAXIMIZEBOX,
+    WS_MINIMIZEBOX, WS_SYSMENU, WS_THICKFRAME,
 };
 
 const GONE: &str = "That window is closed.";
@@ -106,9 +104,7 @@ fn exe_name(pid: u32) -> String {
 /// Hidden store apps and shell parts that Windows keeps as invisible windows.
 fn cloaked(h: HWND) -> bool {
     let mut value = 0u32;
-    let ok = unsafe {
-        DwmGetWindowAttribute(h, DWMWA_CLOAKED, &mut value as *mut u32 as *mut core::ffi::c_void, 4)
-    };
+    let ok = unsafe { DwmGetWindowAttribute(h, DWMWA_CLOAKED, &mut value as *mut u32 as *mut core::ffi::c_void, 4) };
     ok.is_ok() && value != 0
 }
 
@@ -181,15 +177,7 @@ fn describe(raw: isize, me: u32, saved: &HashMap<isize, Saved>) -> Option<Window
         return None;
     }
     let (width, height) = if unsafe { IsIconic(h).as_bool() } { (0, 0) } else { client_size(h) };
-    Some(WindowInfo {
-        id: raw as i64,
-        title,
-        exe: exe_name(pid),
-        width,
-        height,
-        borderless: saved.contains_key(&raw),
-        framed: framed(h),
-    })
+    Some(WindowInfo { id: raw as i64, title, exe: exe_name(pid), width, height, borderless: saved.contains_key(&raw), framed: framed(h) })
 }
 
 /// Every normal program window, in the order Windows stacks them (front first).
@@ -260,16 +248,8 @@ pub fn restore(id: i64) -> Result<(), String> {
     unsafe {
         SetWindowLongPtrW(h, GWL_STYLE, s.style);
         SetWindowLongPtrW(h, GWL_EXSTYLE, s.ex);
-        SetWindowPos(
-            h,
-            None,
-            x,
-            y,
-            w,
-            hh,
-            SWP_FRAMECHANGED | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS,
-        )
-        .map_err(|e| e.message())?;
+        SetWindowPos(h, None, x, y, w, hh, SWP_FRAMECHANGED | SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS)
+            .map_err(|e| e.message())?;
     }
     Ok(())
 }

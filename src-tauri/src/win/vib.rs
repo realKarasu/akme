@@ -53,9 +53,7 @@ impl Drivers {
             if let Some(nv) = &self.nv {
                 let mut unnamed = Vec::new();
                 for (name, d) in nv.displays() {
-                    let target = name.and_then(|n| {
-                        monitors.iter().find(|m| m.id.eq_ignore_ascii_case(&n) && wants(m, Vendor::Nvidia))
-                    });
+                    let target = name.and_then(|n| monitors.iter().find(|m| m.id.eq_ignore_ascii_case(&n) && wants(m, Vendor::Nvidia)));
                     match target {
                         Some(m) if !found.contains_key(&m.id) => {
                             found.insert(m.id.clone(), Box::new(d));
@@ -86,8 +84,7 @@ impl Drivers {
             }
             if let Some(lib) = &self.adl {
                 for (device, d) in AdlLib::displays(lib) {
-                    if let Some(m) = monitors.iter().find(|m| m.id.eq_ignore_ascii_case(&device) && wants(m, Vendor::Amd))
-                    {
+                    if let Some(m) = monitors.iter().find(|m| m.id.eq_ignore_ascii_case(&device) && wants(m, Vendor::Amd)) {
                         found.entry(m.id.clone()).or_insert_with(|| Box::new(d));
                     }
                 }

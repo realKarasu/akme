@@ -459,8 +459,8 @@ pub struct Moved {
 /// Left in the new folder while some of Luna's files are still to copy.
 const PENDING: &str = "luna-copy-pending";
 
-/// Copies `old` into `new` unless `new` already has settings. settings.json goes last, so a
-/// start cut short copies again the next time. A file that cannot be copied (locked,
+/// Copies `old` into `new` unless `new` already has settings. settings.json goes last and
+/// whole, so a start cut short copies again the next time. A file that cannot be copied (locked,
 /// unreadable) does not hold the settings back: it is tried again on the next starts, without
 /// replacing files the new folder has by then.
 fn copy_settings_folder(old: &std::path::Path, new: &std::path::Path) -> Moved {
@@ -477,19 +477,31 @@ fn copy_settings_folder(old: &std::path::Path, new: &std::path::Path) -> Moved {
     if first && (std::fs::create_dir_all(new).is_err() || std::fs::write(new.join(PENDING), "").is_err()) {
         return Moved::default();
     }
-    let mut whole = copy_dir(old, new, SETTINGS, first);
-    let settings = first && std::fs::copy(old.join(SETTINGS), new.join(SETTINGS)).is_ok();
+    let mut whole = copy_dir(old, new, Some(SETTINGS), first);
+    let settings = first && copy_file(&old.join(SETTINGS), &new.join(SETTINGS));
     whole &= settings || !first;
-    if whole {
-        let _ = std::fs::remove_file(new.join(PENDING));
-    }
+    // Done only once the marker is gone, so a marker that stays never reports the move twice.
+    let whole = whole && std::fs::remove_file(new.join(PENDING)).is_ok();
     Moved { settings, whole }
+}
+
+/// Copies one file through a ".part" file renamed at the end, so a copy cut short never
+/// leaves a half file under the real name.
+fn copy_file(from: &std::path::Path, to: &std::path::Path) -> bool {
+    let mut part = to.as_os_str().to_owned();
+    part.push(".part");
+    let part = PathBuf::from(part);
+    if std::fs::copy(from, &part).is_ok() && std::fs::rename(&part, to).is_ok() {
+        return true;
+    }
+    let _ = std::fs::remove_file(&part);
+    false
 }
 
 /// Copies files and folders, leaving out `skip` at the top and links, so nothing outside
 /// `from` is read. Without `replace`, files already in `to` stay as they are. False when
 /// something could not be copied.
-fn copy_dir(from: &std::path::Path, to: &std::path::Path, skip: &str, replace: bool) -> bool {
+fn copy_dir(from: &std::path::Path, to: &std::path::Path, skip: Option<&str>, replace: bool) -> bool {
     let Ok(entries) = std::fs::read_dir(from) else { return false };
     if std::fs::create_dir_all(to).is_err() {
         return false;
@@ -505,13 +517,13 @@ fn copy_dir(from: &std::path::Path, to: &std::path::Path, skip: &str, replace: b
             continue;
         };
         let target = to.join(&name);
-        if name == skip || name == PENDING {
+        if skip.is_some_and(|s| name == s) || name == PENDING {
             continue;
         }
         if kind.is_dir() {
-            whole &= copy_dir(&entry.path(), &target, "", replace);
+            whole &= copy_dir(&entry.path(), &target, None, replace);
         } else if kind.is_file() && (replace || !target.is_file()) {
-            whole &= std::fs::copy(entry.path(), &target).is_ok();
+            whole &= copy_file(&entry.path(), &target);
         }
     }
     whole
@@ -695,6 +707,48 @@ mod tests {
         assert_eq!(std::fs::read_to_string(new.join("presets.json")).unwrap(), "[1]");
         assert!(!new.join(PENDING).exists());
         assert_eq!(copy_settings_folder(&old, &new), Moved::default());
+    }
+
+    #[test]
+    fn settings_cut_short_are_never_left_half_written() {
+        let root = Scratch::new("half");
+        let (old, new) = (root.0.join("Luna"), root.0.join("Akme"));
+        write(&old.join("settings.json"), "{\"theme\":{\"skin\":\"terrain\"}}");
+        // A folder where the ".part" file goes makes the settings copy fail.
+        std::fs::create_dir_all(new.join("settings.json.part")).unwrap();
+        assert_eq!(copy_settings_folder(&old, &new), Moved { settings: false, whole: false });
+        assert!(!new.join("settings.json").exists());
+        assert!(new.join(PENDING).exists());
+
+        std::fs::remove_dir(new.join("settings.json.part")).unwrap();
+        assert_eq!(copy_settings_folder(&old, &new), Moved { settings: true, whole: true });
+        assert_eq!(std::fs::read_to_string(new.join("settings.json")).unwrap(), "{\"theme\":{\"skin\":\"terrain\"}}");
+        assert!(!new.join("settings.json.part").exists());
+    }
+
+    #[test]
+    fn a_marker_that_stays_never_reports_the_move_done() {
+        let root = Scratch::new("stuck");
+        let (old, new) = (root.0.join("Luna"), root.0.join("Akme"));
+        write(&old.join("settings.json"), "{}");
+        write(&new.join("settings.json"), "{}");
+        // A folder in place of the marker cannot be removed as a file.
+        write(&new.join(PENDING).join("keep"), "");
+        assert_eq!(copy_settings_folder(&old, &new), Moved { settings: false, whole: false });
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn links_in_luna_folder_are_not_followed() {
+        let root = Scratch::new("links");
+        let (old, new, outside) = (root.0.join("Luna"), root.0.join("Akme"), root.0.join("outside"));
+        write(&old.join("settings.json"), "{}");
+        write(&outside.join("secret.txt"), "x");
+        std::os::unix::fs::symlink(&outside, old.join("dir-link")).unwrap();
+        std::os::unix::fs::symlink(outside.join("secret.txt"), old.join("file-link")).unwrap();
+        assert_eq!(copy_settings_folder(&old, &new), Moved { settings: true, whole: true });
+        assert!(!new.join("dir-link").exists());
+        assert!(!new.join("file-link").exists());
     }
 
     #[test]

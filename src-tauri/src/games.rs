@@ -95,11 +95,7 @@ fn profile_exes() -> Vec<String> {
 
 pub fn status() -> GamesStatus {
     let active = engine().active_game();
-    GamesStatus {
-        active,
-        potato: plat::potato::status(),
-        fps: LAST_FPS.lock().unwrap_or_else(|e| e.into_inner()).clone(),
-    }
+    GamesStatus { active, potato: plat::potato::status(), fps: LAST_FPS.lock().unwrap_or_else(|e| e.into_inner()).clone() }
 }
 
 /// The Potato switch on the Games page and the Potato key.

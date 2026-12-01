@@ -128,8 +128,8 @@ pub fn holo(mode: Holo, strength: f64) -> Mat5 {
         Holo::GreenTrueBlack => 1,
         Holo::RedBlackHolo => 0,
     };
-    for j in 0..3 {
-        m[ch][j] = if j == ch { 1.0 - k } else { k / 2.0 };
+    for (j, cell) in m[ch].iter_mut().take(3).enumerate() {
+        *cell = if j == ch { 1.0 - k } else { k / 2.0 };
     }
     m
 }

@@ -147,20 +147,16 @@ impl AdlLib {
                 .ok()?;
             let create: Create = std::mem::transmute(proc_of(lib, s!("ADL2_Main_Control_Create"))?);
             let destroy: Destroy = std::mem::transmute(proc_of(lib, s!("ADL2_Main_Control_Destroy"))?);
-            let num_adapters: NumAdapters =
-                std::mem::transmute(proc_of(lib, s!("ADL2_Adapter_NumberOfAdapters_Get"))?);
-            let adapter_info: AdapterInfoGet =
-                std::mem::transmute(proc_of(lib, s!("ADL2_Adapter_AdapterInfo_Get"))?);
-            let display_info: DisplayInfoGet =
-                std::mem::transmute(proc_of(lib, s!("ADL2_Display_DisplayInfo_Get"))?);
+            let num_adapters: NumAdapters = std::mem::transmute(proc_of(lib, s!("ADL2_Adapter_NumberOfAdapters_Get"))?);
+            let adapter_info: AdapterInfoGet = std::mem::transmute(proc_of(lib, s!("ADL2_Adapter_AdapterInfo_Get"))?);
+            let display_info: DisplayInfoGet = std::mem::transmute(proc_of(lib, s!("ADL2_Display_DisplayInfo_Get"))?);
             let color_get: ColorGet = std::mem::transmute(proc_of(lib, s!("ADL2_Display_Color_Get"))?);
             let color_set: ColorSet = std::mem::transmute(proc_of(lib, s!("ADL2_Display_Color_Set"))?);
             let mut ctx: Ctx = std::ptr::null_mut();
             if create(adl_malloc, 1, &mut ctx) != ADL_OK || ctx.is_null() {
                 return None;
             }
-            let pmlog: Option<PmLogGet> =
-                proc_of(lib, s!("ADL2_New_QueryPMLogData_Get")).map(|p| std::mem::transmute(p));
+            let pmlog: Option<PmLogGet> = proc_of(lib, s!("ADL2_New_QueryPMLogData_Get")).map(|p| std::mem::transmute(p));
             Some(Arc::new(AdlLib { ctx, destroy, num_adapters, adapter_info, display_info, color_get, color_set, pmlog }))
         }
     }
@@ -234,17 +230,7 @@ impl AdlLib {
     fn saturation(&self, adapter: i32, display: i32) -> Option<(i32, i32, i32, i32)> {
         let (mut cur, mut def, mut min, mut max, mut step) = (0, 0, 0, 0, 0);
         let r = unsafe {
-            (self.color_get)(
-                self.ctx,
-                adapter,
-                display,
-                ADL_DISPLAY_COLOR_SATURATION,
-                &mut cur,
-                &mut def,
-                &mut min,
-                &mut max,
-                &mut step,
-            )
+            (self.color_get)(self.ctx, adapter, display, ADL_DISPLAY_COLOR_SATURATION, &mut cur, &mut def, &mut min, &mut max, &mut step)
         };
         (r == ADL_OK).then_some((cur, def, min, max))
     }
@@ -260,10 +246,7 @@ impl AdlLib {
             for display in lib.display_indexes(a.adapter_index) {
                 let Some((cur, def, min, max)) = lib.saturation(a.adapter_index, display) else { continue };
                 let Some(range) = VibranceRange::amd(min, max, def) else { continue };
-                out.push((
-                    device.clone(),
-                    AmdDisplay { lib: lib.clone(), adapter: a.adapter_index, display, range, original: cur },
-                ));
+                out.push((device.clone(), AmdDisplay { lib: lib.clone(), adapter: a.adapter_index, display, range, original: cur }));
                 break;
             }
         }
@@ -295,10 +278,7 @@ impl VibranceBackend for AmdDisplay {
 
     fn set(&mut self, level: i32) -> bool {
         let level = level.clamp(self.range.min, self.range.max);
-        unsafe {
-            (self.lib.color_set)(self.lib.ctx, self.adapter, self.display, ADL_DISPLAY_COLOR_SATURATION, level)
-                == ADL_OK
-        }
+        unsafe { (self.lib.color_set)(self.lib.ctx, self.adapter, self.display, ADL_DISPLAY_COLOR_SATURATION, level) == ADL_OK }
     }
 
     fn original(&self) -> i32 {

@@ -62,10 +62,7 @@ pub fn remove_luna_install() {
 }
 
 pub fn autostart_enabled() -> bool {
-    RegKey::predef(HKEY_CURRENT_USER)
-        .open_subkey(RUN_KEY)
-        .and_then(|k| k.get_value::<String, _>(RUN_NAME))
-        .is_ok()
+    RegKey::predef(HKEY_CURRENT_USER).open_subkey(RUN_KEY).and_then(|k| k.get_value::<String, _>(RUN_NAME)).is_ok()
 }
 
 /// Opens a folder in Explorer.

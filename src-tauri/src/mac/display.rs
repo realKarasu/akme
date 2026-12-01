@@ -46,13 +46,7 @@ extern "C" {
         blue: *mut f32,
         count: *mut u32,
     ) -> i32;
-    fn CGSetDisplayTransferByTable(
-        display: DisplayId,
-        size: u32,
-        red: *const f32,
-        green: *const f32,
-        blue: *const f32,
-    ) -> i32;
+    fn CGSetDisplayTransferByTable(display: DisplayId, size: u32, red: *const f32, green: *const f32, blue: *const f32) -> i32;
 }
 
 fn parse(id: &str) -> Option<DisplayId> {

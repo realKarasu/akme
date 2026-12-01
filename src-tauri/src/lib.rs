@@ -23,10 +23,10 @@ mod win;
 #[cfg(windows)]
 use win as plat;
 
-#[cfg(not(windows))]
-mod unix;
 #[cfg(target_os = "macos")]
 mod mac;
+#[cfg(not(windows))]
+mod unix;
 #[cfg(target_os = "macos")]
 use mac as plat;
 #[cfg(target_os = "linux")]
@@ -38,10 +38,10 @@ mod app {
     use crate::engine::{self, engine, Engine, EngineMsg, UiMsg};
     use crate::fit::WindowInfo;
     use crate::games::GamesStatus;
+    use crate::plat::{self, display::MonitorInfo, hooks, optimizer, window::Overlay};
     use crate::settings::{self, DisplayMode, Fit, Settings};
     use crate::sharecode::{self, SharePayload};
     use crate::update::{self, UpdateStatus};
-    use crate::plat::{self, display::MonitorInfo, hooks, optimizer, window::Overlay};
     use serde::Serialize;
     use std::collections::HashMap;
     use std::sync::mpsc::{channel, Sender};
@@ -508,7 +508,9 @@ mod app {
                 // First start after the rename from Luna: bring its settings and autostart over.
                 let moved = settings::move_from_luna();
                 let settings = settings::load();
-                if plat::forget_luna_autostart() || (moved.settings && settings.app.start_with_windows) {
+                // Luna's start entry goes either way; the copied settings decide whether Akmē starts instead.
+                let luna_started = plat::forget_luna_autostart();
+                if (luna_started || moved.settings) && settings.app.start_with_windows {
                     let _ = plat::set_autostart(true);
                 }
                 // Luna goes only once all its files are across, so nothing is lost with it.
@@ -536,15 +538,13 @@ mod app {
                 let (hook_tx, hook_rx) = channel::<hooks::HookEvent>();
                 hooks::start(hook_tx);
                 let fwd = tx.clone();
-                std::thread::Builder::new()
-                    .name("akme-hook-forward".into())
-                    .spawn(move || {
-                        while let Ok(e) = hook_rx.recv() {
-                            if fwd.send(EngineMsg::Hook(e)).is_err() {
-                                break;
-                            }
+                std::thread::Builder::new().name("akme-hook-forward".into()).spawn(move || {
+                    while let Ok(e) = hook_rx.recv() {
+                        if fwd.send(EngineMsg::Hook(e)).is_err() {
+                            break;
                         }
-                    })?;
+                    }
+                })?;
                 let tick = tx.clone();
                 std::thread::Builder::new().name("akme-tick".into()).spawn(move || loop {
                     std::thread::sleep(std::time::Duration::from_secs(1));

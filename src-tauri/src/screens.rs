@@ -32,12 +32,7 @@ impl MonitorInfo {
     pub fn same_layout(a: &[MonitorInfo], b: &[MonitorInfo]) -> bool {
         a.len() == b.len()
             && a.iter().zip(b).all(|(x, y)| {
-                x.id == y.id
-                    && x.x == y.x
-                    && x.y == y.y
-                    && x.width == y.width
-                    && x.height == y.height
-                    && x.primary == y.primary
+                x.id == y.id && x.x == y.x && x.y == y.y && x.width == y.width && x.height == y.height && x.primary == y.primary
             })
     }
 

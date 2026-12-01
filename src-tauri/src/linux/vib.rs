@@ -182,10 +182,7 @@ impl Drivers {
             let (tx, rx) = mpsc::channel();
             let pending = self.pending.clone();
             let output = m.id.clone();
-            let spawned = std::thread::Builder::new()
-                .name("akme-nvidia".into())
-                .spawn(move || worker(output, rx, pending))
-                .is_ok();
+            let spawned = std::thread::Builder::new().name("akme-nvidia".into()).spawn(move || worker(output, rx, pending)).is_ok();
             if spawned {
                 found.insert(
                     m.id.clone(),

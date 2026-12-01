@@ -299,4 +299,3 @@ mod tests {
         assert_eq!(b.get(), Some(120));
     }
 }
-

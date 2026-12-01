@@ -38,9 +38,7 @@ fn programs(root: &Path) -> Vec<(String, u64)> {
 }
 
 fn steam_root() -> Option<PathBuf> {
-    let user = RegKey::predef(HKEY_CURRENT_USER)
-        .open_subkey(r"Software\Valve\Steam")
-        .and_then(|k| k.get_value::<String, _>("SteamPath"));
+    let user = RegKey::predef(HKEY_CURRENT_USER).open_subkey(r"Software\Valve\Steam").and_then(|k| k.get_value::<String, _>("SteamPath"));
     let machine = || {
         RegKey::predef(HKEY_LOCAL_MACHINE)
             .open_subkey(r"SOFTWARE\WOW6432Node\Valve\Steam")
@@ -53,7 +51,11 @@ fn steam_root() -> Option<PathBuf> {
 /// Steam tools that are not games.
 fn steam_tool(appid: &str, name: &str) -> bool {
     let name = name.to_lowercase();
-    appid == "228980" || appid == "250820" || name.starts_with("proton") || name.contains("steam linux runtime") || name.contains("steamworks")
+    appid == "228980"
+        || appid == "250820"
+        || name.starts_with("proton")
+        || name.contains("steam linux runtime")
+        || name.contains("steamworks")
 }
 
 fn steam(out: &mut Vec<InstalledGame>) {

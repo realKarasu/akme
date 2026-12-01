@@ -9,11 +9,10 @@ use windows::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, POINT, WPARAM
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, GetKeyNameTextW, MapVirtualKeyW, MAPVK_VK_TO_VSC_EX};
 use windows::Win32::UI::WindowsAndMessaging::{
-    CallNextHookEx, CreateWindowExW, DefWindowProcW, DispatchMessageW, GetCursorPos, GetMessageW, RegisterClassW,
-    SetWindowsHookExW, TranslateMessage, KBDLLHOOKSTRUCT, LLKHF_INJECTED, MSG, MSLLHOOKSTRUCT, WH_KEYBOARD_LL,
-    WH_MOUSE_LL, WM_DISPLAYCHANGE, WM_KEYDOWN, WM_KEYUP, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MBUTTONDOWN, WM_MBUTTONUP,
-    WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_SYSKEYDOWN, WM_SYSKEYUP, WM_XBUTTONDOWN, WM_XBUTTONUP, WNDCLASSW,
-    WS_EX_TOOLWINDOW, WS_POPUP,
+    CallNextHookEx, CreateWindowExW, DefWindowProcW, DispatchMessageW, GetCursorPos, GetMessageW, RegisterClassW, SetWindowsHookExW,
+    TranslateMessage, KBDLLHOOKSTRUCT, LLKHF_INJECTED, MSG, MSLLHOOKSTRUCT, WH_KEYBOARD_LL, WH_MOUSE_LL, WM_DISPLAYCHANGE, WM_KEYDOWN,
+    WM_KEYUP, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MBUTTONDOWN, WM_MBUTTONUP, WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_SYSKEYDOWN,
+    WM_SYSKEYUP, WM_XBUTTONDOWN, WM_XBUTTONUP, WNDCLASSW, WS_EX_TOOLWINDOW, WS_POPUP,
 };
 
 pub use crate::input::{HookEvent, TRACK_MOUSE};
@@ -100,20 +99,7 @@ unsafe fn create_display_listener() {
     let instance = GetModuleHandleW(None).map(|h| HINSTANCE(h.0)).unwrap_or_default();
     let wc = WNDCLASSW { lpfnWndProc: Some(listener_proc), hInstance: instance, lpszClassName: class, ..Default::default() };
     RegisterClassW(&wc);
-    let _ = CreateWindowExW(
-        WS_EX_TOOLWINDOW,
-        class,
-        w!("Akmē display listener"),
-        WS_POPUP,
-        0,
-        0,
-        0,
-        0,
-        None,
-        None,
-        Some(instance),
-        None,
-    );
+    let _ = CreateWindowExW(WS_EX_TOOLWINDOW, class, w!("Akmē display listener"), WS_POPUP, 0, 0, 0, 0, None, None, Some(instance), None);
 }
 
 /// Starts the hook thread. Events arrive on `tx`.

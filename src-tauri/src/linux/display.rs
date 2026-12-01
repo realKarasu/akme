@@ -66,11 +66,7 @@ fn outputs(c: &XConn) -> Vec<Output> {
         }
         let primary = (c.xrr.XRRGetOutputPrimary)(c.dpy, c.root);
         let r = &*res;
-        let outs = if r.outputs.is_null() || r.noutput <= 0 {
-            &[][..]
-        } else {
-            std::slice::from_raw_parts(r.outputs, r.noutput as usize)
-        };
+        let outs = if r.outputs.is_null() || r.noutput <= 0 { &[][..] } else { std::slice::from_raw_parts(r.outputs, r.noutput as usize) };
         for &o in outs {
             let info = (c.xrr.XRRGetOutputInfo)(c.dpy, res, o);
             if info.is_null() {

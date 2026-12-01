@@ -51,8 +51,20 @@ pub fn basic_label(vk: u32) -> Option<String> {
         0x2C => Some("Print Screen"),
         0x2D => Some("Insert"),
         0x2E => Some("Delete"),
-        0x5B => Some(if cfg!(target_os = "macos") { "Command" } else if cfg!(windows) { "Left Win" } else { "Super" }),
-        0x5C => Some(if cfg!(target_os = "macos") { "Right Command" } else if cfg!(windows) { "Right Win" } else { "Right Super" }),
+        0x5B => Some(if cfg!(target_os = "macos") {
+            "Command"
+        } else if cfg!(windows) {
+            "Left Win"
+        } else {
+            "Super"
+        }),
+        0x5C => Some(if cfg!(target_os = "macos") {
+            "Right Command"
+        } else if cfg!(windows) {
+            "Right Win"
+        } else {
+            "Right Super"
+        }),
         0x6A => Some("Num *"),
         0x6B => Some("Num +"),
         0x6D => Some("Num -"),

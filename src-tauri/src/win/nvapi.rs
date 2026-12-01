@@ -147,8 +147,7 @@ impl NvLib {
                 return None;
             }
             let enum_disp: NvEnumDisplay = std::mem::transmute(get(ID_ENUM_NVIDIA_DISPLAY_HANDLE)?);
-            let display_name: Option<NvGetName> =
-                get(ID_GET_ASSOCIATED_NVIDIA_DISPLAY_NAME).map(|p| std::mem::transmute(p));
+            let display_name: Option<NvGetName> = get(ID_GET_ASSOCIATED_NVIDIA_DISPLAY_NAME).map(|p| std::mem::transmute(p));
             let fns = Fns {
                 get_ex: get(ID_GET_DVC_INFO_EX).map(|p| std::mem::transmute(p)),
                 set_ex: get(ID_SET_DVC_LEVEL_EX).map(|p| std::mem::transmute(p)),

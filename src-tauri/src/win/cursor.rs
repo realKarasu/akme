@@ -190,7 +190,9 @@ pub fn apply(roles: &[CursorRole], size: u32) -> Result<CursorStatus, String> {
         let Some(name) = ROLES.iter().find(|r| **r == role.role) else { continue };
         let mut images = Vec::new();
         for img in &role.images {
-            let rgba = base64::engine::general_purpose::STANDARD.decode(&img.rgba).map_err(|_| "A pointer picture did not arrive whole.".to_string())?;
+            let rgba = base64::engine::general_purpose::STANDARD
+                .decode(&img.rgba)
+                .map_err(|_| "A pointer picture did not arrive whole.".to_string())?;
             images.push((img.size, img.hot_x, img.hot_y, rgba));
         }
         let path = dir.join(format!("{name}.cur"));

@@ -49,7 +49,10 @@ enum Kind {
     Apps(&'static [&'static str]),
     /// A key under HKEY_CURRENT_USER that only has to exist: `key` is made with an empty
     /// default value, and undoing deletes `root` with everything under it.
-    Key { root: &'static str, key: &'static str },
+    Key {
+        root: &'static str,
+        key: &'static str,
+    },
 }
 
 struct Item {
@@ -695,7 +698,10 @@ fn powershell(script: &str) -> Result<String, String> {
     }
 }
 
-static APPS: LazyLock<Mutex<Option<(Instant, HashSet<String>)>>> = LazyLock::new(|| Mutex::new(None));
+/// When the list below was asked for, and the list itself.
+type AppList = Option<(Instant, HashSet<String>)>;
+
+static APPS: LazyLock<Mutex<AppList>> = LazyLock::new(|| Mutex::new(None));
 
 /// Lower-case package names of the Store apps this user has. Asked from Windows at most
 /// twice a minute: the question takes about a second.
@@ -872,7 +878,9 @@ fn turn_off(item: &Item, file: &mut BackupFile) -> Result<(), String> {
         },
         Services(defaults) => match saved {
             Some(list) => restore(&list),
-            None => defaults.iter().filter(|(name, _)| service_start(name).is_some()).try_for_each(|(name, start)| set_service(name, *start)),
+            None => {
+                defaults.iter().filter(|(name, _)| service_start(name).is_some()).try_for_each(|(name, start)| set_service(name, *start))
+            }
         },
     }
 }
@@ -983,15 +991,23 @@ mod tests {
         let pick = before
             .items
             .iter()
-            .find(|i| i.category != "apps" && i.category != "services" && !i.on && i.available && !i.needs_admin && i.reversible && i.after.is_empty())
+            .find(|i| {
+                i.category != "apps"
+                    && i.category != "services"
+                    && !i.on
+                    && i.available
+                    && !i.needs_admin
+                    && i.reversible
+                    && i.after.is_empty()
+            })
             .expect("no free switch to try")
             .clone();
         println!("trying {} ({})", pick.title, pick.id);
-        assert!(apply(&[pick.id.clone()], &[]).is_empty());
+        assert!(apply(std::slice::from_ref(&pick.id), &[]).is_empty());
         let mid = status();
         assert!(mid.items.iter().find(|i| i.id == pick.id).unwrap().on);
         assert_eq!(mid.changed, before.changed + 1);
-        assert!(apply(&[], &[pick.id.clone()]).is_empty());
+        assert!(apply(&[], std::slice::from_ref(&pick.id)).is_empty());
         let after = status();
         assert!(!after.items.iter().find(|i| i.id == pick.id).unwrap().on);
         assert_eq!(after.changed, before.changed);

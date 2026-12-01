@@ -10,8 +10,7 @@ use windows::Win32::System::Diagnostics::ToolHelp::{
     CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W, TH32CS_SNAPPROCESS,
 };
 use windows::Win32::UI::Shell::{
-    IsUserAnAdmin, SHEmptyRecycleBinW, SHQueryRecycleBinW, SHERB_NOCONFIRMATION, SHERB_NOPROGRESSUI, SHERB_NOSOUND,
-    SHQUERYRBINFO,
+    IsUserAnAdmin, SHEmptyRecycleBinW, SHQueryRecycleBinW, SHERB_NOCONFIRMATION, SHERB_NOPROGRESSUI, SHERB_NOSOUND, SHQUERYRBINFO,
 };
 
 const RECYCLE: &str = "recycleBin";
@@ -372,10 +371,8 @@ pub fn scan() -> CleanReport {
     let targets = targets();
     // Each kind is measured on its own thread: the temp folder alone can hold tens of thousands of files.
     let sizes: Vec<Option<(u64, u64)>> = std::thread::scope(|s| {
-        let jobs: Vec<_> = targets
-            .iter()
-            .map(|t| s.spawn(move || t.spots.iter().any(Spot::exists).then(|| sweep::measure(&t.spots))))
-            .collect();
+        let jobs: Vec<_> =
+            targets.iter().map(|t| s.spawn(move || t.spots.iter().any(Spot::exists).then(|| sweep::measure(&t.spots)))).collect();
         jobs.into_iter().map(|j| j.join().unwrap_or(None)).collect()
     });
     let mut items: Vec<CleanItem> = targets
@@ -449,7 +446,15 @@ mod tests {
         let t = std::time::Instant::now();
         let r = super::scan();
         for i in &r.items {
-            println!("{:<10} {:<34} {:>9.1} MB {:>7} files  admin:{} open:{:?}", i.group, i.title, i.bytes as f64 / 1e6, i.files, i.needs_admin, i.open);
+            println!(
+                "{:<10} {:<34} {:>9.1} MB {:>7} files  admin:{} open:{:?}",
+                i.group,
+                i.title,
+                i.bytes as f64 / 1e6,
+                i.files,
+                i.needs_admin,
+                i.open
+            );
         }
         println!("admin {} in {:?}", r.admin, t.elapsed());
     }

@@ -162,9 +162,9 @@ mod tests {
     #[test]
     fn endpoints_of_neutral_ramp() {
         let r = build_ramp(&Tone::default());
-        for ch in 0..3 {
-            assert_eq!(r[ch][0], 0);
-            assert_eq!(r[ch][255], 65535);
+        for ramp in &r {
+            assert_eq!(ramp[0], 0);
+            assert_eq!(ramp[255], 65535);
         }
     }
 
