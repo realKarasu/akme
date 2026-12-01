@@ -428,3 +428,104 @@ export type Page =
   | "binds"
   | "theme"
   | "settings";
+
+// ---------------- Processes and Checkup (PC section) ----------------
+
+export type TrustLevel = "trusted" | "check" | "suspicious" | "pending";
+
+export interface Trust {
+  level: TrustLevel;
+  signer: string | null;
+  reasons: string[];
+}
+
+/** Every running copy of one file, added up. */
+export interface ProcessGroup {
+  key: string;
+  name: string;
+  path: string | null;
+  pids: number[];
+  /** Share of the whole processor, 0 to 100. */
+  cpu: number;
+  /** Private working set, in bytes. */
+  memory: number;
+  /** Bytes per second. */
+  diskRead: number;
+  diskWrite: number;
+  gpu: number | null;
+  user: string | null;
+  /** Milliseconds since 1970. */
+  started: number | null;
+  services: string[];
+  autostart: boolean;
+  critical: boolean;
+  trust: Trust;
+}
+
+export interface ProcessSnapshot {
+  groups: ProcessGroup[];
+  cpuTotal: number;
+  memoryUsed: number;
+  memoryTotal: number;
+  gpuAvailable: boolean;
+  admin: boolean;
+}
+
+export interface StartupEntry {
+  name: string;
+  source: string;
+  command: string;
+  path: string | null;
+  enabled: boolean;
+  trust: Trust;
+}
+
+export type Severity = "problem" | "warning" | "fine";
+
+export interface Finding {
+  id: string;
+  severity: Severity;
+  title: string;
+  detail: string;
+  action: string;
+}
+
+/** Dates are seconds since 1970. */
+export interface Inventory {
+  windows: { edition: string; version: string; build: string; activated: boolean | null; uptimeSecs: number; manufacturer: string; model: string };
+  cpu: { name: string; cores: number; threads: number };
+  memory: { total: number; used: number; modules: { capacity: number; speed: number; configured: number }[]; slots: number | null };
+  gpus: { name: string; driverVersion: string; driverDate: number | null }[];
+  disks: { model: string; kind: string; size: number; health: string; wear: number | null; readErrors: number | null; powerOnHours: number | null }[];
+  volumes: { letter: string; label: string; size: number; free: number; system: boolean }[];
+  network: { name: string; speed: number | null; ips: string[]; dns: string[] }[];
+  monitors: string[];
+  audio: string[];
+  antivirus: { name: string; enabled: boolean; upToDate: boolean }[] | null;
+  otherFirewalls: string[];
+  firewall: { name: string; on: boolean }[];
+  lastUpdate: number | null;
+  pendingReboot: string[];
+  powerPlan: { name: string; kind: string } | null;
+  pageFile: boolean | null;
+  programs: number;
+  startup: number;
+  bugchecks: { time: number; code: string }[];
+  minidumps: number;
+  appCrashes: { app: string; count: number; last: number }[];
+  deviceErrors: { name: string; code: number }[];
+  gaps: string[];
+}
+
+export interface CheckupReport {
+  inventory: Inventory;
+  findings: Finding[];
+  at: number;
+  admin: boolean;
+}
+
+export interface CheckupProgress {
+  step: number;
+  total: number;
+  label: string;
+}

@@ -2,9 +2,10 @@
 // small demo backend so the interface can still be explored.
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import type { AppState, Bind, CleanItem, CleanReport, CleanResult, CursorRole, CursorStatus, PackFile, DebloatItem, DebloatReport, DebloatResult, DisplayMode, Fit, GamesStatus, InstalledGame, MonitorInfo, Page, PotatoStatus, Settings, SharePayload, TweakStatus, UpdateStatus, WindowInfo } from "../types";
+import type { AppState, Bind, CheckupProgress, CheckupReport, CleanItem, CleanReport, CleanResult, CursorRole, CursorStatus, PackFile, DebloatItem, DebloatReport, DebloatResult, DisplayMode, Fit, GamesStatus, InstalledGame, MonitorInfo, Page, PotatoStatus, ProcessSnapshot, Settings, SharePayload, StartupEntry, TweakStatus, UpdateStatus, WindowInfo } from "../types";
 import { defaultSettings } from "./defaults";
 import { decodeShare, encodeShare } from "./sharecode";
+import { demoCheckup, demoProcesses, demoStartup } from "./pcdemo";
 
 export const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -434,6 +435,29 @@ export const api = {
     if (isTauri) return invoke("update_install");
   },
   onUpdateStatus: (cb: (u: UpdateStatus) => void) => on<UpdateStatus>("update-status", cb),
+  // Processes and Checkup (PC section).
+  async processesSnapshot(): Promise<ProcessSnapshot> {
+    if (isTauri) return invoke("processes_snapshot");
+    return demoProcesses();
+  },
+  /** Ends every copy in `pids` that still runs the file `key`. Gives how many ended. */
+  async processEnd(key: string, pids: number[]): Promise<number> {
+    if (isTauri) return invoke("process_end", { key, pids });
+    return pids.length;
+  },
+  async processReveal(path: string): Promise<void> {
+    if (isTauri) return invoke("process_reveal", { path });
+  },
+  async startupList(): Promise<StartupEntry[]> {
+    if (isTauri) return invoke("startup_list");
+    return demoStartup();
+  },
+  /** Progress arrives on onCheckupProgress while it runs. */
+  async checkupRun(): Promise<CheckupReport> {
+    if (isTauri) return invoke("checkup_run");
+    return demoCheckup((p) => window.dispatchEvent(new CustomEvent("akme:checkup-progress", { detail: p })));
+  },
+  onCheckupProgress: (cb: (p: CheckupProgress) => void) => on<CheckupProgress>("checkup-progress", cb),
 };
 
 export async function windowAction(action: "minimize" | "maximize" | "close") {

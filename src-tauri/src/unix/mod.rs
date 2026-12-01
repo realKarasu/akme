@@ -3,6 +3,7 @@
 //! profiles, Potato Mode, the FPS counter) as empty stand-ins.
 
 pub mod borderless;
+pub mod checkup;
 pub mod cleaner;
 pub mod cursor;
 pub mod debloat;
@@ -13,6 +14,7 @@ pub mod library;
 pub mod mag;
 pub mod optimizer;
 pub mod potato;
+pub mod procs;
 pub mod sysmon;
 pub mod window;
 

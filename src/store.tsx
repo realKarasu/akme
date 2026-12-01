@@ -21,6 +21,15 @@ interface Store {
   toasts: Toast[];
   toast: (text: string, tone?: Toast["tone"]) => void;
   setInfo: (patch: Partial<Store["info"]>) => void;
+  /** A file the Virus scan page should look at; set by "Scan this file" on another page, which then opens that page. */
+  scanTarget: ScanTarget | null;
+  setScanTarget: (path: string | null) => void;
+}
+
+export interface ScanTarget {
+  path: string;
+  /** When it was asked, so asking again for the same file is still a change. */
+  at: number;
 }
 
 const Ctx = createContext<Store | null>(null);
@@ -51,6 +60,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     startPage: null,
   });
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const [scanTarget, setScanTargetState] = useState<ScanTarget | null>(null);
+  const setScanTarget = useCallback((path: string | null) => setScanTargetState(path ? { path, at: Date.now() } : null), []);
   const latest = useRef(settings);
   const pending = useRef<number | null>(null);
   const inFlight = useRef(false);
@@ -135,8 +146,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [replace, send, toast]);
 
   const value = useMemo(
-    () => ({ ready, settings, monitors, info, update, replace, toasts, toast, setInfo }),
-    [ready, settings, monitors, info, update, replace, toasts, toast, setInfo],
+    () => ({ ready, settings, monitors, info, update, replace, toasts, toast, setInfo, scanTarget, setScanTarget }),
+    [ready, settings, monitors, info, update, replace, toasts, toast, setInfo, scanTarget, setScanTarget],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -135,7 +135,7 @@ function HelpSheet({ page, open, onClose }: { page: Page; open: boolean; onClose
 }
 
 function Shell() {
-  const { settings, info } = useStore();
+  const { settings, info, scanTarget } = useStore();
   const [page, setPageState] = useState<Page>("display");
   // The tab last opened in each section, so going back to a section lands on it again.
   const lastTab = useRef<Record<string, Page>>({});
@@ -156,6 +156,11 @@ function Shell() {
     const start = info.startPage as Page | null;
     if (start && pageShown(start, info)) setPage(start);
   }, [info.startPage]);
+
+  // "Scan this file" on another page opens the Virus scan page with that file.
+  useEffect(() => {
+    if (scanTarget && pageShown("scan", info)) setPage("scan");
+  }, [scanTarget]);
 
   useEffect(() => applyTheme(settings.theme), [settings.theme]);
   useEffect(() => {

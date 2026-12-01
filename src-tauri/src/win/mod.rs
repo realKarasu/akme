@@ -2,6 +2,7 @@
 
 pub mod adl;
 pub mod borderless;
+pub mod checkup;
 pub mod cleaner;
 pub mod cursor;
 pub mod cursor_pack;
@@ -16,6 +17,7 @@ pub mod mag;
 pub mod nvapi;
 pub mod optimizer;
 pub mod potato;
+pub mod procs;
 pub mod shortcut;
 pub mod sysmon;
 pub mod vib;
