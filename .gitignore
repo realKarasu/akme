@@ -16,3 +16,7 @@ target/
 feed.json
 usage.json
 agent-session.jsonl
+
+# PawnIO modules, downloaded by npm run fetch:pawnio
+src-tauri/pawnio/*
+!src-tauri/pawnio/README.md

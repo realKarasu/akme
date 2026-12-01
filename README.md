@@ -203,6 +203,13 @@ Only to check this repository for a new version, which you can turn off in Setti
 - The busy and working circles stay the Windows ones, and games that draw their own pointer keep it.
 - **Your own pointer**: pick the folder of a pointer pack (.cur and .ani files). Akmē finds which file is which pointer from the pack's `theme.json` or install `.inf`, or from the file names, copies the files into its data folder and makes them the Windows pointer. Pointers the pack does not have stay the Windows ones. Animated pointers keep moving, and the size stays the one set in Windows.
 
+### Hardware (Windows)
+
+- What is inside the PC, in the spirit of CPU-Z and GPU-Z: the processor (codename, cores, clocks, caches, instructions, socket), the motherboard and BIOS, each memory module (size, speed, maker, part number) and each graphics card (driver version and date, video memory, PCIe link). None of it needs administrator.
+- Live values refresh every second while the page is open and stop when you leave it: load and clock of every thread, and the graphics card's load, clocks, video memory, temperatures, fan, power and voltage (AMD and NVIDIA).
+- Processor temperatures, core voltages and package power come from [PawnIO](https://pawnio.eu), a signed driver the user installs from its own site, and need administrator. Akmē never installs a driver. It ships two PawnIO modules (AMD Ryzen and Intel Core), downloaded and checked by `npm run fetch:pawnio` before a release build; without them the page works and only those sensors are missing.
+- **Copy as text** puts the whole report on the clipboard.
+
 ### Styles and settings
 - Six styles that change the whole look of the app, each with its own fonts and one detail of its own: **Akmē** (the default: black with curves of light in red, blue, green, violet, amber, cyan, pink or white, the logo and accent taking the same colour, or your own picture or GIF), **Nebula** (animated night sky, or your own picture or GIF), **Observatoire** (graphite night, tick marks under every slider), **Calibration** (light measuring lab, grey step wedge under the preview), **Terrain** (phosphor green, sight brackets, segmented sliders) and **Studio** (dense grading suite with a live histogram).
 - Accent colour for every style.

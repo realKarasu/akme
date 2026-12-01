@@ -234,6 +234,30 @@ mod app {
         Ok(())
     }
 
+    /// What is inside the PC, for the hardware page.
+    #[tauri::command]
+    async fn hardware_report() -> Result<plat::hardware::HardwareReport, String> {
+        tauri::async_runtime::spawn_blocking(plat::hardware::report).await.map_err(|e| e.to_string())?
+    }
+
+    /// One live reading. The page calls it about once a second while it is open.
+    #[tauri::command]
+    async fn hardware_live(app: AppHandle) -> Result<plat::hardware::LiveReading, String> {
+        let modules = app.path().resource_dir().ok().map(|d| d.join("pawnio"));
+        tauri::async_runtime::spawn_blocking(move || plat::hardware::live(modules)).await.map_err(|e| e.to_string())?
+    }
+
+    /// The page closed: the counters and sensors are released.
+    #[tauri::command]
+    async fn hardware_stop() {
+        plat::hardware::stop();
+    }
+
+    #[tauri::command]
+    async fn hardware_open_pawnio() -> Result<(), String> {
+        plat::hardware::open_pawnio()
+    }
+
     #[tauri::command]
     async fn borderless_windows() -> Vec<WindowInfo> {
         plat::borderless::list()
@@ -488,6 +512,10 @@ mod app {
                 cursor_import,
                 cursor_reset,
                 restart_admin,
+                hardware_report,
+                hardware_live,
+                hardware_stop,
+                hardware_open_pawnio,
                 borderless_windows,
                 borderless_apply,
                 borderless_restore,

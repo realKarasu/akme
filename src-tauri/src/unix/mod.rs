@@ -8,6 +8,7 @@ pub mod cursor;
 pub mod debloat;
 pub mod fps;
 pub mod games;
+pub mod hardware;
 pub mod hooks;
 pub mod library;
 pub mod mag;

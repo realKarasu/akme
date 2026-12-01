@@ -10,6 +10,7 @@ pub mod display;
 pub mod fps;
 pub mod games;
 pub mod gpu;
+pub mod hardware;
 pub mod hooks;
 pub mod library;
 pub mod mag;

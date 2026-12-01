@@ -428,3 +428,137 @@ export type Page =
   | "binds"
   | "theme"
   | "settings";
+
+// ---------------- hardware page ----------------
+
+export interface CacheInfo {
+  level: number;
+  /** "Data", "Instruction" or "Unified". */
+  kind: string;
+  sizeKb: number;
+  count: number;
+  ways: number;
+  lineSize: number;
+}
+
+export interface CpuInfo {
+  name: string;
+  vendor: string;
+  family: number;
+  model: number;
+  stepping: number;
+  codename: string | null;
+  packages: number;
+  cores: number;
+  threads: number;
+  coreSplit: string | null;
+  baseMhz: number | null;
+  maxMhz: number | null;
+  busMhz: number | null;
+  socket: string | null;
+  caches: CacheInfo[];
+  instructions: string[];
+}
+
+export interface BoardInfo {
+  maker: string | null;
+  model: string | null;
+  revision: string | null;
+  systemMaker: string | null;
+  systemModel: string | null;
+  biosVendor: string | null;
+  biosVersion: string | null;
+  biosDate: string | null;
+}
+
+export interface MemoryModule {
+  slot: string | null;
+  bank: string | null;
+  sizeMb: number;
+  kind: string | null;
+  speedMts: number | null;
+  configuredMts: number | null;
+  maker: string | null;
+  partNumber: string | null;
+}
+
+export interface MemoryInfo {
+  totalMb: number;
+  slots: number | null;
+  modules: MemoryModule[];
+}
+
+export interface GpuInfo {
+  index: number;
+  name: string;
+  vendor: string;
+  vendorId: number;
+  deviceId: number;
+  subsysId: number;
+  revision: number;
+  vramMb: number;
+  sharedMb: number;
+  driverVersion: string | null;
+  driverDate: string | null;
+  driverProvider: string | null;
+  location: string | null;
+  pciBus: number | null;
+  link: string | null;
+  maxLink: string | null;
+  luid: string;
+}
+
+export interface HardwareReport {
+  cpu: CpuInfo;
+  board: BoardInfo;
+  memory: MemoryInfo;
+  gpus: GpuInfo[];
+  admin: boolean;
+  /** The PawnIO driver is installed. */
+  pawnio: boolean;
+}
+
+export type SensorState = "notAdmin" | "noDriver" | "noModule" | "unsupported" | "ready" | "error";
+
+export interface SensorStatus {
+  state: SensorState;
+  detail: string | null;
+  source: string | null;
+}
+
+export interface ThreadLive {
+  load: number | null;
+  mhz: number | null;
+}
+
+export interface CpuLive {
+  load: number | null;
+  mhz: number | null;
+  threads: ThreadLive[];
+  packageTemp: number | null;
+  dieTemps: { name: string; value: number }[];
+  coreTemps: (number | null)[];
+  coreVolts: (number | null)[];
+  packageWatts: number | null;
+}
+
+export interface GpuLive {
+  luid: string;
+  load: number | null;
+  vramUsedMb: number | null;
+  coreMhz: number | null;
+  memoryMhz: number | null;
+  temp: number | null;
+  hotspot: number | null;
+  memoryTemp: number | null;
+  fanRpm: number | null;
+  fanPercent: number | null;
+  powerW: number | null;
+  volts: number | null;
+}
+
+export interface LiveReading {
+  cpu: CpuLive;
+  gpus: GpuLive[];
+  sensors: SensorStatus;
+}

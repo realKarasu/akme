@@ -2,8 +2,9 @@
 // small demo backend so the interface can still be explored.
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import type { AppState, Bind, CleanItem, CleanReport, CleanResult, CursorRole, CursorStatus, PackFile, DebloatItem, DebloatReport, DebloatResult, DisplayMode, Fit, GamesStatus, InstalledGame, MonitorInfo, Page, PotatoStatus, Settings, SharePayload, TweakStatus, UpdateStatus, WindowInfo } from "../types";
+import type { AppState, Bind, CleanItem, CleanReport, CleanResult, CursorRole, CursorStatus, PackFile, DebloatItem, DebloatReport, DebloatResult, DisplayMode, Fit, GamesStatus, HardwareReport, InstalledGame, LiveReading, MonitorInfo, Page, PotatoStatus, Settings, SharePayload, TweakStatus, UpdateStatus, WindowInfo } from "../types";
 import { defaultSettings } from "./defaults";
+import { DEMO_REPORT, demoLive } from "./hardware";
 import { decodeShare, encodeShare } from "./sharecode";
 
 export const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -358,6 +359,23 @@ export const api = {
   /** Starts Akmē again as administrator, then closes this copy. */
   async restartAdmin(page: Page): Promise<void> {
     if (isTauri) return invoke("restart_admin", { page });
+  },
+  /** What is inside the PC: processor, motherboard, memory and graphics cards. */
+  async hardwareReport(): Promise<HardwareReport> {
+    if (isTauri) return invoke("hardware_report");
+    return DEMO_REPORT;
+  },
+  /** One reading of the live values. The first call opens the counters, hardwareStop closes them. */
+  async hardwareLive(): Promise<LiveReading> {
+    if (isTauri) return invoke("hardware_live");
+    return demoLive();
+  },
+  async hardwareStop(): Promise<void> {
+    if (isTauri) return invoke("hardware_stop");
+  },
+  /** Opens the PawnIO site in the browser. */
+  async hardwareOpenPawnio(): Promise<void> {
+    if (isTauri) return invoke("hardware_open_pawnio");
   },
   async borderlessWindows(): Promise<WindowInfo[]> {
     if (isTauri) return invoke("borderless_windows");
