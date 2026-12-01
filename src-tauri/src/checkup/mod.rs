@@ -6,6 +6,7 @@ pub mod rules;
 
 use serde::Serialize;
 
+#[cfg(windows)]
 pub use rules::diagnose;
 
 #[derive(Clone, Debug, Default, Serialize)]

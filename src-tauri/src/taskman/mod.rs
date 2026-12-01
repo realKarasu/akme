@@ -6,6 +6,7 @@ pub mod trust;
 
 use serde::Serialize;
 
+#[cfg(windows)]
 pub use trust::{judge, Facts, Place, Signature};
 
 /// How far a program can be trusted, from facts only.
