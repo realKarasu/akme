@@ -508,10 +508,11 @@ mod app {
                 // First start after the rename from Luna: bring its settings and autostart over.
                 let moved = settings::move_from_luna();
                 let settings = settings::load();
-                if plat::forget_luna_autostart() || (moved && settings.app.start_with_windows) {
+                if plat::forget_luna_autostart() || (moved.settings && settings.app.start_with_windows) {
                     let _ = plat::set_autostart(true);
                 }
-                if moved {
+                // Luna goes only once all its files are across, so nothing is lost with it.
+                if moved.whole {
                     plat::remove_luna_install();
                 }
                 let start_hidden = autostarted && settings.app.start_minimized;

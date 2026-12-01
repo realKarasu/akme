@@ -401,11 +401,7 @@ impl Default for Settings {
             holo: HoloSettings::default(),
             zoom: Zoom::default(),
             borderless: Borderless::default(),
-            binds: Binds {
-                wheel: Some(Bind { vk: 0x76, label: "F7".into() }),
-                color: vec![None; 4],
-                ..Binds::default()
-            },
+            binds: Binds { wheel: Some(Bind { vk: 0x76, label: "F7".into() }), color: vec![None; 4], ..Binds::default() },
             color_keys: vec![String::new(); 4],
             wheel_presets: Vec::new(),
             gamma_presets: Vec::new(),
@@ -447,39 +443,78 @@ fn luna_dir() -> PathBuf {
 
 /// First start after the rename: copies Luna's folder (settings, presets, pointer files)
 /// when Akmē has no settings yet. Luna's folder stays, a pointer in use may still read from it.
-pub fn move_from_luna() -> bool {
+pub fn move_from_luna() -> Moved {
     copy_settings_folder(&luna_dir(), &data_dir())
 }
 
-/// Copies `old` into `new` unless `new` already has settings. A file that cannot be copied
-/// (locked, unreadable) stays in `old` and the rest goes on. settings.json is copied last, so
-/// a start cut short copies again the next time. True once the settings are in `new`.
-fn copy_settings_folder(old: &std::path::Path, new: &std::path::Path) -> bool {
-    const SETTINGS: &str = "settings.json";
-    if new.join(SETTINGS).exists() || !old.join(SETTINGS).is_file() {
-        return false;
-    }
-    copy_dir(old, new, Some(SETTINGS));
-    std::fs::copy(old.join(SETTINGS), new.join(SETTINGS)).is_ok()
+/// What the copy from Luna did on this start.
+#[derive(Debug, Default, PartialEq)]
+pub struct Moved {
+    /// Luna's settings landed in the new folder on this start.
+    pub settings: bool,
+    /// Every file is across, now or after an earlier start left some behind.
+    pub whole: bool,
 }
 
-/// Copies files and folders, best effort. Links are left out, so nothing outside `from` is read.
-fn copy_dir(from: &std::path::Path, to: &std::path::Path, skip: Option<&str>) {
-    let Ok(entries) = std::fs::read_dir(from) else { return };
-    if std::fs::create_dir_all(to).is_err() {
-        return;
+/// Left in the new folder while some of Luna's files are still to copy.
+const PENDING: &str = "luna-copy-pending";
+
+/// Copies `old` into `new` unless `new` already has settings. settings.json goes last, so a
+/// start cut short copies again the next time. A file that cannot be copied (locked,
+/// unreadable) does not hold the settings back: it is tried again on the next starts, without
+/// replacing files the new folder has by then.
+fn copy_settings_folder(old: &std::path::Path, new: &std::path::Path) -> Moved {
+    const SETTINGS: &str = "settings.json";
+    let first = !new.join(SETTINGS).exists() && old.join(SETTINGS).is_file();
+    if !first && !new.join(PENDING).exists() {
+        return Moved::default();
     }
-    for entry in entries.flatten() {
-        let (Ok(kind), name) = (entry.file_type(), entry.file_name()) else { continue };
-        if skip.is_some_and(|s| name == s) {
+    if !first && !old.is_dir() {
+        // Luna's folder went away in the meantime: nothing is left to bring over.
+        let _ = std::fs::remove_file(new.join(PENDING));
+        return Moved::default();
+    }
+    if first && (std::fs::create_dir_all(new).is_err() || std::fs::write(new.join(PENDING), "").is_err()) {
+        return Moved::default();
+    }
+    let mut whole = copy_dir(old, new, SETTINGS, first);
+    let settings = first && std::fs::copy(old.join(SETTINGS), new.join(SETTINGS)).is_ok();
+    whole &= settings || !first;
+    if whole {
+        let _ = std::fs::remove_file(new.join(PENDING));
+    }
+    Moved { settings, whole }
+}
+
+/// Copies files and folders, leaving out `skip` at the top and links, so nothing outside
+/// `from` is read. Without `replace`, files already in `to` stay as they are. False when
+/// something could not be copied.
+fn copy_dir(from: &std::path::Path, to: &std::path::Path, skip: &str, replace: bool) -> bool {
+    let Ok(entries) = std::fs::read_dir(from) else { return false };
+    if std::fs::create_dir_all(to).is_err() {
+        return false;
+    }
+    let mut whole = true;
+    for entry in entries {
+        let Ok(entry) = entry else {
+            whole = false;
+            continue;
+        };
+        let (Ok(kind), name) = (entry.file_type(), entry.file_name()) else {
+            whole = false;
+            continue;
+        };
+        let target = to.join(&name);
+        if name == skip || name == PENDING {
             continue;
         }
         if kind.is_dir() {
-            copy_dir(&entry.path(), &to.join(&name), None);
-        } else if kind.is_file() {
-            let _ = std::fs::copy(entry.path(), to.join(&name));
+            whole &= copy_dir(&entry.path(), &target, "", replace);
+        } else if kind.is_file() && (replace || !target.is_file()) {
+            whole &= std::fs::copy(entry.path(), &target).is_ok();
         }
     }
+    whole
 }
 
 /// Brings settings saved by an older version up to date.
@@ -596,11 +631,13 @@ mod tests {
         write(&old.join("settings.json"), "{}");
         write(&old.join("game-look.json"), "[]");
         write(&old.join("cursors").join("Arrow.cur"), "cur");
-        assert!(copy_settings_folder(&old, &new));
+        assert_eq!(copy_settings_folder(&old, &new), Moved { settings: true, whole: true });
         assert_eq!(std::fs::read_to_string(new.join("settings.json")).unwrap(), "{}");
         assert_eq!(std::fs::read_to_string(new.join("game-look.json")).unwrap(), "[]");
         assert_eq!(std::fs::read_to_string(new.join("cursors").join("Arrow.cur")).unwrap(), "cur");
         assert!(old.join("settings.json").exists());
+        assert!(!new.join(PENDING).exists());
+        assert_eq!(copy_settings_folder(&old, &new), Moved::default());
     }
 
     #[test]
@@ -609,7 +646,7 @@ mod tests {
         let (old, new) = (root.0.join("Luna"), root.0.join("Akme"));
         write(&old.join("settings.json"), "luna");
         write(&new.join("settings.json"), "akme");
-        assert!(!copy_settings_folder(&old, &new));
+        assert_eq!(copy_settings_folder(&old, &new), Moved::default());
         assert_eq!(std::fs::read_to_string(new.join("settings.json")).unwrap(), "akme");
     }
 
@@ -617,7 +654,7 @@ mod tests {
     fn nothing_happens_without_luna() {
         let root = Scratch::new("none");
         let (old, new) = (root.0.join("Luna"), root.0.join("Akme"));
-        assert!(!copy_settings_folder(&old, &new));
+        assert_eq!(copy_settings_folder(&old, &new), Moved::default());
         assert!(!new.exists());
     }
 
@@ -628,13 +665,13 @@ mod tests {
         write(&old.join("settings.json"), "{}");
         write(&old.join("cursors").join("Arrow.cur"), "cur");
         write(&new.join("cursors").join("Arrow.cur"), "half");
-        assert!(copy_settings_folder(&old, &new));
+        assert_eq!(copy_settings_folder(&old, &new), Moved { settings: true, whole: true });
         assert_eq!(std::fs::read_to_string(new.join("cursors").join("Arrow.cur")).unwrap(), "cur");
         assert!(new.join("settings.json").exists());
     }
 
     #[test]
-    fn a_file_that_cannot_be_copied_does_not_stop_the_move() {
+    fn a_file_that_cannot_be_copied_holds_luna_back_until_it_is_across() {
         let root = Scratch::new("blocked");
         let (old, new) = (root.0.join("Luna"), root.0.join("Akme"));
         write(&old.join("settings.json"), "{}");
@@ -642,9 +679,32 @@ mod tests {
         write(&old.join("zz-blocked.json"), "x");
         // A folder where the file should land makes that one copy fail.
         std::fs::create_dir_all(new.join("zz-blocked.json")).unwrap();
-        assert!(copy_settings_folder(&old, &new));
+        assert_eq!(copy_settings_folder(&old, &new), Moved { settings: true, whole: false });
         assert_eq!(std::fs::read_to_string(new.join("presets.json")).unwrap(), "[]");
         assert!(new.join("settings.json").exists());
+        assert!(new.join(PENDING).exists());
+
+        // Still blocked on the next start: still not whole.
+        assert_eq!(copy_settings_folder(&old, &new), Moved { settings: false, whole: false });
+
+        // Akmē changed a file meanwhile; the later start must keep that change.
+        write(&new.join("presets.json"), "[1]");
+        std::fs::remove_dir(new.join("zz-blocked.json")).unwrap();
+        assert_eq!(copy_settings_folder(&old, &new), Moved { settings: false, whole: true });
+        assert_eq!(std::fs::read_to_string(new.join("zz-blocked.json")).unwrap(), "x");
+        assert_eq!(std::fs::read_to_string(new.join("presets.json")).unwrap(), "[1]");
+        assert!(!new.join(PENDING).exists());
+        assert_eq!(copy_settings_folder(&old, &new), Moved::default());
+    }
+
+    #[test]
+    fn a_pending_copy_ends_when_luna_is_gone() {
+        let root = Scratch::new("gone");
+        let (old, new) = (root.0.join("Luna"), root.0.join("Akme"));
+        write(&new.join("settings.json"), "{}");
+        write(&new.join(PENDING), "");
+        assert_eq!(copy_settings_folder(&old, &new), Moved::default());
+        assert!(!new.join(PENDING).exists());
     }
 
     #[test]
@@ -659,8 +719,7 @@ mod tests {
     #[test]
     fn game_profiles_fill_their_defaults() {
         let s: Settings =
-            serde_json::from_str(r##"{"games": [{"exe": "ashfall.exe", "mode": {"width": 1920, "height": 1080, "hz": 144}}]}"##)
-                .unwrap();
+            serde_json::from_str(r##"{"games": [{"exe": "ashfall.exe", "mode": {"width": 1920, "height": 1080, "hz": 144}}]}"##).unwrap();
         let g = &s.games[0];
         assert!(g.enabled);
         assert!(!g.potato);

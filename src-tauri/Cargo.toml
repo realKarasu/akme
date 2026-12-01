@@ -1,8 +1,8 @@
 [package]
 name = "akme"
 version = "0.9.1"
-description = "Akmē: per-screen display tuning, crosshair overlay and gaming tweaks for Windows, macOS and Linux"
-authors = ["Akmē contributors"]
+description = "Akme: per-screen display tuning, crosshair overlay and gaming tweaks for Windows, macOS and Linux"
+authors = ["Akme contributors"]
 license = "MIT"
 edition = "2021"
 rust-version = "1.80"
