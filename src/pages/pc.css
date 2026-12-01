@@ -1,0 +1,207 @@
+/* ---------------- processes and checkup ---------------- */
+
+.pc-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.pc-search {
+  width: 240px;
+}
+
+.pc-admin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+}
+
+/* The process table */
+
+.proc-wrap {
+  overflow-x: auto;
+}
+
+.proc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.proc-table th {
+  position: sticky;
+  top: 0;
+  text-align: left;
+  font-weight: 500;
+  color: var(--muted);
+  padding: 0;
+  border-bottom: 1px solid var(--line-2);
+  white-space: nowrap;
+}
+
+.proc-table th button {
+  all: unset;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+
+.proc-table th button:hover,
+.proc-table th button:focus-visible,
+.proc-table th.sorted button {
+  color: var(--head);
+}
+
+.proc-table th.num,
+.proc-table td.num {
+  text-align: right;
+}
+
+.proc-table td {
+  padding: 7px 8px;
+  border-top: 1px solid var(--line);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.proc-row {
+  cursor: pointer;
+}
+
+.proc-row:hover td,
+.proc-row.open td {
+  background: rgba(238, 240, 245, 0.03);
+}
+
+.proc-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.proc-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--head);
+}
+
+.proc-count {
+  color: var(--muted);
+}
+
+.proc-hot {
+  color: var(--warn);
+}
+
+.proc-detail td {
+  border-top: 0;
+  padding: 4px 8px 14px;
+  white-space: normal;
+  background: rgba(238, 240, 245, 0.03);
+}
+
+.proc-info {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 14px;
+  margin-bottom: 10px;
+}
+
+.proc-info .mono {
+  word-break: break-all;
+}
+
+.proc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.trust-reasons {
+  margin: 0;
+  padding-left: 18px;
+}
+
+/* Starts with Windows */
+
+.startup-row .row-text {
+  min-width: 0;
+}
+
+.startup-cmd {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.startup-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+/* Checkup */
+
+.finding {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.finding:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.finding-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--good);
+}
+
+.finding.problem .finding-dot {
+  background: var(--bad);
+}
+
+.finding.warning .finding-dot {
+  background: var(--warn);
+}
+
+.finding-todo {
+  margin-top: 4px;
+  color: var(--text);
+}
+
+.inv-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0;
+  font-size: 12px;
+}
+
+.inv-list dt {
+  color: var(--muted);
+}
+
+.inv-list dd {
+  margin: 0;
+  color: var(--head);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

@@ -220,6 +220,52 @@ export const HARDWARE_HELP: HelpItem[] = [
   ],
 ];
 
+export const PROCESSES_HELP: HelpItem[] = [
+  [
+    "What do Trusted, Check and Suspicious mean?",
+    "Akmē reads the file's digital signature and where it sits. Trusted: signed by a known publisher and the signature holds. Check: nothing wrong, but nothing proves who made it, such as an unsigned tool. Suspicious: facts that malware often shows together, such as no signature, a temp or AppData folder, or a name copied from Windows. Pending means the signature is still being checked. It is a hint, not a virus scan.",
+  ],
+  [
+    "Why are some programs missing a path, a user or disk use?",
+    "Windows hides those details for programs that run as administrator, as a service or as another user. Restart Akmē as administrator to read them.",
+  ],
+  [
+    "Why do the figures differ a little from Task Manager?",
+    "Akmē adds up every copy of the same file into one line, and shows the private working set: memory only that program uses. Task Manager splits copies by app and window. The figures are read every 2 seconds, only while this page is open.",
+  ],
+  [
+    "What does End process do?",
+    "It stops every copy of that program at once, like End task. Unsaved work in it is lost. Parts Windows cannot live without are refused, and Akmē checks that each process still runs the same file before it ends it.",
+  ],
+  [
+    "Can I turn off a program in Starts with Windows here?",
+    "Not yet: the list is read only. Turn an entry on or off in Task Manager, Startup apps, or in Settings > Apps > Startup.",
+  ],
+];
+
+export const CHECKUP_HELP: HelpItem[] = [
+  [
+    "What does the checkup change?",
+    "Nothing. It only reads: Windows settings, the event logs of the last 30 days, Windows Security and the list of devices. Each finding says what to do, and you decide.",
+  ],
+  [
+    "How does it read the PC?",
+    "Through WMI, the same source Windows tools use, called directly inside Akmē. It does not start PowerShell for each question, which would take a minute and flash windows, so a checkup takes a few seconds.",
+  ],
+  [
+    "Why are disk wear and power-on hours missing?",
+    "Windows only gives the disk health counters to an administrator. Restart Akmē as administrator and run the checkup again. Some disks, often USB ones, never report them.",
+  ],
+  [
+    "Is a Fine result a promise that all is well?",
+    "No. The checkup looks at common causes of trouble: a full drive, missing updates, protection turned off, crashes, devices with errors, memory below its speed. It cannot see failing hardware that has not left traces yet.",
+  ],
+  [
+    "What goes into Copy report?",
+    "The findings and the inventory as plain text, to paste in a forum or a support chat. It holds your PC model, Windows version and local network addresses, but no documents, accounts or passwords. Read it before you post it.",
+  ],
+];
+
 /** The questions for a page: its own, or the general ones. */
 export function helpFor(page: string): HelpItem[] {
   switch (page) {
@@ -237,6 +283,10 @@ export function helpFor(page: string): HelpItem[] {
       return CURSOR_HELP;
     case "hardware":
       return HARDWARE_HELP;
+    case "processes":
+      return PROCESSES_HELP;
+    case "checkup":
+      return CHECKUP_HELP;
     default:
       return HELP;
   }

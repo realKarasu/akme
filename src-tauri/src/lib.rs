@@ -9,6 +9,7 @@ pub mod settings;
 pub mod sharecode;
 pub mod vibrance;
 
+mod checkup;
 mod engine;
 mod fit;
 mod games;
@@ -16,6 +17,7 @@ mod input;
 mod library;
 mod screens;
 mod sweep;
+mod taskman;
 mod update;
 
 #[cfg(windows)]
@@ -223,6 +225,33 @@ mod app {
     #[tauri::command]
     async fn cursor_reset() -> Result<plat::cursor::CursorStatus, String> {
         plat::cursor::reset()
+    }
+
+    #[tauri::command]
+    async fn processes_snapshot() -> crate::taskman::ProcessSnapshot {
+        tauri::async_runtime::spawn_blocking(plat::procs::snapshot).await.unwrap_or_default()
+    }
+
+    #[tauri::command]
+    async fn process_end(key: String, pids: Vec<u32>) -> Result<u32, String> {
+        plat::procs::end(&key, &pids)
+    }
+
+    #[tauri::command]
+    async fn process_reveal(path: String) -> Result<(), String> {
+        plat::procs::reveal(&path)
+    }
+
+    #[tauri::command]
+    async fn startup_list() -> Vec<crate::taskman::StartupEntry> {
+        tauri::async_runtime::spawn_blocking(plat::procs::startup_list).await.unwrap_or_default()
+    }
+
+    #[tauri::command]
+    async fn checkup_run(app: AppHandle) -> Result<crate::checkup::CheckupReport, String> {
+        use tauri::Emitter;
+        let run = move || plat::checkup::run(|p| _ = app.emit("checkup-progress", p));
+        tauri::async_runtime::spawn_blocking(run).await.map_err(|e| e.to_string())?
     }
 
     /// Starts an elevated copy of Akmē, then closes this one.
@@ -511,6 +540,11 @@ mod app {
                 cursor_apply,
                 cursor_import,
                 cursor_reset,
+                processes_snapshot,
+                process_end,
+                process_reveal,
+                startup_list,
+                checkup_run,
                 restart_admin,
                 hardware_report,
                 hardware_live,

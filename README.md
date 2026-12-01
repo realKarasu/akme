@@ -210,6 +210,21 @@ Only to check this repository for a new version, which you can turn off in Setti
 - Processor temperatures, core voltages and package power come from [PawnIO](https://pawnio.eu), a signed driver the user installs from its own site, and need administrator. Akmē never installs a driver. It ships two PawnIO modules (AMD Ryzen and Intel Core), downloaded and checked by `npm run fetch:pawnio` before a release build; without them the page works and only those sensors are missing.
 - **Copy as text** puts the whole report on the clipboard.
 
+### Processes (Windows)
+
+- Every running program on one line, all its copies added up: processor, private memory, disk read and write per second, graphics, number of copies, user and start time. Refreshed every 2 seconds, only while the page is open. Sort by any column and search by name, path or service.
+- **Trust** comes from facts only: the file's digital signature and where it sits on disk. Trusted, Check or Suspicious, with the reasons; Pending while the signature is checked. It is a hint, not a virus scan.
+- Click a program to open its file location, send it to the Virus scan page with **Scan this file**, or end it after a confirmation. Parts Windows cannot live without are refused.
+- **Starts with Windows** lists the registry, startup folder and sign-in task entries with their signer and trust. Read only.
+- Without administrator, Windows hides the path and disk use of some programs; **Restart as administrator** shows them.
+
+### Checkup (Windows)
+
+- **Run checkup** reads the PC in a few seconds and lists problems, warnings and what is fine, each with what to do: drive space, Windows updates, activation, antivirus and firewall, a waiting restart, memory below its speed, blue screens, program crashes and device errors of the last 30 days.
+- An inventory sums up Windows, the processor, memory, graphics, disks, network, sound and settings. **Copy report** puts it all on the clipboard as plain text.
+- Everything is read through WMI over COM inside Akmē, not one PowerShell per question: that would take close to a minute and flash windows. Nothing is changed.
+- Disk wear and power-on hours need administrator; the page says what it could not read.
+
 ### Styles and settings
 - Six styles that change the whole look of the app, each with its own fonts and one detail of its own: **Akmē** (the default: black with curves of light in red, blue, green, violet, amber, cyan, pink or white, the logo and accent taking the same colour, or your own picture or GIF), **Nebula** (animated night sky, or your own picture or GIF), **Observatoire** (graphite night, tick marks under every slider), **Calibration** (light measuring lab, grey step wedge under the preview), **Terrain** (phosphor green, sight brackets, segmented sliders) and **Studio** (dense grading suite with a live histogram).
 - Accent colour for every style.
