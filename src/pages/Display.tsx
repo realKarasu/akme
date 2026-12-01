@@ -11,12 +11,12 @@ import { Icon } from "../components/Icon";
 import { gpuName, vendorLabel, vibranceNote } from "../lib/gpu";
 import { osName } from "../lib/platform";
 
-const PIC_KEY = "luna-preview-picture";
+const PIC_KEY = "luna-preview-picture-2";
 
 export function DisplayPage() {
   const { settings, monitors, info, update, replace, toast } = useStore();
   const [tab, setTab] = useState<"tone" | "color">("tone");
-  const [picture, setPictureState] = useState(() => localStorage.getItem(PIC_KEY) ?? "desert");
+  const [picture, setPictureState] = useState(() => localStorage.getItem(PIC_KEY) ?? "rob-run");
   const [strip, setStrip] = useState<"gamma" | "color">("gamma");
   const [nvgPreview, setNvgPreview] = useState(false);
   const setPicture = (id: string) => {
@@ -214,7 +214,7 @@ export function DisplayPage() {
                   className={`strip-card ${settings.activeColor === p.id ? "active" : ""}`}
                   onClick={() => update((s) => applyColor(s, p))}
                 >
-                  <Thumb look={{ tone: NEUTRAL_TONE, color: p.color }} picture="desert" width={150} height={84} />
+                  <Thumb look={{ tone: NEUTRAL_TONE, color: p.color }} picture="rob-run" width={150} height={84} />
                   <span>{p.name}</span>
                 </button>
               ))}

@@ -161,7 +161,7 @@ export function PresetsPage() {
                 {"tone" in p ? (
                   <Thumb look={{ tone: p.tone, color: NEUTRAL_COLOR }} picture="night" />
                 ) : (
-                  <Thumb look={{ tone: NEUTRAL_TONE, color: p.color }} picture="desert" />
+                  <Thumb look={{ tone: NEUTRAL_TONE, color: p.color }} picture="rob-run" />
                 )}
                 {isActive(p.id) && <span className="badge right">Active</span>}
               </button>
