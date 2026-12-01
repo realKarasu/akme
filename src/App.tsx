@@ -4,7 +4,8 @@ import { StoreProvider, useStore } from "./store";
 import { api, isTauri } from "./lib/backend";
 import { SkyCanvas } from "./components/SkyCanvas";
 import { AkmeBackdrop } from "./components/AkmeBackdrop";
-import { Sidebar, StatusBar, TitleBar, Toasts, pageLabel } from "./components/Chrome";
+import { SectionTabs, Sidebar, StatusBar, TitleBar, Toasts } from "./components/Chrome";
+import { pageLabel, pageShown, sectionOf, visibleTabs, type Section } from "./lib/nav";
 import { HelpList } from "./components/Help";
 import { Icon } from "./components/Icon";
 import { helpFor } from "./lib/help";
@@ -126,13 +127,25 @@ function HelpSheet({ page, open, onClose }: { page: Page; open: boolean; onClose
 
 function Shell() {
   const { settings, info } = useStore();
-  const [page, setPage] = useState<Page>("display");
+  const [page, setPageState] = useState<Page>("display");
+  // The tab last opened in each section, so going back to a section lands on it again.
+  const lastTab = useRef<Record<string, Page>>({});
+  const setPage = (p: Page) => {
+    lastTab.current[sectionOf(p).id] = p;
+    setPageState(p);
+  };
+  const openSection = (s: Section) => {
+    const last = lastTab.current[s.id];
+    const tabs = visibleTabs(s, info);
+    setPage(last && tabs.some((t) => t.page === last) ? last : tabs[0].page);
+  };
   const [background, setBackground] = useState<string | null>(null);
   const [help, setHelp] = useState(false);
 
   // After a restart as administrator, Akmē opens on the page that asked for it.
   useEffect(() => {
-    if (info.startPage) setPage(info.startPage as Page);
+    const start = info.startPage as Page | null;
+    if (start && pageShown(start, info)) setPage(start);
   }, [info.startPage]);
 
   useEffect(() => applyTheme(settings.theme), [settings.theme]);
@@ -169,9 +182,10 @@ function Shell() {
       )}
       <TitleBar onHelp={() => setHelp(true)} />
       <div className="body">
-        <Sidebar page={page} onPage={setPage} />
+        <Sidebar page={page} onSection={openSection} />
         <main className="content" key={page}>
           {info.note && <p className="note warn platform-note">{info.note}</p>}
+          <SectionTabs page={page} onPage={setPage} />
           {page === "display" && <DisplayPage />}
           {page === "presets" && <PresetsPage />}
           {page === "crosshair" && <CrosshairPage />}

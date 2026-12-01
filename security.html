@@ -88,12 +88,12 @@
             <strong>Gamma, brightness, contrast and RGB</strong>
             <p>
               The display colour curve every screen has, the same one night light tools and calibration apps use: SetDeviceGammaRamp on Windows,
-              CGSetDisplayTransferByTable on macOS and XRandR on Linux. Night vision uses this curve too.
+              CGSetDisplayTransferByTable on macOS and XRandR on Linux.
             </p>
           </li>
           <li class="yes">
             <span class="mark" aria-hidden="true">&check;</span>
-            <strong>Hue, saturation, sight colours and Ultra Zoom (Windows)</strong>
+            <strong>Hue, saturation and Ultra Zoom (Windows)</strong>
             <p>The Windows Magnification API, a full screen colour filter and zoom that is part of Windows. macOS and Linux have no such filter, so these tools only exist on Windows.</p>
           </li>
           <li class="yes">
@@ -200,7 +200,7 @@ Used, and why
   GetMonitorInfoW              screen name, size and which one is the main screen
   CreateDCW                    opens a screen's colour curve, nothing else
   MagInitialize                starts the Windows colour filter and zoom
-  MagSetFullscreenColorEffect  hue, saturation, night vision colours
+  MagSetFullscreenColorEffect  hue, saturation, vibrance boost
   MagSetFullscreenTransform    Ultra Zoom
   CreateDXGIFactory1           which graphics card drives each screen (name and maker)
   LoadLibraryExW               nvapi64.dll (NVIDIA) or atiadlxx.dll (AMD), System32 only

@@ -7,7 +7,7 @@
 //! Locking rule: code holding the engine lock never waits on the UI thread
 //! (window calls are asynchronous, tray updates go through a channel).
 
-use crate::color::{self, ColorParams, Holo};
+use crate::color::{self, ColorParams};
 use crate::games::ActiveGame;
 use crate::gamma::{self, Ramp, Tone};
 use crate::input::HookEvent;
@@ -209,13 +209,6 @@ fn ramp_distance(a: &Ramp, b: &Ramp) -> u16 {
     m
 }
 
-pub fn nvg_tone(mode: &str) -> Tone {
-    match mode {
-        "blue" => Tone { gamma: 3.0, brightness: 0.0, contrast: 100.0, red: 35.0, green: 70.0, blue: 100.0 },
-        _ => Tone { gamma: 3.0, brightness: 0.0, contrast: 100.0, red: 35.0, green: 100.0, blue: 35.0 },
-    }
-}
-
 pub struct Engine {
     pub settings: Settings,
     pub monitors: Vec<MonitorInfo>,
@@ -227,7 +220,6 @@ pub struct Engine {
     vib: HashMap<String, VibSlot>,
     /// First driver level seen per monitor id: what quit, reset and crash recovery put back.
     vib_originals: HashMap<String, i32>,
-    nvg_held: bool,
     zoom_held: bool,
     wheel: Option<Wheel>,
     pub recording: bool,
@@ -274,7 +266,6 @@ impl Engine {
             drivers: Drivers::new(),
             vib: HashMap::new(),
             vib_originals: HashMap::new(),
-            nvg_held: false,
             zoom_held: false,
             wheel: None,
             recording: false,
@@ -432,12 +423,6 @@ impl Engine {
     // ---------------- applying ----------------
 
     fn target_tone(&self, m: &MonitorInfo) -> Option<Tone> {
-        if self.nvg_held && self.settings.profile == "rust" {
-            let nvg_mon = self.monitor_or_primary(&self.settings.nvg.monitor);
-            if nvg_mon.map(|n| n.id == m.id).unwrap_or(false) {
-                return Some(nvg_tone(&self.settings.nvg.mode));
-            }
-        }
         if !self.settings.tuning_on {
             return None;
         }
@@ -478,11 +463,10 @@ impl Engine {
         let cover = self.vib_cover();
         let s = &self.settings;
         let (matrix, vib) = if s.tuning_on {
-            let holo = if s.profile == "rust" { Holo::from_name(&s.holo.mode) } else { Holo::Off };
             let p: ColorParams = s.color.clamped();
             // The drivers show what they can; the matrix adds the rest.
             let factor = color::vibrance_matrix_factor(p.vibrance, cover);
-            (color::color_matrix(&p, factor, holo, s.holo.strength / 100.0), Some(p.vibrance))
+            (color::color_matrix(&p, factor), Some(p.vibrance))
         } else {
             (color::identity(), None)
         };
@@ -593,7 +577,6 @@ impl Engine {
         self.settings.active_gamma.clear();
         self.settings.color = ColorParams::default();
         self.settings.active_color.clear();
-        self.settings.holo.mode = "off".into();
         for m in self.monitors.clone() {
             if let Some(o) = self.originals.get(&m.id) {
                 display::set_ramp(&m.id, o);
@@ -779,10 +762,6 @@ impl Engine {
                     self.zoom_held = true;
                     self.apply_zoom();
                 }
-                if Self::bind_is(&b.nvg, vk) && self.settings.profile == "rust" && !self.nvg_held {
-                    self.nvg_held = true;
-                    self.apply_gamma();
-                }
                 if Self::bind_is(&b.tuning, vk) {
                     self.toggle_tuning();
                 }
@@ -831,10 +810,6 @@ impl Engine {
                 if Self::bind_is(&b.zoom, vk) && self.zoom_held {
                     self.zoom_held = false;
                     self.apply_zoom();
-                }
-                if Self::bind_is(&b.nvg, vk) && self.nvg_held {
-                    self.nvg_held = false;
-                    self.apply_gamma();
                 }
                 if Self::bind_is(&self.settings.binds.wheel, vk) && self.wheel.is_some() {
                     self.close_wheel();
@@ -1023,13 +998,6 @@ mod tests {
         assert_eq!(wheel_index(70.0, -70.0, 8), 1); // up-right
         assert_eq!(wheel_index(5.0, 5.0, 8), -1); // dead zone
         assert_eq!(wheel_index(0.0, -100.0, 0), -1);
-    }
-
-    #[test]
-    fn nvg_tones_are_max_gamma() {
-        assert_eq!(nvg_tone("green").gamma, 3.0);
-        assert!(nvg_tone("green").green > nvg_tone("green").red);
-        assert!(nvg_tone("blue").blue > nvg_tone("blue").red);
     }
 
     #[test]

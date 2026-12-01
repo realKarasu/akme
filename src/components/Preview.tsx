@@ -1,11 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ColorParams, Tone } from "../types";
-import {
-  buildLut,
-  previewMatrix,
-  processPixels,
-  type HoloMode,
-} from "../lib/math";
+import { buildLut, previewMatrix, processPixels } from "../lib/math";
 import { loadPixels, REF_PICTURES, refById } from "../lib/refs";
 import { useStore } from "../store";
 
@@ -15,8 +10,6 @@ const PREVIEW_H = 540;
 interface Look {
   tone: Tone;
   color: ColorParams;
-  holo?: HoloMode;
-  holoStrength?: number;
 }
 
 function render(
@@ -33,7 +26,7 @@ function render(
   processPixels(
     src.data,
     out.data,
-    previewMatrix(look.color, look.holo ?? "off", look.holoStrength ?? 0),
+    previewMatrix(look.color),
     buildLut(look.tone),
   );
   ctx.putImageData(out, 0, 0);
@@ -49,7 +42,7 @@ function processColors(colors: number[][], look: Look | null): number[][] {
   processPixels(
     src,
     out,
-    previewMatrix(look.color, look.holo ?? "off", look.holoStrength ?? 0),
+    previewMatrix(look.color),
     buildLut(look.tone),
   );
   return colors.map((_, i) => [out[i * 4], out[i * 4 + 1], out[i * 4 + 2]]);

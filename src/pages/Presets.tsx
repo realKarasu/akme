@@ -107,7 +107,7 @@ export function PresetsPage() {
         update((s) => ({ ...s, colorPresets: [...s.colorPresets, preset] }));
         setKind("color");
       } else {
-        toast("That is a crosshair code. Paste it on the Crosshair page.", "info");
+        toast("That is a crosshair code. Paste it in Aim, Crosshair tab.", "info");
         return;
       }
       setCode("");

@@ -513,6 +513,8 @@ mod app {
                 if (luna_started || moved.settings) && settings.app.start_with_windows {
                     let _ = plat::set_autostart(true);
                 }
+                // Shortcuts first: an update from Luna made none, and Luna's leave with it.
+                plat::shortcut::make(moved.whole, &app.config().identifier);
                 // Luna goes only once all its files are across, so nothing is lost with it.
                 if moved.whole {
                     plat::remove_luna_install();

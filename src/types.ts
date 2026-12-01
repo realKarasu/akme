@@ -22,7 +22,6 @@ export interface Bind {
 
 export interface Binds {
   zoom: Bind | null;
-  nvg: Bind | null;
   tuning: Bind | null;
   color: (Bind | null)[];
   wheel: Bind | null;
@@ -280,9 +279,6 @@ export interface Settings {
   color: ColorParams;
   activeGamma: Record<string, string>;
   activeColor: string;
-  profile: "general" | "rust";
-  nvg: { mode: "green" | "blue"; monitor: string };
-  holo: { mode: "off" | "greenTrueBlack" | "redBlackHolo"; strength: number };
   zoom: { factor: number; monitor: string };
   borderless: { fit: Fit; games: BorderlessGame[] };
   games: GameProfile[];

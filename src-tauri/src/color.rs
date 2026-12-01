@@ -1,4 +1,4 @@
-//! Colour matrices for hue, saturation, vibrance and the "holo" sight filters.
+//! Colour matrices for hue, saturation and vibrance.
 //! Pure code, unit tested. `src/lib/math.ts` mirrors these formulas for the preview.
 //!
 //! Convention: column vectors, `out = M * [r, g, b, a, 1]`.
@@ -44,25 +44,6 @@ impl ColorParams {
             hue: f(self.hue, 0.0).clamp(HUE_MIN, HUE_MAX),
             saturation: f(self.saturation, 100.0).clamp(SAT_MIN, SAT_MAX),
             vibrance: f(self.vibrance, 100.0).clamp(VIB_MIN, VIB_MAX),
-        }
-    }
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Holo {
-    Off,
-    /// Pushes green sights toward black.
-    GreenTrueBlack,
-    /// Pushes red sights toward black.
-    RedBlackHolo,
-}
-
-impl Holo {
-    pub fn from_name(s: &str) -> Holo {
-        match s {
-            "greenTrueBlack" => Holo::GreenTrueBlack,
-            "redBlackHolo" => Holo::RedBlackHolo,
-            _ => Holo::Off,
         }
     }
 }
@@ -117,23 +98,6 @@ pub fn hue(deg: f64) -> Mat5 {
     m
 }
 
-/// Sight filter: takes the selected channel's excess over the other two away,
-/// so a pure green (or red) dot becomes black while greys stay unchanged.
-/// `strength` 0..1.
-pub fn holo(mode: Holo, strength: f64) -> Mat5 {
-    let k = strength.clamp(0.0, 1.0);
-    let mut m = identity();
-    let ch = match mode {
-        Holo::Off => return m,
-        Holo::GreenTrueBlack => 1,
-        Holo::RedBlackHolo => 0,
-    };
-    for (j, cell) in m[ch].iter_mut().take(3).enumerate() {
-        *cell = if j == ch { 1.0 - k } else { k / 2.0 };
-    }
-    m
-}
-
 /// The saturation factor the matrix must apply for vibrance, given how much
 /// the GPU driver (NVIDIA digital vibrance, AMD saturation) already covers on
 /// every screen (see `vibrance::common_cover`).
@@ -155,12 +119,11 @@ pub fn vibrance_matrix_factor(vibrance: f64, gpu_covers: Option<(f64, f64)>) -> 
     }
 }
 
-/// Full colour matrix. Order: holo filter on the game's colours, then hue, then saturation.
-pub fn color_matrix(p: &ColorParams, vib_factor: f64, holo_mode: Holo, holo_strength: f64) -> Mat5 {
+/// Full colour matrix: hue first, then saturation.
+pub fn color_matrix(p: &ColorParams, vib_factor: f64) -> Mat5 {
     let p = p.clamped();
     let s = (p.saturation / 100.0) * vib_factor.max(0.0);
-    let m = mul(&hue(p.hue), &holo(holo_mode, holo_strength));
-    mul(&saturation(s), &m)
+    mul(&saturation(s), &hue(p.hue))
 }
 
 pub fn is_identity(m: &Mat5) -> bool {
@@ -199,7 +162,7 @@ mod tests {
 
     #[test]
     fn neutral_params_give_identity() {
-        let m = color_matrix(&ColorParams::default(), 1.0, Holo::Off, 0.0);
+        let m = color_matrix(&ColorParams::default(), 1.0);
         assert!(is_identity(&m));
     }
 
@@ -248,29 +211,6 @@ mod tests {
     }
 
     #[test]
-    fn green_true_black_blacks_out_green() {
-        let m = holo(Holo::GreenTrueBlack, 1.0);
-        assert!(close(apply(&m, [0.0, 1.0, 0.0]), [0.0, 0.0, 0.0]));
-        assert!(close(apply(&m, [0.6, 0.6, 0.6]), [0.6, 0.6, 0.6]));
-        // The red and blue outputs are untouched.
-        let red = apply(&m, [1.0, 0.0, 0.0]);
-        assert!((red[0] - 1.0).abs() < 1e-9 && red[2].abs() < 1e-9);
-    }
-
-    #[test]
-    fn red_black_holo_blacks_out_red() {
-        let m = holo(Holo::RedBlackHolo, 1.0);
-        assert!(close(apply(&m, [1.0, 0.0, 0.0]), [0.0, 0.0, 0.0]));
-        assert!(close(apply(&m, [0.3, 0.3, 0.3]), [0.3, 0.3, 0.3]));
-    }
-
-    #[test]
-    fn holo_strength_zero_is_identity() {
-        assert!(is_identity(&holo(Holo::GreenTrueBlack, 0.0)));
-        assert!(is_identity(&holo(Holo::Off, 1.0)));
-    }
-
-    #[test]
     fn mag_layout_is_transposed() {
         let mut m = identity();
         m[0][4] = 0.25; // red offset in column-vector form
@@ -283,9 +223,11 @@ mod tests {
     #[test]
     fn mul_order_applies_right_first() {
         let a = saturation(0.0);
-        let b = holo(Holo::RedBlackHolo, 1.0);
-        let out = apply(&mul(&a, &b), [1.0, 0.0, 0.0]);
-        assert!(close(out, [0.0, 0.0, 0.0]));
+        let mut b = identity();
+        b[0][4] = 0.2;
+        let out = apply(&mul(&a, &b), [0.5, 0.4, 0.3]);
+        // The red offset goes in first, then everything turns grey.
+        assert!((out[0] - out[1]).abs() < 1e-9 && (out[1] - out[2]).abs() < 1e-9);
     }
 
     #[test]

@@ -1,6 +1,5 @@
-import type { ReactNode } from "react";
 import { useStore } from "../store";
-import { Chip, Panel, Select } from "../components/ui";
+import { Panel, Select } from "../components/ui";
 import { BindButton, slotId, useBindRecorder, type Slot } from "../components/BindButton";
 
 export function BindsPage() {
@@ -15,12 +14,10 @@ export function BindsPage() {
 
   const bindButton = (slot: Slot) => <BindButton slot={slot} rec={rec} />;
 
-  const line = (slot: Slot, title: string, desc: string, extra?: ReactNode) => (
+  const line = (slot: Slot, title: string, desc: string) => (
     <div className="bind-row" key={slotId(slot)}>
       <div className="row-text">
-        <div className="row-title">
-          {title} {extra}
-        </div>
+        <div className="row-title">{title}</div>
         <div className="muted small">{desc}</div>
       </div>
       {bindButton(slot)}
@@ -40,7 +37,6 @@ export function BindsPage() {
       <Panel title="Binds" subtitle="Click a key box, then press the key or mouse button (1 to 5) you want. Esc cancels. Keys work in game, even when Akmē is in the background.">
         <div className="bind-list">
           {line({ key: "zoom" }, "Ultra Zoom", "Hold to zoom into the middle of the screen.")}
-          {line({ key: "nvg" }, "Night vision", "Hold for green or blue night vision.", settings.profile !== "rust" ? <Chip tone="warn">Rust profile only</Chip> : null)}
           {line({ key: "tuning" }, "Tuning on/off", "Press to switch every adjustment on or off.")}
           {line({ key: "wheel" }, "Look wheel", "Hold, point the mouse at a preset, release to apply it.")}
           {info.platform === "windows" && line({ key: "borderless" }, "Borderless window", "Press in game to take the frame off the window in front. Press again to put it back.")}

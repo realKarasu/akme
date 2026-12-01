@@ -2,9 +2,9 @@ import { useMemo, useState } from "react";
 import type { ColorParams, Tone } from "../types";
 import { useStore } from "../store";
 import { api, errorText } from "../lib/backend";
-import { NEUTRAL_COLOR, NEUTRAL_TONE, NVG_TONES } from "../lib/math";
+import { NEUTRAL_COLOR, NEUTRAL_TONE } from "../lib/math";
 import { applyColor, applyGamma, setColor, setTone, toneOf } from "../lib/presets";
-import { Chip, Panel, Segmented, Select, Slider, Toggle } from "../components/ui";
+import { Chip, Panel, Segmented, Slider, Toggle } from "../components/ui";
 import { CurveGraph } from "../components/CurveGraph";
 import { Preview, Thumb } from "../components/Preview";
 import { Icon } from "../components/Icon";
@@ -18,7 +18,6 @@ export function DisplayPage() {
   const [tab, setTab] = useState<"tone" | "color">("tone");
   const [picture, setPictureState] = useState(() => localStorage.getItem(PIC_KEY) ?? "rob-run");
   const [strip, setStrip] = useState<"gamma" | "color">("gamma");
-  const [nvgPreview, setNvgPreview] = useState(false);
   const setPicture = (id: string) => {
     setPictureState(id);
     localStorage.setItem(PIC_KEY, id);
@@ -29,17 +28,8 @@ export function DisplayPage() {
   const tone = toneOf(settings, monId);
   const color = settings.color;
   const strength = info.gammaStrength[monId];
-  const rust = settings.profile === "rust";
 
-  const look = useMemo(() => {
-    const holoOn = rust && settings.holo.mode !== "off";
-    return {
-      tone: nvgPreview && rust ? NVG_TONES[settings.nvg.mode] : tone,
-      color: nvgPreview && rust ? NEUTRAL_COLOR : color,
-      holo: holoOn ? settings.holo.mode : ("off" as const),
-      holoStrength: settings.holo.strength / 100,
-    };
-  }, [tone, color, rust, settings.holo, settings.nvg.mode, nvgPreview]);
+  const look = useMemo(() => ({ tone, color }), [tone, color]);
 
   const editTone = (patch: Partial<Tone>) => update((s) => setTone(s, monId, { ...toneOf(s, monId), ...patch }));
   const editColor = (patch: Partial<ColorParams>) => update((s) => setColor(s, { ...s.color, ...patch }));
@@ -52,11 +42,6 @@ export function DisplayPage() {
       toast(errorText(e), "bad");
     }
   };
-
-  const monitorOptions = [
-    { value: "", label: "Primary display" },
-    ...monitors.map((m) => ({ value: m.id, label: `${m.label} (${m.width} x ${m.height}, ${vendorLabel(m.vendor)})` })),
-  ];
 
   return (
     <div className="page display-page">
@@ -167,13 +152,6 @@ export function DisplayPage() {
           className="preview-panel"
           title="Preview"
           subtitle="Drag the line to compare. The picture uses the same math as your screen."
-          right={
-            rust ? (
-              <button type="button" className={`btn small ${nvgPreview ? "primary" : "ghost"}`} onClick={() => setNvgPreview((v) => !v)}>
-                <Icon name="eye" size={14} /> NVG view
-              </button>
-            ) : undefined
-          }
         >
           <Preview look={look} picture={picture} onPicture={setPicture} />
         </Panel>
@@ -220,82 +198,6 @@ export function DisplayPage() {
               ))}
         </div>
       </Panel>
-
-      <Panel
-        title="Game tools"
-        subtitle="Night vision and sight colours for Rust. Ultra Zoom has its own page."
-        right={
-          <Segmented
-            value={settings.profile}
-            onChange={(v) => update((s) => ({ ...s, profile: v }))}
-            options={[
-              { value: "general", label: "General" },
-              { value: "rust", label: "Rust" },
-            ]}
-          />
-        }
-      >
-        <div className="tools-grid">
-          {rust ? (
-            <>
-              <div className="tool">
-                <div className="tool-head">
-                  <Icon name="eye" />
-                  <h3>Night vision</h3>
-                  <Chip tone="accent">{settings.binds.nvg?.label ?? "No key"}</Chip>
-                </div>
-                <p className="muted small">Gamma 3.00 with a tint while the key is held, for dark nights.</p>
-                <Segmented
-                  value={settings.nvg.mode}
-                  onChange={(v) => update((s) => ({ ...s, nvg: { ...s.nvg, mode: v } }))}
-                  options={[
-                    { value: "green", label: "Green NVG" },
-                    { value: "blue", label: "Blue NVG" },
-                  ]}
-                />
-                <label className="field">
-                  <span className="muted small">Screen</span>
-                  <Select label="Night vision screen" value={settings.nvg.monitor} options={monitorOptions} onChange={(v) => update((s) => ({ ...s, nvg: { ...s.nvg, monitor: v } }))} />
-                </label>
-              </div>
-              <div className="tool">
-                <div className="tool-head">
-                  <Icon name="crosshair" />
-                  <h3>Sight colour</h3>
-                </div>
-                <p className="muted small">Pushes a sight's colour toward black so it stands out. Stays on until you turn it off.</p>
-                <Segmented
-                  value={settings.holo.mode}
-                  onChange={(v) => update((s) => ({ ...s, holo: { ...s.holo, mode: v } }))}
-                  options={[
-                    { value: "off", label: "Off" },
-                    { value: "greenTrueBlack", label: "Green True Black" },
-                    { value: "redBlackHolo", label: "Red Black Holo" },
-                  ]}
-                />
-                <Slider
-                  label="Strength"
-                  value={settings.holo.strength}
-                  min={0}
-                  max={100}
-                  step={1}
-                  def={85}
-                  unit="%"
-                  disabled={settings.holo.mode === "off"}
-                  onChange={(v) => update((s) => ({ ...s, holo: { ...s.holo, strength: v } }))}
-                />
-                {!info.magnifier && <p className="note warn">Sight colours use the Windows colour matrix, so they only work on Windows.</p>}
-              </div>
-            </>
-          ) : (
-            <div className="tool tool-hint">
-              <Icon name="sparkle" />
-              <p className="muted small">Pick the Rust profile for night vision and sight colour tools. Ultra Zoom is on its own page in the menu.</p>
-            </div>
-          )}
-        </div>
-      </Panel>
-
     </div>
   );
 }

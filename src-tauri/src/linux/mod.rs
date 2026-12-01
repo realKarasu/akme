@@ -36,6 +36,10 @@ pub fn forget_luna_autostart() -> bool {
 /// old AppImage is a single file the person can delete.
 pub fn remove_luna_install() {}
 
+pub mod shortcut {
+    pub fn make(_from_luna: bool, _app_id: &str) {}
+}
+
 /// Quotes a path for the Exec key of a desktop entry.
 fn quote(s: &str) -> String {
     let mut out = String::from("\"");

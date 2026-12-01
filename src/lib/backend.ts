@@ -265,7 +265,6 @@ export const api = {
       activeGamma: {},
       color: { hue: 0, saturation: 100, vibrance: 100 },
       activeColor: "",
-      holo: { ...current.holo, mode: "off" },
     };
     demoSave(s);
     return s;

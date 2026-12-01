@@ -103,22 +103,11 @@ export function hueMatrix(deg: number): Mat5 {
   return m;
 }
 
-export type HoloMode = "off" | "greenTrueBlack" | "redBlackHolo";
-
-export function holoMatrix(mode: HoloMode, strength: number): Mat5 {
-  const k = clamp(strength, 0, 1);
-  const m = identity();
-  if (mode === "off") return m;
-  const ch = mode === "greenTrueBlack" ? 1 : 0;
-  for (let j = 0; j < 3; j++) m[ch][j] = j === ch ? 1 - k : k / 2;
-  return m;
-}
-
-/** Order: holo on the game's colours, then hue, then saturation (x vibrance factor). */
-export function colorMatrix(p: ColorParams, vibFactor: number, holo: HoloMode = "off", holoStrength = 0): Mat5 {
+/** Order: hue first, then saturation (x vibrance factor). */
+export function colorMatrix(p: ColorParams, vibFactor: number): Mat5 {
   const c = clampColor(p);
   const s = (c.saturation / 100) * Math.max(0, vibFactor);
-  return mul(saturationMatrix(s), mul(hueMatrix(c.hue), holoMatrix(holo, holoStrength)));
+  return mul(saturationMatrix(s), hueMatrix(c.hue));
 }
 
 /**
@@ -126,9 +115,9 @@ export function colorMatrix(p: ColorParams, vibFactor: number, holo: HoloMode = 
  * exactly the output on screens without driver vibrance; on NVIDIA and AMD the
  * driver covers what it can (usually up to 200 %) and the matrix the rest.
  */
-export function previewMatrix(p: ColorParams, holo: HoloMode = "off", holoStrength = 0): Mat5 {
+export function previewMatrix(p: ColorParams): Mat5 {
   const c = clampColor(p);
-  return colorMatrix(c, c.vibrance / 100, holo, holoStrength);
+  return colorMatrix(c, c.vibrance / 100);
 }
 
 export function isIdentity(m: Mat5): boolean {
@@ -163,7 +152,3 @@ export function processPixels(src: Uint8ClampedArray, dst: Uint8ClampedArray, m:
   }
 }
 
-export const NVG_TONES: Record<"green" | "blue", Tone> = {
-  green: { gamma: 3, brightness: 0, contrast: 100, red: 35, green: 100, blue: 35 },
-  blue: { gamma: 3, brightness: 0, contrast: 100, red: 35, green: 70, blue: 100 },
-};

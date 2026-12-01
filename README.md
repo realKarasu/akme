@@ -11,8 +11,8 @@
 <h3 align="center">Make your games easier to see, on every screen you own.</h3>
 
 <p align="center">
-  Akmē brightens dark corners, makes colours pop, puts a crosshair in the middle of your screen<br>
-  and gives you night vision at the press of a key. It runs on Windows, macOS and Linux.
+  Akmē brightens dark corners, makes colours pop and puts a crosshair in the middle of your screen.<br>
+  It runs on Windows, macOS and Linux.
 </p>
 
 <p align="center"><sub>Akmē was called Luna up to version 0.9.1. Installed copies of Luna update to Akmē by themselves and keep their settings.</sub></p>
@@ -43,7 +43,7 @@ Once installed, Akmē keeps itself up to date: new versions are downloaded and c
 - **One setting per screen.** Each monitor gets its own look, saved for next time.
 - **Presets in one click.** 27 ready-made looks, your own presets, and share codes to swap them with friends.
 - **Crosshair overlay.** 10 designs, any colour and size, on top of any game, on the screen you choose.
-- **Night vision and zoom.** Hold a key for a green or blue night vision look, or to magnify the middle of the screen.
+- **Ultra Zoom** (Windows). Hold a key to magnify the middle of the screen.
 - **Borderless window** (Windows). Takes the frame off a game in windowed mode, keeping its size or filling the screen, by key or by itself for the games you pick.
 - **Game profiles** (Windows). Pick a gamma and colour preset, a crosshair, a resolution and refresh rate for each game, on one screen or several: Akmē sets them when the game starts and puts everything back when it closes. Games installed by Steam, Epic and GOG are listed for you.
 - **FPS counter and Potato Mode** (Windows). A small frame counter in a corner of the screen, with a frame time graph and the load of the PC if you want them, and one switch that gives the game everything a slow PC has.
@@ -56,12 +56,14 @@ Once installed, Akmē keeps itself up to date: new versions are downloaded and c
 
 Akmē never opens, reads or changes a game's files or memory. It only uses the screen settings your system offers to every program, like night light tools do.
 
+The menu has six sections, each with its tabs: **Display** (Adjust, Presets), **Aim** (Crosshair, Zoom), **Games** (Performance, Borderless), **System** (Optimizer, Clean, Debloat), **Look** (Theme, Cursor) and **Settings** (General, Binds). Tabs that only work on Windows are hidden on macOS and Linux.
+
 ## Your first five minutes
 
 1. **Install and open Akmē.** It sits in the system tray (the menu bar on macOS) while it runs.
-2. **Pick your screen** at the top of the Display page, then try a preset or move the Gamma slider. The preview shows the change before and after.
-3. **Set your keys** on the Binds page: one for night vision, one for the look wheel, one to switch tuning on and off.
-4. **Turn on the crosshair** if you want one, and choose its shape and colour.
+2. **Pick your screen** at the top of Display, then try a preset or move the Gamma slider. The preview shows the change before and after.
+3. **Set your keys** in Settings, Binds tab: one for the look wheel, one to switch tuning on and off, one for the zoom.
+4. **Turn on the crosshair** in Aim if you want one, and choose its shape and colour.
 5. **Done.** Quit Akmē or press Reset at any time and your screens go back to exactly how they were.
 
 ## First launch, system by system
@@ -109,13 +111,11 @@ Akmē is not signed with a paid certificate, so SmartScreen warns about it the f
 | --- | :---: | :---: | :---: |
 | Gamma, brightness, contrast, red, green, blue | ✓ | ✓ | ✓ |
 | Presets, share codes, before/after preview | ✓ | ✓ | ✓ |
-| Night vision (green, blue) | ✓ | ✓ | ✓ |
 | Crosshair overlay | ✓ | ✓ | ✓ |
 | Binds and look wheel | ✓ | ✓ (Accessibility) | ✓ (keyboard, mouse 1 to 3) |
 | Vibrance, NVIDIA | ✓ | | ✓ |
 | Vibrance, AMD | ✓ | | |
 | Hue, saturation, colour boost | ✓ | | |
-| Sight colours (True Black, Red Black Holo) | ✓ | | |
 | Ultra Zoom | ✓ | | |
 | Borderless window | ✓ | | |
 | Game profiles, FPS counter, Potato Mode | ✓ | | |
@@ -162,12 +162,11 @@ Only to check this repository for a new version, which you can turn off in Setti
 
 ### Game tools
 - **Ultra Zoom** (Windows): hold a key or mouse button to magnify the middle of a chosen screen (1.5x to 8x).
-- **Rust profile**: **Green NVG** and **Blue NVG** (gamma 3.00 with a tint while a bind is held), plus **Green True Black** and **Red Black Holo** on Windows, a colour matrix that pushes a sight's colour toward black.
 - **Borderless** (Windows): pick an open window and click Make borderless, or press your key in game. By default the game keeps its size and place; it can also fill the screen, sit centred at 16:9, 21:9 or 4:3, or take a custom size. Remember a game and Akmē does it by itself each time it opens.
 - **Game profiles** (Windows): add a game from the ones Steam, Epic and GOG installed, from the open programs, or by its program name. A profile can also set the mode of your other screens, for graphics cards that only offer a screen's best mode when another screen runs slower: the other screens change first and everything goes back in reverse. While it runs, Akmē applies its gamma preset, colour preset, crosshair (hidden, shown, or a saved slot), screen resolution and refresh rate, Potato Mode and Borderless. Everything goes back when it closes, when Akmē quits, and at the next start after a crash. Profiles start about two seconds after the game.
 - **FPS counter** (Windows): frames per second, frame time and 1% low of the game in front, in the corner and on the screen you choose. It can show the frames, the PC details, or both, with the colour, size and background you choose (a background of 0 leaves only the numbers). A frame time graph and a block of PC details (processor and graphics card load, card temperature, video memory and memory in use) can be added under it. Frames are read from Windows' own events, from the game for Direct3D 9 to 12 and from the display for Vulkan and OpenGL, so counting needs Akmē to run as administrator; the PC details do not. It cannot show over exclusive full screen, and processor temperature is not read.
 - **Potato Mode** (Windows): the game in front gets high priority, other programs in your session slow down with Windows' efficiency mode, and the power plan, Game Mode, background recording, transparency and animations switches go on if they were off. Voice chat, streaming, music and system programs are left alone. By switch, by key, or per game profile, and undone when it stops.
-- **Binds**: keyboard keys or mouse buttons for Zoom, Borderless, FPS counter, Potato Mode, NVG, Tuning on/off, four colour keys and the look wheel. Click a key box and press the key to record it.
+- **Binds**: keyboard keys or mouse buttons for Zoom, Borderless, FPS counter, Potato Mode, Tuning on/off, four colour keys and the look wheel. Click a key box and press the key to record it.
 - **Look wheel**: hold F7 (changeable), point with the mouse at one of up to 8 presets, release to apply.
 
 ### Crosshair overlay
@@ -221,8 +220,8 @@ Only to check this repository for a new version, which you can turn off in Setti
 
 | Part | Windows | macOS | Linux |
 | --- | --- | --- | --- |
-| Tone and NVG | `SetDeviceGammaRamp` | `CGSetDisplayTransferByTable` | XRandR CRTC gamma |
-| Hue, saturation, sight colours | `MagSetFullscreenColorEffect` | | |
+| Tone | `SetDeviceGammaRamp` | `CGSetDisplayTransferByTable` | XRandR CRTC gamma |
+| Hue, saturation | `MagSetFullscreenColorEffect` | | |
 | GPU per screen | DXGI adapters and outputs | | `/sys/class/drm` |
 | Vibrance, NVIDIA | NVAPI, from `nvapi64.dll` | | `nvidia-settings` |
 | Vibrance, AMD | ADL saturation, from `atiadlxx.dll` | | |

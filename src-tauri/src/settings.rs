@@ -20,7 +20,6 @@ pub struct Bind {
 #[serde(rename_all = "camelCase", default)]
 pub struct Binds {
     pub zoom: Option<Bind>,
-    pub nvg: Option<Bind>,
     pub tuning: Option<Bind>,
     pub color: Vec<Option<Bind>>,
     pub wheel: Option<Bind>,
@@ -48,36 +47,6 @@ pub struct ColorPreset {
     pub name: String,
     pub builtin: bool,
     pub color: ColorParams,
-}
-
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-pub struct Nvg {
-    /// "green" or "blue".
-    pub mode: String,
-    /// Monitor device name, empty = primary.
-    pub monitor: String,
-}
-
-impl Default for Nvg {
-    fn default() -> Self {
-        Nvg { mode: "green".into(), monitor: String::new() }
-    }
-}
-
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase", default)]
-pub struct HoloSettings {
-    /// "off", "greenTrueBlack" or "redBlackHolo".
-    pub mode: String,
-    /// 0 to 100 %.
-    pub strength: f64,
-}
-
-impl Default for HoloSettings {
-    fn default() -> Self {
-        HoloSettings { mode: "off".into(), strength: 85.0 }
-    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -363,10 +332,6 @@ pub struct Settings {
     /// Monitor -> gamma preset id currently applied (for labels).
     pub active_gamma: HashMap<String, String>,
     pub active_color: String,
-    /// "general" or "rust".
-    pub profile: String,
-    pub nvg: Nvg,
-    pub holo: HoloSettings,
     pub zoom: Zoom,
     pub borderless: Borderless,
     pub binds: Binds,
@@ -396,9 +361,6 @@ impl Default for Settings {
             color: ColorParams::default(),
             active_gamma: HashMap::new(),
             active_color: String::new(),
-            profile: "general".into(),
-            nvg: Nvg::default(),
-            holo: HoloSettings::default(),
             zoom: Zoom::default(),
             borderless: Borderless::default(),
             binds: Binds { wheel: Some(Bind { vk: 0x76, label: "F7".into() }), color: vec![None; 4], ..Binds::default() },
@@ -611,6 +573,17 @@ mod tests {
         assert_eq!(upgrade(custom).theme.background, "custom");
         let current: Settings = serde_json::from_str(r##"{"version": 2, "theme": {"skin": "terrain"}}"##).unwrap();
         assert_eq!(upgrade(current).theme.skin, "terrain");
+    }
+
+    #[test]
+    fn old_rust_tool_settings_still_load() {
+        let s: Settings = serde_json::from_str(
+            r##"{"version": 2, "profile": "rust", "nvg": {"tone": "green"}, "holo": "redBlack", "tuningOn": false,
+                "binds": {"nvg": {"vk": 78, "label": "N"}, "zoom": {"vk": 90, "label": "Z"}}}"##,
+        )
+        .unwrap();
+        assert!(!s.tuning_on);
+        assert_eq!(s.binds.zoom.as_ref().map(|b| b.vk), Some(90));
     }
 
     /// An empty folder of its own under the temp folder, removed when dropped.

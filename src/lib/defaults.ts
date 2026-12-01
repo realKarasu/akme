@@ -91,12 +91,9 @@ export function defaultSettings(): Settings {
     color: { hue: 0, saturation: 100, vibrance: 100 },
     activeGamma: {},
     activeColor: "",
-    profile: "general",
-    nvg: { mode: "green", monitor: "" },
-    holo: { mode: "off", strength: 85 },
     zoom: { factor: 2.5, monitor: "" },
     borderless: { fit: { mode: "stay", monitor: "", width: 1920, height: 1080 }, games: [] },
-    binds: { zoom: null, nvg: null, tuning: null, color: [null, null, null, null], wheel: { vk: 0x76, label: "F7" }, borderless: null, fps: null, potato: null },
+    binds: { zoom: null, tuning: null, color: [null, null, null, null], wheel: { vk: 0x76, label: "F7" }, borderless: null, fps: null, potato: null },
     games: [],
     fps: { enabled: false, corner: "topLeft", monitor: "", graph: false, details: false, showFps: true, background: 72, color: "#f2f4f7", size: 100 },
     cursor: { design: "classic", color: "#ffffff", outline: "#101216", size: 32 },
@@ -137,8 +134,6 @@ export function normalize(s: Settings): Settings {
   const out: Settings = {
     ...d,
     ...s,
-    nvg: { ...d.nvg, ...s.nvg },
-    holo: { ...d.holo, ...s.holo },
     zoom: { ...d.zoom, ...s.zoom },
     borderless: {
       fit: { ...d.borderless.fit, ...s.borderless?.fit },

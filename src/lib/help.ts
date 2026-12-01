@@ -20,7 +20,7 @@ export const HELP: HelpItem[] = [
   ],
   [
     "Does Akmē work on macOS and Linux?",
-    "Yes, with fewer tools. Gamma, brightness, contrast, red, green and blue, night vision, the crosshair, the look wheel and binds work on all three systems. On macOS, binds need the Accessibility permission (System Settings > Privacy & Security > Accessibility). On Linux, Akmē needs an X11 session, and NVIDIA cards also get the driver's digital vibrance through nvidia-settings. Hue, saturation, sight colours, Ultra Zoom and the Optimizer use Windows features and only exist there.",
+    "Yes, with fewer tools. Gamma, brightness, contrast, red, green and blue, the crosshair, the look wheel and binds work on all three systems. On macOS, binds need the Accessibility permission (System Settings > Privacy & Security > Accessibility). On Linux, Akmē needs an X11 session, and NVIDIA cards also get the driver's digital vibrance through nvidia-settings. Hue, saturation, Ultra Zoom and the Optimizer use Windows features and only exist there.",
   ],
   [
     "Does Akmē touch my games?",
@@ -36,7 +36,7 @@ export const HELP: HelpItem[] = [
   ],
   [
     "Does Akmē work on AMD and Intel graphics?",
-    "Yes. Akmē finds the card behind each screen by itself. On Windows it uses NVIDIA's digital vibrance, AMD's saturation setting, and on Intel or any other card a colour boost that looks the same. Gamma, night vision, the crosshair and the look wheel work on every card and every system.",
+    "Yes. Akmē finds the card behind each screen by itself. On Windows it uses NVIDIA's digital vibrance, AMD's saturation setting, and on Intel or any other card a colour boost that looks the same. Gamma, the crosshair and the look wheel work on every card and every system.",
   ],
   [
     "Can I undo the Optimizer?",

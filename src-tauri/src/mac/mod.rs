@@ -53,6 +53,10 @@ pub fn forget_luna_autostart() -> bool {
 /// Nothing to do on a Mac: the old Luna.app is a separate bundle the person can drag to the bin.
 pub fn remove_luna_install() {}
 
+pub mod shortcut {
+    pub fn make(_from_luna: bool, _app_id: &str) {}
+}
+
 /// Start at login through a per-user LaunchAgent.
 pub fn set_autostart(on: bool) -> Result<(), String> {
     let path = agent_path().ok_or("No home folder")?;

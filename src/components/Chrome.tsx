@@ -1,8 +1,10 @@
+import { useEffect, useRef, type KeyboardEvent } from "react";
 import type { Page } from "../types";
 import { useStore } from "../store";
 import { api, errorText, isTauri, windowAction } from "../lib/backend";
 import { vendorLabel, vibranceSummary } from "../lib/gpu";
 import { AkmeLogo, Icon } from "./Icon";
+import { SECTIONS, sectionOf, visibleTabs, type Section } from "../lib/nav";
 
 export function TitleBar({ onHelp }: { onHelp: () => void }) {
   const { settings, info, toast } = useStore();
@@ -52,52 +54,31 @@ export function TitleBar({ onHelp }: { onHelp: () => void }) {
   );
 }
 
-const MENU: { id: Page; label: string; icon: string }[] = [
-  { id: "display", label: "Display", icon: "display" },
-  { id: "presets", label: "Presets", icon: "presets" },
-  { id: "crosshair", label: "Crosshair", icon: "crosshair" },
-  { id: "zoom", label: "Zoom", icon: "zoom" },
-  { id: "borderless", label: "Borderless", icon: "borderless" },
-  { id: "games", label: "Games", icon: "games" },
-  { id: "optimizer", label: "Optimizer", icon: "optimizer" },
-  { id: "clean", label: "Clean", icon: "broom" },
-  { id: "debloat", label: "Debloat", icon: "debloat" },
-  { id: "cursor", label: "Cursor", icon: "cursor" },
-];
-const WINDOWS_ONLY: Page[] = ["zoom", "borderless", "games", "clean", "debloat", "cursor"];
-/** The name of a page, as the menu shows it. */
-export const pageLabel = (page: Page) => [...MENU, ...GENERAL].find((m) => m.id === page)?.label ?? "Akmē";
-const GENERAL: { id: Page; label: string; icon: string }[] = [
-  { id: "binds", label: "Binds", icon: "binds" },
-  { id: "theme", label: "Theme", icon: "theme" },
-  { id: "settings", label: "Settings", icon: "settings" },
-];
-
-export function Sidebar({ page, onPage }: { page: Page; onPage: (p: Page) => void }) {
+export function Sidebar({ page, onSection }: { page: Page; onSection: (s: Section) => void }) {
   const { settings, monitors, update, info } = useStore();
   const mon = monitors.find((m) => m.id === settings.selectedMonitor) ?? monitors[0];
   const gammaId = mon ? settings.activeGamma[mon.id] : "";
   const gamma = settings.gammaPresets.find((p) => p.id === gammaId);
   const color = settings.colorPresets.find((p) => p.id === settings.activeColor);
   const presetLabel = [gamma?.name, color?.name].filter(Boolean).join(" + ") || (mon && settings.tones[mon.id] ? "Custom" : "Neutral");
-
-  const item = (it: { id: Page; label: string; icon: string }) => (
-    <button key={it.id} type="button" className={`nav-item ${page === it.id ? "active" : ""}`} onClick={() => onPage(it.id)}>
-      <Icon name={it.icon} />
-      <span>{it.label}</span>
-    </button>
-  );
+  const current = sectionOf(page);
 
   return (
     <aside className="sidebar">
       <nav className="nav-groups" aria-label="Sections">
         <div className="nav-group">
-          <div className="nav-title">Menu</div>
-          {MENU.filter((m) => (m.id !== "optimizer" || info.optimizer) && (!WINDOWS_ONLY.includes(m.id) || info.platform === "windows")).map(item)}
-        </div>
-        <div className="nav-group">
-          <div className="nav-title">General</div>
-          {GENERAL.map(item)}
+          {SECTIONS.filter((s) => visibleTabs(s, info).length > 0).map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              className={`nav-item ${current.id === s.id ? "active" : ""}`}
+              aria-current={current.id === s.id ? "page" : undefined}
+              onClick={() => onSection(s)}
+            >
+              <Icon name={s.icon} />
+              <span>{s.label}</span>
+            </button>
+          ))}
         </div>
       </nav>
       <div className="side-spacer" />
@@ -125,7 +106,7 @@ export function Sidebar({ page, onPage }: { page: Page; onPage: (p: Page) => voi
 }
 
 export function StatusBar() {
-  const { settings, monitors } = useStore();
+  const { monitors } = useStore();
   const screens = monitors.length === 1 ? "1 screen" : `${monitors.length} screens`;
   const cards = [...new Set(monitors.map((m) => vendorLabel(m.vendor)))].join(" + ");
   return (
@@ -139,8 +120,6 @@ export function StatusBar() {
       )}
       <span className="sep" />
       <span>{vibranceSummary(monitors)}</span>
-      <span className="sep" />
-      <span>Profile: {settings.profile === "rust" ? "Rust" : "General"}</span>
       <span className="statusbar-right muted">Settings saved on this PC only</span>
     </footer>
   );
@@ -154,6 +133,56 @@ export function Toasts() {
         <div key={t.id} className={`toast ${t.tone}`}>
           {t.text}
         </div>
+      ))}
+    </div>
+  );
+}
+
+/** The pages of the open section, as tabs above the page. Hidden when there is only one. */
+/** Set when a tab is picked, so the tab keeps the focus once the new page has rendered. */
+let focusTab = false;
+
+export function SectionTabs({ page, onPage }: { page: Page; onPage: (p: Page) => void }) {
+  const { info } = useStore();
+  const bar = useRef<HTMLDivElement>(null);
+  const tabs = visibleTabs(sectionOf(page), info);
+  useEffect(() => {
+    if (!focusTab) return;
+    focusTab = false;
+    bar.current?.querySelector<HTMLButtonElement>('[aria-selected="true"]')?.focus();
+  }, [page]);
+  if (tabs.length < 2) return null;
+  const pick = (p: Page) => {
+    if (p === page) return;
+    focusTab = true;
+    onPage(p);
+  };
+  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const i = tabs.findIndex((t) => t.page === page);
+    const next =
+      e.key === "ArrowRight" ? (i + 1) % tabs.length
+      : e.key === "ArrowLeft" ? (i - 1 + tabs.length) % tabs.length
+      : e.key === "Home" ? 0
+      : e.key === "End" ? tabs.length - 1
+      : -1;
+    if (next < 0) return;
+    e.preventDefault();
+    pick(tabs[next].page);
+  };
+  return (
+    <div ref={bar} className="section-tabs" role="tablist" aria-label={sectionOf(page).label} onKeyDown={onKey}>
+      {tabs.map((t) => (
+        <button
+          key={t.page}
+          type="button"
+          role="tab"
+          aria-selected={t.page === page}
+          tabIndex={t.page === page ? 0 : -1}
+          className={`section-tab ${t.page === page ? "active" : ""}`}
+          onClick={() => pick(t.page)}
+        >
+          {t.label}
+        </button>
       ))}
     </div>
   );
