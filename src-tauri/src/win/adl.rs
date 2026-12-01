@@ -108,6 +108,13 @@ fn c_text(buf: &[u8]) -> String {
     String::from_utf8_lossy(&buf[..len]).trim().to_string()
 }
 
+/// One ADL adapter and the PCI bus it sits on.
+#[derive(Clone, Copy, Debug)]
+pub struct AdlAdapter {
+    pub index: i32,
+    pub bus: i32,
+}
+
 /// A loaded ADL with its context. Dropping it calls ADL2_Main_Control_Destroy.
 pub struct AdlLib {
     ctx: Ctx,
@@ -204,6 +211,24 @@ impl AdlLib {
             }
         }
         None
+    }
+
+    /// Present adapters, once each, with their PCI bus (for the hardware page).
+    pub fn present_adapters(&self) -> Vec<AdlAdapter> {
+        let mut out: Vec<AdlAdapter> = Vec::new();
+        for a in self.adapters() {
+            if a.present != 0 && !out.iter().any(|x| x.index == a.adapter_index) {
+                out.push(AdlAdapter { index: a.adapter_index, bus: a.bus_number });
+            }
+        }
+        out
+    }
+
+    /// Every sensor of one adapter: for each, whether the card has it and its value.
+    pub fn pmlog(&self, adapter: i32) -> Option<[[i32; 2]; 256]> {
+        let get = self.pmlog?;
+        let mut data = PmLogData { size: std::mem::size_of::<PmLogData>() as i32, sensors: [[0; 2]; 256] };
+        (unsafe { get(self.ctx, adapter, &mut data) } == ADL_OK).then_some(data.sensors)
     }
 
     /// Connected, mapped displays of one ADL adapter: their display indexes.
