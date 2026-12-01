@@ -293,6 +293,71 @@ export const SCAN_HELP: HelpItem[] = [
   ],
 ];
 
+export const DISCORD_HELP: HelpItem[] = [
+  [
+    "Can this get my account banned?",
+    "Yes. Discord does not allow apps to act as your account with your token. Akmē goes slowly and acts like the Discord website, but Discord can still limit or ban an account that does this. You take that risk.",
+  ],
+  [
+    "Where is my token kept?",
+    "In Windows Credential Manager, under Akme/Discord, protected by your Windows sign-in. It is never in Akmē's settings files, never written to a log, never shown again, and only sent to discord.com.",
+  ],
+  [
+    "Is it safe to give Akmē my token?",
+    "Akmē is open source, so you can read what it does with it. Anyone who has your token can use your account: never paste it anywhere you do not trust, and never share it.",
+  ],
+  [
+    "Discord asks for my password or a captcha.",
+    "Some changes, like the picture or the name, can ask for one. Akmē cannot answer them and never tries again on its own. Make that change in the Discord app.",
+  ],
+  [
+    "How do I stop using it?",
+    "Press Sign out: Akmē forgets the token. Changing your Discord password also makes the old token stop working everywhere.",
+  ],
+];
+
+export const FRIENDS_HELP: HelpItem[] = [
+  [
+    "Why is it so slow?",
+    "Akmē waits a few seconds between people, a bit more or less each time, and waits longer whenever Discord asks it to slow down. Removing many friends in a burst is what gets accounts flagged. Careful is the safest pace.",
+  ],
+  [
+    "Are people told?",
+    "No. Removed friends, declined requests and cancelled requests are not told. They can see you are no longer in their list.",
+  ],
+  [
+    "Can I undo a removal?",
+    "No. To be friends again, one of you has to send a new request and the other has to accept it.",
+  ],
+  [
+    "Can I leave the page?",
+    "Yes. The job keeps going in Akmē while you use other pages. Come back to see where it is, pause or stop it.",
+  ],
+];
+
+export const MESSAGES_HELP: HelpItem[] = [
+  [
+    "Can deleted messages come back?",
+    "No. A deleted message is gone for everyone, for good. Akmē always counts first and asks before it deletes anything.",
+  ],
+  [
+    "Which messages are deleted?",
+    "Only the ones you sent, in the conversation or channel you picked, between the dates you set. Other people's messages and system messages like calls and pins stay.",
+  ],
+  [
+    "Can this get my account banned?",
+    "Yes. Deleting many messages with your token breaks Discord's rules even when it is slow. Akmē deletes about one message a second or slower, and waits as long as Discord asks when it says to slow down.",
+  ],
+  [
+    "How do I delete in a server?",
+    "In Discord, turn on Developer Mode in Settings, Advanced, then right-click the channel, pick Copy Channel ID and paste it under Channel id.",
+  ],
+  [
+    "Some messages failed.",
+    "Discord may refuse a few, for example in a channel you can no longer see. Count again later and delete what is left.",
+  ],
+];
+
 /** The questions for a page: its own, or the general ones. */
 export function helpFor(page: string): HelpItem[] {
   switch (page) {
@@ -316,6 +381,12 @@ export function helpFor(page: string): HelpItem[] {
       return CHECKUP_HELP;
     case "scan":
       return SCAN_HELP;
+    case "discord":
+      return DISCORD_HELP;
+    case "friends":
+      return FRIENDS_HELP;
+    case "messages":
+      return MESSAGES_HELP;
     default:
       return HELP;
   }

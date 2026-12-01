@@ -231,6 +231,13 @@ Only to check this repository for a new version, which you can turn off in Setti
 - **VirusTotal** uses your own free key, kept in Windows Credential Manager. **Check the hash** sends only the SHA-256. When VirusTotal does not know the file, **Upload the file** sends it after a warning: uploaded files become available to VirusTotal's paying customers.
 - The last 20 scans are kept in Akmē's data folder.
 
+### Discord (Windows)
+
+- **Read this first**: these pages use your own Discord token to act as your account. Discord does not allow that, and it can get your account limited or banned. Deleted messages and removed friends cannot be brought back.
+- **Account**: paste your token once. Akmē checks it with Discord, keeps it in Windows Credential Manager (never in its settings files or logs, never shown again) and sends it only to discord.com. Change your status, custom status, display name, about me and picture. When Discord asks for a password or a captcha, Akmē says so and stops. **Sign out** forgets the token.
+- **Friends**: friends, received and sent requests, and blocked people, with search and select all. Remove, accept, decline, cancel or unblock many at once, one by one at a slow pace, with pause and stop.
+- **Messages**: pick a conversation or paste a server channel id, and optionally dates. Akmē counts your own messages, asks, then deletes them about one a second or slower. It follows Discord's rate limits and slows down when asked. Jobs keep running when you change page.
+
 ### Styles and settings
 - Six styles that change the whole look of the app, each with its own fonts and one detail of its own: **Akmē** (the default: black with curves of light in red, blue, green, violet, amber, cyan, pink or white, the logo and accent taking the same colour, or your own picture or GIF), **Nebula** (animated night sky, or your own picture or GIF), **Observatoire** (graphite night, tick marks under every slider), **Calibration** (light measuring lab, grey step wedge under the preview), **Terrain** (phosphor green, sight brackets, segmented sliders) and **Studio** (dense grading suite with a live histogram).
 - Accent colour for every style.

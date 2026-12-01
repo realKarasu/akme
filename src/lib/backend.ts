@@ -8,6 +8,8 @@ import { defaultSettings } from "./defaults";
 import { DEMO_REPORT, demoLive } from "./hardware";
 import { decodeShare, encodeShare } from "./sharecode";
 import { demoCheckup, demoProcesses, demoStartup } from "./pcdemo";
+import { discordDemo } from "./discordDemo";
+import type { DiscordConversation, DiscordJob, DiscordPace, DiscordProfile, DiscordRelation, RelationTask } from "../types";
 
 export const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -529,6 +531,69 @@ export const api = {
   },
   /** What a VirusTotal request is doing: waiting for the rate limit, uploading, analysing. */
   onScanProgress: (cb: (text: string) => void) => on<string>("scan-progress", cb),
+
+  // ---- Discord: the token stays in Windows Credential Manager, the page never sees it again ----
+  async discordSignIn(token: string): Promise<DiscordProfile> {
+    if (isTauri) return invoke("discord_sign_in", { token });
+    return discordDemo.signIn(token);
+  },
+  async discordSignOut(): Promise<void> {
+    if (isTauri) return invoke("discord_sign_out");
+    return discordDemo.signOut();
+  },
+  /** The signed-in account, or null when no token is kept. */
+  async discordProfile(): Promise<DiscordProfile | null> {
+    if (isTauri) return invoke("discord_profile");
+    return discordDemo.profile();
+  },
+  async discordSetPresence(status: string, text: string, emoji: string): Promise<DiscordProfile> {
+    if (isTauri) return invoke("discord_set_presence", { status, text, emoji });
+    return discordDemo.setPresence(status, text, emoji);
+  },
+  async discordSetName(name: string): Promise<DiscordProfile> {
+    if (isTauri) return invoke("discord_set_name", { name });
+    return discordDemo.setName(name);
+  },
+  async discordSetBio(bio: string): Promise<DiscordProfile> {
+    if (isTauri) return invoke("discord_set_bio", { bio });
+    return discordDemo.setBio(bio);
+  },
+  /** data is a data:image/...;base64 URI. */
+  async discordSetAvatar(data: string): Promise<DiscordProfile> {
+    if (isTauri) return invoke("discord_set_avatar", { data });
+    return discordDemo.setAvatar(data);
+  },
+  async discordRelations(): Promise<DiscordRelation[]> {
+    if (isTauri) return invoke("discord_relations");
+    return discordDemo.relations();
+  },
+  async discordRelationsStart(tasks: RelationTask[], pace: DiscordPace): Promise<void> {
+    if (isTauri) return invoke("discord_relations_start", { tasks, pace });
+    return discordDemo.relationsStart(tasks, pace);
+  },
+  async discordConversations(): Promise<DiscordConversation[]> {
+    if (isTauri) return invoke("discord_conversations");
+    return discordDemo.conversations();
+  },
+  /** Counts the user's own messages in a channel. Dates are milliseconds since 1970. */
+  async discordScanStart(channel: string, after: number | null, before: number | null): Promise<void> {
+    if (isTauri) return invoke("discord_scan_start", { channel, after, before });
+    return discordDemo.scanStart(channel, after, before);
+  },
+  /** Deletes what the last count found in this channel. */
+  async discordDeleteStart(channel: string, pace: DiscordPace): Promise<void> {
+    if (isTauri) return invoke("discord_delete_start", { channel, pace });
+    return discordDemo.deleteStart(channel, pace);
+  },
+  async discordJobControl(slot: DiscordJob["slot"], action: "pause" | "resume" | "stop"): Promise<void> {
+    if (isTauri) return invoke("discord_job_control", { slot, action });
+    return discordDemo.control(slot, action);
+  },
+  async discordJobs(): Promise<DiscordJob[]> {
+    if (isTauri) return invoke("discord_jobs");
+    return discordDemo.jobs();
+  },
+  onDiscordJob: (cb: (j: DiscordJob) => void) => on<DiscordJob>("discord-job", cb),
 };
 
 let demoScanKey = false;
