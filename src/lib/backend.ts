@@ -242,7 +242,7 @@ export const api = {
       driverVibrance: true,
       magnifier: true,
       gammaStrength: {},
-      version: "0.9.0",
+      version: "0.9.1",
       dataDir: "%APPDATA%\\Luna",
       autostart: false,
       update: IDLE_UPDATE,
