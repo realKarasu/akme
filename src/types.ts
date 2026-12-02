@@ -314,6 +314,7 @@ export interface Settings {
   crosshair: CrosshairSettings;
   theme: Theme;
   app: { startWithWindows: boolean; startMinimized: boolean; closeToTray: boolean; autoUpdate: boolean };
+  fans: FanSettings;
 }
 
 export interface MonitorInfo {
@@ -418,6 +419,7 @@ export type Page =
   | "clean"
   | "debloat"
   | "hardware"
+  | "fans"
   | "processes"
   | "checkup"
   | "scan"
@@ -834,4 +836,75 @@ export interface DiscordJob {
   error: string | null;
   /** Discord asked to slow down; the job now goes slower. */
   slowed: boolean;
+}
+
+// ---------------- fans ----------------
+
+export type FanMode = "auto" | "fixed" | "curve";
+export type FanFailure = "full" | "auto";
+
+export interface CurvePoint {
+  temp: number;
+  percent: number;
+}
+
+/** Settings of one fan, keyed by its id ("board0:1" or "gpu:<luid>"). */
+export interface FanProfile {
+  id: string;
+  /** The user's name for the fan, empty for the chip's. */
+  label: string;
+  mode: FanMode;
+  /** Duty in Fixed mode, in percent. */
+  fixed: number;
+  points: CurvePoint[];
+  /** "cpu", "gpu:<luid>" or "board0:t2". The hottest one counts. */
+  sources: string[];
+  hysteresis: number;
+  /** Largest duty change per second, in percent. */
+  step: number;
+  /** Keeps the 20% floor of a processor fan. */
+  cpuFan: boolean;
+  allowZero: boolean;
+  forceZero: boolean;
+  onFailure: FanFailure;
+}
+
+export interface FanSettings {
+  applyAtStartup: boolean;
+  fans: FanProfile[];
+}
+
+export interface FanInfo {
+  id: string;
+  name: string;
+  group: string;
+  rpm: number | null;
+  percent: number | null;
+  writable: boolean;
+  controlled: boolean;
+  failed: boolean;
+  note: string | null;
+  /** [duty, RPM] pairs from the last calibration. */
+  calibration: [number, number][];
+}
+
+export interface FanSource {
+  id: string;
+  name: string;
+  temp: number | null;
+}
+
+export type BoardState = "ready" | "notAdmin" | "noDriver" | "noModule" | "noChip" | "error";
+
+export interface FansStatus {
+  admin: boolean;
+  board: BoardState;
+  boardDetail: string | null;
+  chips: { name: string; writable: boolean }[];
+  skipped: { name: string; reason: string }[];
+  fans: FanInfo[];
+  sources: FanSource[];
+  active: boolean;
+  settings: FanSettings;
+  calibrating: string | null;
 }

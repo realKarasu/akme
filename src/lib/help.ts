@@ -204,7 +204,7 @@ export const HARDWARE_HELP: HelpItem[] = [
   ],
   [
     "Does Akmē install a driver?",
-    "No. Akmē only uses PawnIO when you installed it yourself, and it never uses the old WinRing0 driver that antivirus programs flag. It only reads sensors and never changes a clock, a voltage or a fan.",
+    "No. Akmē only uses PawnIO when you installed it yourself, and it never uses the old WinRing0 driver that antivirus programs flag. This page only reads sensors and never changes a clock or a voltage. Fan speeds are only changed on the Fans page, when you apply them there.",
   ],
   [
     "Does this page slow my PC down?",
@@ -217,6 +217,41 @@ export const HARDWARE_HELP: HelpItem[] = [
   [
     "Why does the clock differ from CPU-Z?",
     "Akmē shows the clock Windows measures for each thread over the last second, and the processor clock is the fastest thread. Tools that sample the cores directly can show a slightly different number, and clocks change many times a second.",
+  ],
+];
+
+export const FANS_HELP: HelpItem[] = [
+  [
+    "Why are my motherboard fans missing?",
+    "Akmē talks to the fan chip on the motherboard through PawnIO, a small signed driver you install from pawnio.eu, and it needs administrator. It knows ITE IT86xx and IT87xx chips and Nuvoton NCT6775 to NCT6799 chips. Other chips are not shown, and a chip Akmē does not know well is only read, never written.",
+  ],
+  [
+    "What happens to the fans when Akmē closes?",
+    "Every fan goes back to the motherboard or the graphics driver, with the mode and speed it had before. That also happens when you press Restore all to auto, when you sign out or shut down, and if Akmē crashes.",
+  ],
+  [
+    "Can a fan stop?",
+    "Only if you allow it, and never the processor fan unless you turn off This header cools the processor. The processor fan stays at 20% or more, other fans at 10% or more.",
+  ],
+  [
+    "What if a temperature stops answering?",
+    "A fan that follows a curve then runs at full speed, or goes back to the firmware if you chose that. Fixed speeds do not need a temperature.",
+  ],
+  [
+    "What do hysteresis and the largest change do?",
+    "Hysteresis makes the fan wait until a temperature has fallen a few degrees before it slows down, so it does not hunt up and down. The largest change limits how far the speed moves each second, so the fan speeds up and slows down smoothly.",
+  ],
+  [
+    "Why can I not set my graphics card fan?",
+    "Akmē sets NVIDIA fans through the NVIDIA driver and older AMD cards through the AMD driver. Radeon RX 7000 cards and newer use a fan curve inside AMD Software that Akmē does not change, so their fans are only shown.",
+  ],
+  [
+    "What does Calibrate do?",
+    "It runs the fan at a few fixed speeds for a few seconds each and notes the RPM at each one, so you can see the slowest speed that still turns it. The fan then goes back to its setting.",
+  ],
+  [
+    "Do the settings apply when Windows starts?",
+    "Only if you turn on Apply these settings when Akmē starts. It is off by default, so the firmware keeps the fans until you press Apply.",
   ],
 ];
 
@@ -379,6 +414,8 @@ export function helpFor(page: string): HelpItem[] {
       return CURSOR_HELP;
     case "hardware":
       return HARDWARE_HELP;
+    case "fans":
+      return FANS_HELP;
     case "processes":
       return PROCESSES_HELP;
     case "checkup":

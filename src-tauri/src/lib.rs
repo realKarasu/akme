@@ -289,6 +289,43 @@ mod app {
         plat::hardware::open_pawnio()
     }
 
+    fn pawnio_dir(app: &AppHandle) -> Option<std::path::PathBuf> {
+        app.path().resource_dir().ok().map(|d| d.join("pawnio"))
+    }
+
+    /// The fans page, read about once a second while it is open.
+    #[tauri::command]
+    async fn fans_status(app: AppHandle) -> Result<plat::fans::FansStatus, String> {
+        let modules = pawnio_dir(&app);
+        let saved = engine().settings.fans.clone();
+        tauri::async_runtime::spawn_blocking(move || plat::fans::status(modules, saved)).await.map_err(|e| e.to_string())?
+    }
+
+    /// Saves the fan settings and lets them drive the fans.
+    #[tauri::command]
+    async fn fans_apply(app: AppHandle, settings: settings::FanSettings) -> Result<plat::fans::FansStatus, String> {
+        let modules = pawnio_dir(&app);
+        engine().set_fan_settings(settings.clone());
+        tauri::async_runtime::spawn_blocking(move || plat::fans::apply(modules, settings)).await.map_err(|e| e.to_string())?
+    }
+
+    /// Every fan back to the motherboard and the drivers.
+    #[tauri::command]
+    async fn fans_restore_all() {
+        tauri::async_runtime::spawn_blocking(plat::fans::restore_all).await.ok();
+    }
+
+    #[tauri::command]
+    async fn fans_calibrate(id: String) -> Result<(), String> {
+        plat::fans::calibrate(&id)
+    }
+
+    /// The page closed. Fans Akmē drives keep being driven.
+    #[tauri::command]
+    async fn fans_stop() {
+        tauri::async_runtime::spawn_blocking(plat::fans::unwatch).await.ok();
+    }
+
     #[tauri::command]
     async fn borderless_windows() -> Vec<WindowInfo> {
         plat::borderless::list()
@@ -408,6 +445,8 @@ mod app {
     }
 
     fn shutdown() {
+        // Fans first: they must go back to the firmware even if the rest fails.
+        plat::fans::restore_all();
         if engine::engine_ready() {
             engine().shutdown();
         }
@@ -510,6 +549,7 @@ mod app {
             plat::games::restore_all_modes();
             plat::potato::stop_after_panic();
             plat::fps::stop();
+            plat::fans::restore_after_panic();
             default_hook(info);
         }));
 
@@ -552,6 +592,11 @@ mod app {
                 hardware_live,
                 hardware_stop,
                 hardware_open_pawnio,
+                fans_status,
+                fans_apply,
+                fans_restore_all,
+                fans_calibrate,
+                fans_stop,
                 borderless_windows,
                 borderless_apply,
                 borderless_restore,
@@ -621,6 +666,8 @@ mod app {
                 let start_hidden = autostarted && settings.app.start_minimized;
                 // Potato Mode left on by a run that did not quit cleanly goes off first.
                 plat::potato::recover();
+                // Off unless the user turned on "Apply at startup".
+                plat::fans::apply_at_startup(pawnio_dir(&handle), settings.fans.clone());
                 Engine::start(handle.clone(), ui_tx, settings);
                 plat::borderless::watch(|| {
                     let e = engine();

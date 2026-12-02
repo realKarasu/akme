@@ -12,6 +12,7 @@ import { helpFor } from "./lib/help";
 import { DebloatPage } from "./pages/DebloatPage";
 import { CursorPage } from "./pages/CursorPage";
 import { HardwarePage } from "./pages/HardwarePage";
+import { FansPage } from "./pages/FansPage";
 import { ProcessesPage } from "./pages/ProcessesPage";
 import { CheckupPage } from "./pages/CheckupPage";
 import { ScanPage } from "./pages/ScanPage";
@@ -210,6 +211,7 @@ function Shell() {
           {page === "clean" && info.platform === "windows" && <CleanPage />}
           {page === "debloat" && info.platform === "windows" && <DebloatPage />}
           {page === "hardware" && info.platform === "windows" && <HardwarePage />}
+          {page === "fans" && info.platform === "windows" && <FansPage />}
           {page === "processes" && info.platform === "windows" && <ProcessesPage />}
           {page === "checkup" && info.platform === "windows" && <CheckupPage />}
           {page === "scan" && info.platform === "windows" && <ScanPage />}

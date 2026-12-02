@@ -548,10 +548,19 @@ impl Engine {
 
     /// New settings from the main window.
     pub fn set_settings(&mut self, s: Settings) {
+        // The fans page saves its own part through `set_fan_settings`.
+        let fans = std::mem::take(&mut self.settings.fans);
         self.settings = s;
+        self.settings.fans = fans;
         self.fix_selection();
         self.dirty = true;
         self.apply_all();
+    }
+
+    /// Saves the fans page's settings without touching the rest.
+    pub fn set_fan_settings(&mut self, fans: crate::settings::FanSettings) {
+        self.settings.fans = fans;
+        self.dirty = true;
     }
 
     /// Changes made here (binds, tray) are sent back to the main window.
