@@ -421,6 +421,7 @@ export type Page =
   | "processes"
   | "checkup"
   | "scan"
+  | "disk"
   | "discord"
   | "friends"
   | "messages"
@@ -834,4 +835,96 @@ export interface DiscordJob {
   error: string | null;
   /** Discord asked to slow down; the job now goes slower. */
   slowed: boolean;
+}
+
+// ---------------- disk space page ----------------
+
+export interface DiskDrive {
+  /** "C:\\". */
+  path: string;
+  label: string;
+  /** "NTFS", "exFAT"... */
+  fs: string;
+  removable: boolean;
+  total: number;
+  free: number;
+}
+
+/** A file or folder of the scan. Ids belong to one scan. */
+export interface DiskNode {
+  id: number;
+  name: string;
+  size: number;
+  /** Files inside, 1 for a file. */
+  files: number;
+  dir: boolean;
+  hasChildren: boolean;
+  /** Akmē was not allowed to open this folder. */
+  denied: boolean;
+  /** A junction or folder link, not followed. */
+  link: boolean;
+}
+
+export interface DiskChildren {
+  items: DiskNode[];
+  /** Rows left out of the list, and their bytes. */
+  more: number;
+  moreBytes: number;
+}
+
+export interface DiskMapNode {
+  id: number;
+  name: string;
+  size: number;
+  dir: boolean;
+  /** Without what is too small to draw: the parent's size can be larger than their sum. */
+  children: DiskMapNode[];
+}
+
+export interface DiskCrumb {
+  id: number;
+  name: string;
+}
+
+export interface DiskMapView {
+  path: string;
+  trail: DiskCrumb[];
+  map: DiskMapNode;
+}
+
+export interface DiskFile {
+  id: number;
+  name: string;
+  path: string;
+  size: number;
+}
+
+export interface DiskType {
+  /** Lowercase, without the dot. Empty for files with no extension. */
+  ext: string;
+  bytes: number;
+  files: number;
+}
+
+export interface DiskSummary {
+  scan: number;
+  path: string;
+  root: DiskNode;
+  folders: number;
+  denied: number;
+  seconds: number;
+  admin: boolean;
+}
+
+export interface DiskProgress {
+  files: number;
+  folders: number;
+  bytes: number;
+  current: string;
+  seconds: number;
+}
+
+export interface DiskDeleteResult {
+  freed: number;
+  root: DiskNode;
 }

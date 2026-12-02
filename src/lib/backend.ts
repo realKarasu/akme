@@ -9,6 +9,8 @@ import { DEMO_REPORT, demoLive } from "./hardware";
 import { decodeShare, encodeShare } from "./sharecode";
 import { demoCheckup, demoProcesses, demoStartup } from "./pcdemo";
 import { discordDemo } from "./discordDemo";
+import { diskDemo } from "./diskDemo";
+import type { DiskChildren, DiskDeleteResult, DiskDrive, DiskFile, DiskMapView, DiskProgress, DiskSummary, DiskType } from "../types";
 import type { DiscordConversation, DiscordJob, DiscordLoginEvent, DiscordPace, DiscordProfile, DiscordRelation, RelationTask } from "../types";
 
 export const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -609,6 +611,52 @@ export const api = {
     return discordDemo.jobs();
   },
   onDiscordJob: (cb: (j: DiscordJob) => void) => on<DiscordJob>("discord-job", cb),
+
+  // ---------------- disk space ----------------
+  async diskDrives(): Promise<DiskDrive[]> {
+    if (isTauri) return invoke("disk_drives");
+    return diskDemo.drives();
+  },
+  /** The folder picker. Null when the user closes it. */
+  async diskPickFolder(): Promise<string | null> {
+    if (isTauri) return invoke("disk_pick_folder");
+    return diskDemo.pickFolder();
+  },
+  /** Scans a drive or folder; progress comes through onDiskProgress. */
+  async diskScan(path: string): Promise<DiskSummary> {
+    if (isTauri) return invoke("disk_scan", { path });
+    return diskDemo.scan(path);
+  },
+  async diskCancel(): Promise<void> {
+    if (isTauri) return invoke("disk_cancel");
+    return diskDemo.cancel();
+  },
+  async diskChildren(scan: number, id: number): Promise<DiskChildren> {
+    if (isTauri) return invoke("disk_children", { scan, id });
+    return diskDemo.children(scan, id);
+  },
+  async diskMap(scan: number, id: number): Promise<DiskMapView> {
+    if (isTauri) return invoke("disk_map", { scan, id });
+    return diskDemo.map(scan, id);
+  },
+  async diskLargest(scan: number): Promise<DiskFile[]> {
+    if (isTauri) return invoke("disk_largest", { scan });
+    return diskDemo.largest(scan);
+  },
+  async diskTypes(scan: number): Promise<DiskType[]> {
+    if (isTauri) return invoke("disk_types", { scan });
+    return diskDemo.types(scan);
+  },
+  async diskReveal(scan: number, id: number): Promise<void> {
+    if (isTauri) return invoke("disk_reveal", { scan, id });
+    return diskDemo.reveal(scan, id);
+  },
+  /** Sends the item to the Recycle Bin. */
+  async diskDelete(scan: number, id: number): Promise<DiskDeleteResult> {
+    if (isTauri) return invoke("disk_delete", { scan, id });
+    return diskDemo.remove(scan, id);
+  },
+  onDiskProgress: (cb: (p: DiskProgress) => void) => on<DiskProgress>("disk-progress", cb),
 };
 
 let demoScanKey = false;

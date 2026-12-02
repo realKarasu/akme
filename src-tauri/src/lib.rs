@@ -11,6 +11,7 @@ pub mod vibrance;
 
 mod checkup;
 mod discord;
+mod diskmap;
 mod engine;
 mod fit;
 mod games;
@@ -597,7 +598,17 @@ mod app {
                 crate::discord::discord_scan_start,
                 crate::discord::discord_delete_start,
                 crate::discord::discord_job_control,
-                crate::discord::discord_jobs
+                crate::discord::discord_jobs,
+                crate::diskmap::commands::disk_drives,
+                crate::diskmap::commands::disk_pick_folder,
+                crate::diskmap::commands::disk_scan,
+                crate::diskmap::commands::disk_cancel,
+                crate::diskmap::commands::disk_children,
+                crate::diskmap::commands::disk_map,
+                crate::diskmap::commands::disk_largest,
+                crate::diskmap::commands::disk_types,
+                crate::diskmap::commands::disk_reveal,
+                crate::diskmap::commands::disk_delete
             ])
             .setup(move |app| {
                 let handle = app.handle().clone();
