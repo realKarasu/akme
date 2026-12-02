@@ -2,12 +2,13 @@
 // small demo backend so the interface can still be explored.
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import type { AppState, Bind, CleanItem, CleanReport, CleanResult, CursorRole, CursorStatus, PackFile, DebloatItem, DebloatReport, DebloatResult, DisplayMode, Fit, GamesStatus, HardwareReport, InstalledGame, LiveReading, MonitorInfo, Page, PotatoStatus, Settings, SharePayload, TweakStatus, UpdateStatus, WindowInfo, CheckupProgress, CheckupReport, ProcessSnapshot, StartupEntry } from "../types";
+import type { AppState, Bind, CleanItem, CleanReport, CleanResult, CursorRole, CursorStatus, PackFile, DebloatItem, DebloatReport, DebloatResult, DisplayMode, Fit, GamesStatus, HardwareReport, InstalledGame, LiveReading, MonitorInfo, Page, PotatoStatus, Settings, SharePayload, TweakStatus, UpdateStatus, WindowInfo, CheckupProgress, CheckupReport, ProcessSnapshot, StartupEntry, ProgramList, UninstallOutcome, UninstallProgress, RemoveResult } from "../types";
 import type { DefenderResult, FileReport, ScanHistoryEntry, VtReport } from "../types";
 import { defaultSettings } from "./defaults";
 import { DEMO_REPORT, demoLive } from "./hardware";
 import { decodeShare, encodeShare } from "./sharecode";
 import { demoCheckup, demoProcesses, demoStartup } from "./pcdemo";
+import { demoUninstallList, demoUninstallRemove, demoUninstallRun } from "./uninstalldemo";
 import { discordDemo } from "./discordDemo";
 import type { DiscordConversation, DiscordJob, DiscordLoginEvent, DiscordPace, DiscordProfile, DiscordRelation, RelationTask } from "../types";
 
@@ -479,6 +480,22 @@ export const api = {
     return demoCheckup((p) => window.dispatchEvent(new CustomEvent("akme:checkup-progress", { detail: p })));
   },
   onCheckupProgress: (cb: (p: CheckupProgress) => void) => on<CheckupProgress>("checkup-progress", cb),
+
+  // Uninstaller. Leftovers are deleted by id, out of the last scan Rust kept, never by path.
+  async uninstallList(): Promise<ProgramList> {
+    if (isTauri) return invoke("uninstall_list");
+    return demoUninstallList();
+  },
+  /** Progress arrives on onUninstallProgress while it runs. */
+  async uninstallRun(id: string, restorePoint: boolean, quiet: boolean, force: boolean): Promise<UninstallOutcome> {
+    if (isTauri) return invoke("uninstall_run", { id, restorePoint, quiet, force });
+    return demoUninstallRun(id, force, (p) => window.dispatchEvent(new CustomEvent("akme:uninstall-progress", { detail: p })));
+  },
+  async uninstallRemove(ids: string[]): Promise<RemoveResult> {
+    if (isTauri) return invoke("uninstall_remove", { ids });
+    return demoUninstallRemove(ids);
+  },
+  onUninstallProgress: (cb: (p: UninstallProgress) => void) => on<UninstallProgress>("uninstall-progress", cb),
 
   // Virus scan. Files go to Rust by path, never as data; the VirusTotal key never comes back.
   async scanPick(): Promise<string | null> {

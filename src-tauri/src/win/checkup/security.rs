@@ -5,7 +5,7 @@ use super::wmi::{Get, Wmi};
 use crate::checkup::parse::{av_state, indirect_name, page_file_on, power_kind, update_date};
 use crate::checkup::{Antivirus, FirewallProfile, PowerPlan};
 use std::collections::HashSet;
-use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
+use winreg::enums::HKEY_LOCAL_MACHINE;
 use winreg::RegKey;
 
 /// None when Security Center could not be read (it does not exist on Windows Server).
@@ -97,27 +97,6 @@ pub fn page_file() -> Option<bool> {
 
 /// Programs as Settings > Apps lists them: Windows parts and updates are not counted.
 pub fn programs() -> u32 {
-    let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
-    let hkcu = RegKey::predef(HKEY_CURRENT_USER);
-    let mut seen = HashSet::new();
-    for (root, key) in [
-        (&hklm, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"),
-        (&hklm, r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"),
-        (&hkcu, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"),
-    ] {
-        let Ok(list) = root.open_subkey(key) else { continue };
-        for sub in list.enum_keys().flatten() {
-            let Ok(k) = list.open_subkey(&sub) else { continue };
-            let Ok(name) = k.get_value::<String, _>("DisplayName") else { continue };
-            if name.trim().is_empty()
-                || k.get_value::<u32, _>("SystemComponent").unwrap_or(0) == 1
-                || k.get_value::<String, _>("ParentKeyName").is_ok()
-                || k.get_value::<String, _>("ReleaseType").is_ok_and(|t| t.contains("Update") || t == "Hotfix")
-            {
-                continue;
-            }
-            seen.insert(name.trim().to_lowercase());
-        }
-    }
+    let seen: HashSet<String> = crate::win::uninstall::registry_entries().into_iter().map(|e| e.name.to_lowercase()).collect();
     seen.len() as u32
 }

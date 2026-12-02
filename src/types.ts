@@ -421,6 +421,7 @@ export type Page =
   | "processes"
   | "checkup"
   | "scan"
+  | "uninstall"
   | "discord"
   | "friends"
   | "messages"
@@ -834,4 +835,63 @@ export interface DiscordJob {
   error: string | null;
   /** Discord asked to slow down; the job now goes slower. */
   slowed: boolean;
+}
+
+// ---------------- uninstaller page ----------------
+
+/** An installed program, from the registry ("program") or the Microsoft Store ("store"). */
+export interface Program {
+  id: string;
+  name: string;
+  publisher: string;
+  version: string;
+  /** "2024-01-31", when Windows knows it. */
+  installDate: string | null;
+  /** Bytes, as the program reports it (0 when unknown). */
+  size: number;
+  location: string;
+  icon: string;
+  source: "program" | "store";
+  scope: "machine" | "user";
+  hasUninstaller: boolean;
+  /** It has a silent uninstall command. */
+  quiet: boolean;
+  needsAdmin: boolean;
+}
+
+export interface ProgramList {
+  programs: Program[];
+  admin: boolean;
+  storeError: string | null;
+}
+
+export interface Leftover {
+  id: string;
+  kind: "folder" | "registry" | "shortcut";
+  path: string;
+  bytes: number;
+  needsAdmin: boolean;
+  reason: string;
+}
+
+export interface UninstallOutcome {
+  name: string;
+  /** The program's own uninstaller ran. */
+  ran: boolean;
+  exitCode: number | null;
+  /** It is still in the list: the uninstall was cancelled or failed. */
+  stillInstalled: boolean;
+  leftovers: Leftover[];
+  errors: string[];
+}
+
+export interface UninstallProgress {
+  stage: "restore" | "uninstall" | "scan" | "remove";
+  label: string;
+}
+
+export interface RemoveResult {
+  removed: number;
+  freedBytes: number;
+  errors: string[];
 }

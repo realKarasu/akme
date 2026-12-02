@@ -20,6 +20,7 @@ mod scan;
 mod screens;
 mod sweep;
 mod taskman;
+mod uninstall;
 mod update;
 
 #[cfg(windows)]
@@ -254,6 +255,32 @@ mod app {
         use tauri::Emitter;
         let run = move || plat::checkup::run(|p| _ = app.emit("checkup-progress", p));
         tauri::async_runtime::spawn_blocking(run).await.map_err(|e| e.to_string())?
+    }
+
+    /// Installed programs and Store apps, for the Uninstaller page.
+    #[tauri::command]
+    async fn uninstall_list() -> Result<crate::uninstall::ProgramList, String> {
+        tauri::async_runtime::spawn_blocking(plat::uninstall::list).await.map_err(|e| e.to_string())
+    }
+
+    /// Runs a program's own uninstaller (unless `force`), then looks for what it left.
+    #[tauri::command]
+    async fn uninstall_run(
+        app: AppHandle,
+        id: String,
+        restore_point: bool,
+        quiet: bool,
+        force: bool,
+    ) -> Result<crate::uninstall::UninstallOutcome, String> {
+        use tauri::Emitter;
+        let run = move || plat::uninstall::run(&id, restore_point, quiet, force, |p| _ = app.emit("uninstall-progress", p));
+        tauri::async_runtime::spawn_blocking(run).await.map_err(|e| e.to_string())?
+    }
+
+    /// Deletes the leftovers the page ticked, out of the last scan only.
+    #[tauri::command]
+    async fn uninstall_remove(ids: Vec<String>) -> Result<crate::uninstall::RemoveResult, String> {
+        tauri::async_runtime::spawn_blocking(move || plat::uninstall::remove(&ids)).await.map_err(|e| e.to_string())
     }
 
     /// Starts an elevated copy of Akmē, then closes this one.
@@ -547,6 +574,9 @@ mod app {
                 process_reveal,
                 startup_list,
                 checkup_run,
+                uninstall_list,
+                uninstall_run,
+                uninstall_remove,
                 restart_admin,
                 hardware_report,
                 hardware_live,

@@ -19,6 +19,7 @@ pub mod potato;
 pub mod procs;
 pub mod scan;
 pub mod sysmon;
+pub mod uninstall;
 pub mod window;
 
 /// Opens a folder in the file manager.

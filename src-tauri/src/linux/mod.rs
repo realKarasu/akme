@@ -7,7 +7,7 @@ pub mod vib;
 
 pub use crate::unix::{
     borderless, checkup, cleaner, cursor, debloat, fps, games, hardware, hooks, library, mag, open_dir, optimizer, potato, procs,
-    relaunch_admin, sysmon, wait_for_exit, window,
+    relaunch_admin, sysmon, uninstall, wait_for_exit, window,
 };
 
 use std::path::PathBuf;

@@ -243,6 +243,33 @@ export const PROCESSES_HELP: HelpItem[] = [
   ],
 ];
 
+export const UNINSTALL_HELP: HelpItem[] = [
+  [
+    "What happens when I uninstall a program here?",
+    "Akmē runs the program's own uninstaller and waits until it has closed. Then it looks for what the program left behind: folders, settings in the registry and Start menu shortcuts. You see the list and tick what goes. Nothing is deleted without your tick.",
+  ],
+  [
+    "How does Akmē decide what is a leftover?",
+    "Only folders and registry keys named after the program, or after its publisher when they hold nothing else, inside Program Files, ProgramData, AppData and the Start menu. Folders of Windows, Microsoft, Common Files and other shared places are never offered, and neither is a folder another installed program still uses.",
+  ],
+  [
+    "What is Force remove?",
+    "It skips the program's uninstaller and goes straight to the leftover search. Use it when the uninstaller is missing or broken. The program's files may still be in use, so close it first.",
+  ],
+  [
+    "Why does it say administrator is needed?",
+    "Programs installed for every account live in Program Files and in the machine part of the registry, which only an administrator can change. Restart Akmē as administrator: Windows asks for permission, then Akmē opens again on this page. Programs installed for your account alone do not need it.",
+  ],
+  [
+    "Should I make a restore point?",
+    "It is a good idea before you remove drivers, antivirus or other programs that change Windows. It needs administrator, and Windows makes at most one a day.",
+  ],
+  [
+    "What about Microsoft Store apps?",
+    "They are removed for your account through Windows itself, then Akmē offers the app's data folder. Apps that are part of Windows are not listed. You can reinstall any of them from the Microsoft Store.",
+  ],
+];
+
 export const CHECKUP_HELP: HelpItem[] = [
   [
     "What does the checkup change?",
@@ -385,6 +412,8 @@ export function helpFor(page: string): HelpItem[] {
       return CHECKUP_HELP;
     case "scan":
       return SCAN_HELP;
+    case "uninstall":
+      return UNINSTALL_HELP;
     case "discord":
       return DISCORD_HELP;
     case "friends":

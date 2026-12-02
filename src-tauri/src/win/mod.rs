@@ -23,6 +23,7 @@ pub mod procs;
 pub mod scan;
 pub mod shortcut;
 pub mod sysmon;
+pub mod uninstall;
 pub mod vib;
 pub mod window;
 

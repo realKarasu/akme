@@ -1,0 +1,62 @@
+.un-tools {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.un-tools .grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.un-confirm {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.un-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.un-confirm .un-buttons {
+  margin-top: 4px;
+}
+
+.un-leftover {
+  justify-content: flex-start;
+  cursor: pointer;
+}
+
+.un-leftover input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+.un-leftover .row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.un-path {
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+
+.un-picked .row-title {
+  color: var(--accent);
+}
+
+@media (max-width: 640px) {
+  .un-tools {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

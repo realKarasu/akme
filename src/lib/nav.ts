@@ -65,6 +65,7 @@ export const SECTIONS: Section[] = [
       { page: "optimizer", label: "Optimizer", name: "Optimizer" },
       { page: "clean", label: "Clean", name: "Clean", windowsOnly: true },
       { page: "debloat", label: "Debloat", name: "Debloat", windowsOnly: true },
+      { page: "uninstall", label: "Uninstall", name: "Uninstaller", windowsOnly: true },
     ],
   },
   {

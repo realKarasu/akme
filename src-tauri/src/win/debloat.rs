@@ -682,7 +682,7 @@ fn set_service(name: &str, start: u32) -> Result<(), String> {
 
 // ---------------- apps ----------------
 
-fn powershell(script: &str) -> Result<String, String> {
+pub(crate) fn powershell(script: &str) -> Result<String, String> {
     let root = std::env::var("SystemRoot").unwrap_or_else(|_| r"C:\Windows".into());
     let exe = std::path::Path::new(&root).join(r"System32\WindowsPowerShell\v1.0\powershell.exe");
     let out = std::process::Command::new(exe)
@@ -945,12 +945,19 @@ pub fn undo_all() -> Vec<String> {
 
 /// A Windows restore point, for going back with System Restore. Needs administrator.
 pub fn restore_point() -> Result<(), String> {
+    restore_point_named("Akme debloat")
+}
+
+/// A restore point with its own description. The description is Akmē's own text, never the
+/// user's, and only letters and spaces are kept.
+pub fn restore_point_named(description: &str) -> Result<(), String> {
     if !admin() {
         return Err("A restore point needs Akmē as administrator.".into());
     }
-    powershell(
-        "$ErrorActionPreference='Stop'; Checkpoint-Computer -Description 'Akme debloat' -RestorePointType MODIFY_SETTINGS -WarningAction Stop",
-    )
+    let description: String = description.chars().filter(|c| c.is_ascii_alphanumeric() || *c == ' ').collect();
+    powershell(&format!(
+        "$ErrorActionPreference='Stop'; Checkpoint-Computer -Description '{description}' -RestorePointType MODIFY_SETTINGS -WarningAction Stop"
+    ))
     .map(|_| ())
     .map_err(|e| {
         if e.contains("1440") || e.to_lowercase().contains("already been created") {
