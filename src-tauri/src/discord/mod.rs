@@ -1,4 +1,5 @@
-//! Discord: the user's own account, friends and messages, through their own token.
+//! Discord: the user's own account, friends and messages, through their own token, pasted or
+//! obtained by signing in (QR code or discord.com, see login.rs).
 //!
 //! The token is kept in Windows Credential Manager, read here when a call needs it, sent only
 //! to discord.com and never handed back to the page. Everything else is plain HTTPS and builds
@@ -9,6 +10,7 @@ mod filter;
 mod http;
 mod jobs;
 mod limits;
+mod login;
 
 #[cfg(not(windows))]
 use crate::unix::credential;
@@ -46,14 +48,35 @@ fn digits(id: &str) -> Result<String, String> {
     Ok(id.to_string())
 }
 
-/// Checks the token with Discord, then keeps it. Nothing is saved when Discord refuses it.
-#[tauri::command]
-pub async fn discord_sign_in(token: String) -> Result<Profile, String> {
-    let token = clean_token(&token)?;
+/// Checks a token with Discord, then keeps it. Nothing is saved when Discord refuses it.
+async fn keep_token(token: String) -> Result<Profile, String> {
     let api = Api::new(token.clone()).await;
     let profile = account::profile(&api).await.map_err(|e| e.text())?;
+    jobs::stop_all();
     credential::write(TARGET, &token)?;
     Ok(profile)
+}
+
+#[tauri::command]
+pub async fn discord_sign_in(token: String) -> Result<Profile, String> {
+    keep_token(clean_token(&token)?).await
+}
+
+/// Shows a QR code to scan with the Discord app; progress comes as discord-login events.
+#[tauri::command]
+pub async fn discord_qr_start(app: AppHandle) {
+    login::qr_start(app);
+}
+
+#[tauri::command]
+pub async fn discord_qr_stop() {
+    login::qr_stop();
+}
+
+/// Opens Discord's own sign-in page in a private window; the result comes as a discord-login event.
+#[tauri::command]
+pub async fn discord_web_sign_in(app: AppHandle) -> Result<(), String> {
+    login::web_start(&app)
 }
 
 #[tauri::command]

@@ -234,7 +234,7 @@ Only to check this repository for a new version, which you can turn off in Setti
 ### Discord (Windows)
 
 - **Read this first**: these pages use your own Discord token to act as your account. Discord does not allow that, and it can get your account limited or banned. Deleted messages and removed friends cannot be brought back.
-- **Account**: paste your token once. Akmē checks it with Discord, keeps it in Windows Credential Manager (never in its settings files or logs, never shown again) and sends it only to discord.com. Change your status, custom status, display name, about me and picture. When Discord asks for a password or a captcha, Akmē says so and stops. **Sign out** forgets the token.
+- **Account**: sign in with a QR code scanned in the Discord app on your phone, on Discord's own sign-in page (a private window: password, two-factor and captcha work as usual), or by pasting your token. Akmē checks the token with Discord, keeps it in Windows Credential Manager (never in its settings files or logs, never shown again) and sends it only to discord.com. Change your status, custom status, display name, about me and picture. When Discord asks for a password or a captcha, Akmē says so and stops. **Sign out** forgets the token.
 - **Friends**: friends, received and sent requests, and blocked people, with search and select all. Remove, accept, decline, cancel or unblock many at once, one by one at a slow pace, with pause and stop.
 - **Messages**: pick a conversation or paste a server channel id, and optionally dates. Akmē counts your own messages, asks, then deletes them about one a second or slower. It follows Discord's rate limits and slows down when asked. Jobs keep running when you change page.
 

@@ -27,7 +27,7 @@ fn limits() -> std::sync::MutexGuard<'static, Limits> {
     LIMITS.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner())
 }
 
-fn user_agent() -> String {
+pub fn user_agent() -> String {
     format!("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/{CHROME} Safari/537.36")
 }
 
@@ -127,7 +127,7 @@ pub enum ApiError {
 impl ApiError {
     pub fn text(&self) -> String {
         match self {
-            ApiError::NoToken => "Sign in with your token first.".into(),
+            ApiError::NoToken => "Sign in on the Account tab first.".into(),
             ApiError::BadToken => {
                 "Discord did not accept this token. It may have changed when you signed out or changed your password.".into()
             }
@@ -203,6 +203,11 @@ impl Api {
         Api { token, props }
     }
 
+    /// A connection without a token, for the one call that hands a token out (the QR sign-in).
+    pub async fn anonymous() -> Self {
+        Api::new(String::new()).await
+    }
+
     /// Calls `path` (below /api/v9) and gives back Discord's JSON.
     pub async fn call(&self, method: Method, path: &str, body: Option<&Value>) -> Result<Value, ApiError> {
         let c = client()?;
@@ -212,9 +217,11 @@ impl Api {
             if !wait.is_zero() {
                 tokio::time::sleep(wait).await;
             }
-            let mut req = c
-                .request(method.clone(), format!("{BASE}{path}"))
-                .header("Authorization", &self.token)
+            let mut req = c.request(method.clone(), format!("{BASE}{path}"));
+            if !self.token.is_empty() {
+                req = req.header("Authorization", &self.token);
+            }
+            req = req
                 .header("X-Super-Properties", &self.props)
                 .header("X-Discord-Locale", "en-US")
                 .header("Accept-Language", "en-US,en;q=0.9")

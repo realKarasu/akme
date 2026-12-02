@@ -1,5 +1,5 @@
 // A pretend Discord account for the browser preview. Nothing here talks to Discord.
-import type { DiscordConversation, DiscordJob, DiscordPace, DiscordProfile, DiscordRelation, RelationTask } from "../types";
+import type { DiscordConversation, DiscordJob, DiscordLoginEvent, DiscordPace, DiscordProfile, DiscordRelation, RelationTask } from "../types";
 
 let profile: DiscordProfile | null = null;
 
@@ -69,11 +69,51 @@ function busy(slot: string) {
   if (j && (j.state === "running" || j.state === "paused")) throw new Error("A job is already running here. Stop it first.");
 }
 
+const demoProfile = (): DiscordProfile => ({
+  id: "1",
+  username: "demo.user",
+  globalName: "Demo",
+  avatarUrl: null,
+  bio: "Just testing.",
+  status: "online",
+  customText: null,
+  customEmoji: null,
+});
+
+// A checkerboard standing in for the QR code: the preview has no gateway to talk to.
+const DEMO_QR = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" shape-rendering="crispEdges"><rect width="8" height="8" fill="#fff"/>${Array.from(
+  { length: 36 },
+  (_, i) => ((i * 7) % 3 === 0 ? `<rect x="${1 + (i % 6)}" y="${1 + Math.floor(i / 6)}" width="1" height="1"/>` : ""),
+).join("")}</svg>`;
+
+let loginTimers: number[] = [];
+
+function login(e: Partial<DiscordLoginEvent> & Pick<DiscordLoginEvent, "method" | "state">, afterMs: number) {
+  const full: DiscordLoginEvent = { qr: null, user: null, avatarUrl: null, profile: null, error: null, ...e };
+  loginTimers.push(window.setTimeout(() => window.dispatchEvent(new CustomEvent("akme:discord-login", { detail: full })), afterMs));
+}
+
 export const discordDemo = {
   async signIn(token: string): Promise<DiscordProfile> {
     if (token.trim().length < 20) throw new Error("This does not look like a Discord token. Paste it again, without spaces or quotes.");
-    profile = { id: "1", username: "demo.user", globalName: "Demo", avatarUrl: null, bio: "Just testing.", status: "online", customText: null, customEmoji: null };
+    profile = demoProfile();
     return profile;
+  },
+  async qrStart() {
+    discordDemo.qrStop();
+    login({ method: "qr", state: "starting" }, 0);
+    login({ method: "qr", state: "ready", qr: DEMO_QR }, 600);
+    login({ method: "qr", state: "scanned", user: "demo.user" }, 4000);
+    loginTimers.push(window.setTimeout(() => (profile = demoProfile()), 6500));
+    login({ method: "qr", state: "done", profile: demoProfile() }, 6500);
+  },
+  async qrStop() {
+    loginTimers.forEach((t) => window.clearTimeout(t));
+    loginTimers = [];
+  },
+  async webSignIn() {
+    profile = demoProfile();
+    login({ method: "web", state: "done", profile }, 1500);
   },
   async signOut() {
     profile = null;

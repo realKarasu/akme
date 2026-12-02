@@ -299,6 +299,10 @@ export const DISCORD_HELP: HelpItem[] = [
     "Yes. Discord does not allow apps to act as your account with your token. Akmē goes slowly and acts like the Discord website, but Discord can still limit or ban an account that does this. You take that risk.",
   ],
   [
+    "How do I sign in without pasting a token?",
+    "Show a QR code and scan it with the Discord app on your phone (Settings, then Scan QR Code), or press Sign in on discord.com: Discord's own page opens in a private window, with your password, two-factor and captcha as usual. Either way Akmē only keeps the token Discord gives back.",
+  ],
+  [
     "Where is my token kept?",
     "In Windows Credential Manager, under Akme/Discord, protected by your Windows sign-in. It is never in Akmē's settings files, never written to a log, never shown again, and only sent to discord.com.",
   ],

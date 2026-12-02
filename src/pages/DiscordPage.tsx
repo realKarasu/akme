@@ -25,8 +25,51 @@ function dataUri(file: File): Promise<string> {
   });
 }
 
-function SignIn({ onDone }: { onDone: (p: DiscordProfile) => void }) {
-  const { toast } = useStore();
+type QrView =
+  | { state: "idle" | "starting" | "expired" | "cancelled" }
+  | { state: "ready"; qr: string }
+  | { state: "scanned"; user: string | null; avatarUrl: string | null }
+  | { state: "failed"; error: string };
+
+function svgUri(svg: string) {
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+function QrBox({ view }: { view: QrView }) {
+  if (view.state === "ready") return <img className="dc-qr" src={svgUri(view.qr)} alt="QR code to scan with the Discord app" />;
+  if (view.state === "scanned")
+    return (
+      <div className="dc-qr dc-qr-empty">
+        <Avatar url={view.avatarUrl} name={view.user ?? "?"} size={56} />
+      </div>
+    );
+  return (
+    <div className="dc-qr dc-qr-empty muted small">
+      <Icon name="section-discord" size={28} />
+    </div>
+  );
+}
+
+function qrText(view: QrView) {
+  switch (view.state) {
+    case "idle":
+      return "Scan a code with the Discord app on your phone. You type no password in Akmē.";
+    case "starting":
+      return "Preparing a code.";
+    case "ready":
+      return "In the Discord app on your phone, open Settings, then Scan QR Code, and point it at this code.";
+    case "scanned":
+      return `Confirm on your phone to sign in${view.user ? ` as ${view.user}` : ""}.`;
+    case "expired":
+      return "This code expired. Show a new one.";
+    case "cancelled":
+      return "The sign-in was cancelled on your phone.";
+    case "failed":
+      return view.error;
+  }
+}
+
+function TokenForm({ onDone }: { onDone: (p: DiscordProfile) => void }) {
   const [token, setToken] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +81,6 @@ function SignIn({ onDone }: { onDone: (p: DiscordProfile) => void }) {
       const p = await api.discordSignIn(token);
       setToken("");
       onDone(p);
-      toast(`Signed in as ${p.globalName ?? p.username}.`, "good");
     } catch (e) {
       setError(errorText(e));
     } finally {
@@ -47,37 +89,132 @@ function SignIn({ onDone }: { onDone: (p: DiscordProfile) => void }) {
   };
 
   return (
-    <Panel title="Sign in with your token" subtitle="Akmē uses your own Discord account, the way the Discord website does.">
+    <>
+      <form
+        className="dc-line"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (token.trim() && !busy) submit();
+        }}
+      >
+        <input
+          className="input"
+          type="password"
+          autoComplete="off"
+          spellCheck={false}
+          placeholder="Paste your token"
+          aria-label="Discord token"
+          value={token}
+          onChange={(e) => setToken(e.target.value)}
+        />
+        <button type="submit" className="btn primary" disabled={busy || !token.trim()}>
+          {busy ? "Checking" : "Sign in"}
+        </button>
+      </form>
+      {error && <p className="dc-error small">{error}</p>}
+    </>
+  );
+}
+
+function SignIn({ onDone }: { onDone: (p: DiscordProfile) => void }) {
+  const { toast } = useStore();
+  const [qr, setQr] = useState<QrView>({ state: "idle" });
+  const [web, setWeb] = useState<"idle" | "open">("idle");
+  const [webError, setWebError] = useState<string | null>(null);
+
+  const finish = (p: DiscordProfile) => {
+    onDone(p);
+    toast(`Signed in as ${p.globalName ?? p.username}.`, "good");
+  };
+  const finishRef = useRef(finish);
+  finishRef.current = finish;
+
+  useEffect(() => {
+    const off = api.onDiscordLogin((e) => {
+      if (e.state === "done" && e.profile) return finishRef.current(e.profile);
+      if (e.method === "web") {
+        setWeb("idle");
+        if (e.state === "failed") setWebError(e.error);
+        return;
+      }
+      switch (e.state) {
+        case "starting":
+        case "expired":
+        case "cancelled":
+          return setQr({ state: e.state });
+        case "ready":
+          return setQr({ state: "ready", qr: e.qr ?? "" });
+        case "scanned":
+          return setQr({ state: "scanned", user: e.user, avatarUrl: e.avatarUrl });
+        case "failed":
+          return setQr({ state: "failed", error: e.error ?? "The QR sign-in did not go through." });
+      }
+    });
+    return () => {
+      off();
+      api.discordQrStop().catch(() => {});
+    };
+  }, []);
+
+  const showQr = () => {
+    setQr({ state: "starting" });
+    api.discordQrStart().catch((e) => setQr({ state: "failed", error: errorText(e) }));
+  };
+
+  const openWeb = async () => {
+    setWebError(null);
+    try {
+      await api.discordWebSignIn();
+      setWeb("open");
+    } catch (e) {
+      setWebError(errorText(e));
+    }
+  };
+
+  const qrBusy = qr.state === "starting" || qr.state === "ready" || qr.state === "scanned";
+
+  return (
+    <Panel title="Sign in to Discord" subtitle="Akmē uses your own Discord account, the way the Discord website does.">
       <div className="dc-form">
         <p className="muted small dc-warn">
           Discord does not allow apps to act as your account. Using this can get your account limited or banned. You take that risk.
         </p>
+        <div className="dc-signin">
+          <div className="dc-way">
+            <span className="row-title">With your phone</span>
+            <QrBox view={qr} />
+            <p className={`small ${qr.state === "failed" ? "dc-error" : "muted"}`} aria-live="polite">
+              {qrText(qr)}
+            </p>
+            {!qrBusy && (
+              <button type="button" className="btn primary small" onClick={showQr}>
+                {qr.state === "idle" ? "Show a QR code" : "Show a new code"}
+              </button>
+            )}
+          </div>
+          <div className="dc-way">
+            <span className="row-title">On discord.com</span>
+            <p className="muted small">
+              Discord's own sign-in page opens in a private window: email, password, two-factor and captcha work as usual. Akmē keeps the
+              token and the window forgets the rest when it closes.
+            </p>
+            <button type="button" className="btn ghost small" onClick={openWeb}>
+              <Icon name="section-discord" size={14} /> {web === "open" ? "Show the Discord window" : "Sign in on discord.com"}
+            </button>
+            {web === "open" && <p className="muted small">Finish signing in in the Discord window.</p>}
+            {webError && <p className="dc-error small">{webError}</p>}
+          </div>
+        </div>
+        <details className="dc-more">
+          <summary className="small">Use a token instead</summary>
+          <div className="dc-form">
+            <TokenForm onDone={finish} />
+          </div>
+        </details>
         <p className="muted small">
           Akmē keeps the token in Windows Credential Manager, sends it only to discord.com and never shows it again. Anyone with your token
           can use your account: never share it.
         </p>
-        <form
-          className="dc-line"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (token.trim() && !busy) submit();
-          }}
-        >
-          <input
-            className="input"
-            type="password"
-            autoComplete="off"
-            spellCheck={false}
-            placeholder="Paste your token"
-            aria-label="Discord token"
-            value={token}
-            onChange={(e) => setToken(e.target.value)}
-          />
-          <button type="submit" className="btn primary" disabled={busy || !token.trim()}>
-            {busy ? "Checking" : "Sign in"}
-          </button>
-        </form>
-        {error && <p className="dc-error small">{error}</p>}
       </div>
     </Panel>
   );

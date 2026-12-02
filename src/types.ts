@@ -773,6 +773,20 @@ export interface DiscordProfile {
   customEmoji: string | null;
 }
 
+/** Progress of a sign-in without a pasted token. */
+export interface DiscordLoginEvent {
+  method: "qr" | "web";
+  /** qr: starting, ready, scanned, done, cancelled, expired, failed. web: done, closed, failed. */
+  state: "starting" | "ready" | "scanned" | "done" | "cancelled" | "expired" | "failed" | "closed";
+  /** The QR code as an SVG picture. */
+  qr: string | null;
+  /** Who scanned the code. */
+  user: string | null;
+  avatarUrl: string | null;
+  profile: DiscordProfile | null;
+  error: string | null;
+}
+
 export type RelationKind = "friend" | "blocked" | "incoming" | "outgoing";
 
 export interface DiscordRelation {

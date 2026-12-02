@@ -9,7 +9,7 @@ import { DEMO_REPORT, demoLive } from "./hardware";
 import { decodeShare, encodeShare } from "./sharecode";
 import { demoCheckup, demoProcesses, demoStartup } from "./pcdemo";
 import { discordDemo } from "./discordDemo";
-import type { DiscordConversation, DiscordJob, DiscordPace, DiscordProfile, DiscordRelation, RelationTask } from "../types";
+import type { DiscordConversation, DiscordJob, DiscordLoginEvent, DiscordPace, DiscordProfile, DiscordRelation, RelationTask } from "../types";
 
 export const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -537,6 +537,21 @@ export const api = {
     if (isTauri) return invoke("discord_sign_in", { token });
     return discordDemo.signIn(token);
   },
+  /** Shows a QR code to scan with the Discord app. Progress comes through onDiscordLogin. */
+  async discordQrStart(): Promise<void> {
+    if (isTauri) return invoke("discord_qr_start");
+    return discordDemo.qrStart();
+  },
+  async discordQrStop(): Promise<void> {
+    if (isTauri) return invoke("discord_qr_stop");
+    return discordDemo.qrStop();
+  },
+  /** Opens Discord's own sign-in page in a private window. The result comes through onDiscordLogin. */
+  async discordWebSignIn(): Promise<void> {
+    if (isTauri) return invoke("discord_web_sign_in");
+    return discordDemo.webSignIn();
+  },
+  onDiscordLogin: (cb: (e: DiscordLoginEvent) => void) => on<DiscordLoginEvent>("discord-login", cb),
   async discordSignOut(): Promise<void> {
     if (isTauri) return invoke("discord_sign_out");
     return discordDemo.signOut();
