@@ -297,6 +297,22 @@ pub struct AppPrefs {
     pub install_pawnio: bool,
 }
 
+/// Product photos on the hardware page.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct PhotoSettings {
+    /// Looks each part's photo up online once, by its model name only.
+    pub show: bool,
+    /// Photo keys the user marked as wrong.
+    pub hidden: Vec<String>,
+}
+
+impl Default for PhotoSettings {
+    fn default() -> Self {
+        PhotoSettings { show: true, hidden: Vec::new() }
+    }
+}
+
 impl Default for AppPrefs {
     fn default() -> Self {
         AppPrefs {
@@ -450,6 +466,7 @@ pub struct Settings {
     pub theme: Theme,
     pub app: AppPrefs,
     pub fans: FanSettings,
+    pub photos: PhotoSettings,
 }
 
 impl Default for Settings {
@@ -477,6 +494,7 @@ impl Default for Settings {
             theme: Theme::default(),
             app: AppPrefs::default(),
             fans: FanSettings::default(),
+            photos: PhotoSettings::default(),
         }
     }
 }
@@ -640,6 +658,16 @@ pub fn write_json_atomic<T: Serialize>(path: &std::path::Path, value: &T) -> std
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn photos_are_on_for_old_settings_files() {
+        let s: Settings = serde_json::from_str(r#"{"version":1,"app":{"closeToTray":false}}"#).unwrap();
+        assert!(s.photos.show);
+        assert!(s.photos.hidden.is_empty());
+        let s: Settings = serde_json::from_str(r#"{"photos":{"show":false,"hidden":["gpu:rtx 5060"]}}"#).unwrap();
+        assert!(!s.photos.show);
+        assert_eq!(s.photos.hidden, vec!["gpu:rtx 5060".to_string()]);
+    }
 
     #[test]
     fn defaults_roundtrip_through_json() {

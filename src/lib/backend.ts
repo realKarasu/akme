@@ -13,7 +13,7 @@ import { discordDemo } from "./discordDemo";
 import { diskDemo } from "./diskDemo";
 import type { DiskChildren, DiskDeleteResult, DiskDrive, DiskFile, DiskMapView, DiskProgress, DiskSummary, DiskType } from "../types";
 import { demoFansApply, demoFansCalibrate, demoFansRestore, demoFansStatus } from "./fansDemo";
-import type { FanSettings, FansStatus } from "../types";
+import type { FanSettings, FansStatus, Photo, PhotoAsk } from "../types";
 import type { DiscordConversation, DiscordJob, DiscordLoginEvent, DiscordPace, DiscordProfile, DiscordRelation, RelationTask } from "../types";
 
 export const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -385,6 +385,15 @@ export const api = {
   /** Installs the PawnIO driver shipped with Akmē. Windows asks first unless Akmē is administrator. */
   async hardwareInstallPawnio(): Promise<void> {
     if (isTauri) return invoke("hardware_install_pawnio");
+  },
+  /** The product photo of one part: looked up online once by its model name, then kept on disk. The demo has none. */
+  async hardwarePhoto(ask: PhotoAsk): Promise<Photo> {
+    if (isTauri) return invoke("hardware_photo", { ask });
+    return { key: `${ask.kind}:${ask.model.toLowerCase()}`, dataUrl: null, source: null };
+  },
+  /** Deletes the saved photos, so they are looked up again. */
+  async hardwarePhotosForget(): Promise<void> {
+    if (isTauri) return invoke("hardware_photos_forget");
   },
   /** Fans, temperatures and the saved settings. The first call opens the chips and the cards. */
   async fansStatus(): Promise<FansStatus> {

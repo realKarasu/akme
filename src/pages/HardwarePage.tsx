@@ -20,7 +20,9 @@ import {
   volts,
   type Fact,
 } from "../lib/hardware";
+import { boardTitle, configLines, configText, gpuTitle, photoAsks } from "../lib/photos";
 import { Icon } from "../components/Icon";
+import { ProductPhoto } from "../components/ProductPhoto";
 import { Chip, Panel } from "../components/ui";
 import "./hardware.css";
 
@@ -181,22 +183,29 @@ export function HardwarePage() {
 
       {report && (
         <>
+          <ConfigCard report={report} />
           <div className="hw-grid">
             <ProcessorPanel report={report} live={live} />
             <div className="zoom-side">
               <Panel title="Motherboard and BIOS">
-                <Facts facts={boardFacts(report)} />
+                <div className="hw-part">
+                  <ProductPhoto ask={photoAsks(report).board} kind="board" label={boardTitle(report) ?? "Motherboard"} />
+                  <Facts facts={boardFacts(report)} />
+                </div>
               </Panel>
               <MemoryPanel report={report} />
             </div>
           </div>
-          {report.gpus.map((g) => {
+          {report.gpus.map((g, i) => {
             const l = live?.gpus.find((x) => x.luid === g.luid);
             const liveFacts = gpuLiveFacts(g, l).filter((f) => f[1]);
             return (
-              <Panel key={g.luid} title={g.name} subtitle="Graphics card" right={l?.load != null && <span className="muted small mono">{Math.round(l.load)}%</span>}>
+              <Panel key={g.luid} title={gpuTitle(g)} subtitle="Graphics card" right={l?.load != null && <span className="muted small mono">{Math.round(l.load)}%</span>}>
                 <div className="hw-gpu">
-                  <Facts facts={gpuFacts(g)} />
+                  <div className="hw-part">
+                    <ProductPhoto ask={photoAsks(report).gpus[i] ?? null} kind="gpu" label={gpuTitle(g)} />
+                    <Facts facts={gpuFacts(g)} />
+                  </div>
                   {liveFacts.length > 0 ? <Facts facts={liveFacts} live /> : <p className="muted small">{live ? "Windows gives no live values for this card." : "Reading live values..."}</p>}
                 </div>
               </Panel>
@@ -230,7 +239,10 @@ function ProcessorPanel({ report, live }: { report: HardwareReport; live: LiveRe
   const perCore = Math.max(temps.length, coreVolts.length);
   return (
     <Panel title="Processor" subtitle={cpu.name} right={c?.load != null && <span className="muted small mono">{Math.round(c.load)}%</span>}>
-      <Facts facts={cpuFacts(cpu).filter(([k]) => k !== "Name")} />
+      <div className="hw-part">
+        <ProductPhoto ask={photoAsks(report).cpu} kind="cpu" label={cpu.name} />
+        <Facts facts={cpuFacts(cpu).filter(([k]) => k !== "Name")} />
+      </div>
       {c && <Facts facts={cpuLiveFacts(live)} live />}
       {cpu.caches.length > 0 && (
         <>
@@ -291,6 +303,10 @@ function MemoryPanel({ report }: { report: HardwareReport }) {
       {m.modules.length === 0 ? (
         <p className="muted small">Windows gives no details on the memory modules.</p>
       ) : (
+        <>
+          <div className="hw-module-photo">
+            <ProductPhoto ask={photoAsks(report).ram} kind="ram" label={photoAsks(report).ram?.model ?? "Memory"} />
+          </div>
         <div className="bind-list">
           {m.modules.map((mod, i) => (
             <div key={i} className="bind-row hw-module">
@@ -308,7 +324,45 @@ function MemoryPanel({ report }: { report: HardwareReport }) {
             </div>
           ))}
         </div>
+        </>
       )}
+    </Panel>
+  );
+}
+
+/** The configuration at a glance: board, processor, graphics and memory, with the board photo. */
+function ConfigCard({ report }: { report: HardwareReport }) {
+  const { toast } = useStore();
+  const title = boardTitle(report);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(configText(report));
+      toast("Configuration copied.", "good");
+    } catch {
+      toast("Windows did not let Akmē use the clipboard.", "bad");
+    }
+  };
+  return (
+    <Panel
+      title={title ?? "This PC"}
+      subtitle="Your configuration"
+      right={
+        <button type="button" className="btn small" onClick={copy}>
+          <Icon name="copy" size={14} /> Copy
+        </button>
+      }
+    >
+      <div className="hw-config">
+        <ProductPhoto ask={photoAsks(report).board} kind="board" label={title ?? "Motherboard"} size="large" />
+        <dl className="hw-config-lines">
+          {configLines(report).map(([k, v]) => (
+            <div key={k} className="hw-fact">
+              <dt className="muted">{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </Panel>
   );
 }

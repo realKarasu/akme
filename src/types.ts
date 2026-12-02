@@ -324,6 +324,32 @@ export interface Settings {
     installPawnio: boolean;
   };
   fans: FanSettings;
+  photos: PhotoSettings;
+}
+
+/** Product photos on the hardware page. */
+export interface PhotoSettings {
+  /** Looks each part's photo up online once, by its model name only. */
+  show: boolean;
+  /** Photo keys the user marked as wrong. */
+  hidden: string[];
+}
+
+export type PhotoKind = "board" | "cpu" | "gpu" | "ram";
+
+/** What a photo is looked up by: the model name and, when known, the brand. Nothing else. */
+export interface PhotoAsk {
+  kind: PhotoKind;
+  maker: string | null;
+  model: string;
+}
+
+export interface Photo {
+  /** The normalised name, also the id a hidden photo is remembered by. */
+  key: string;
+  dataUrl: string | null;
+  /** The site the photo comes from. */
+  source: string | null;
 }
 
 export interface MonitorInfo {

@@ -17,6 +17,7 @@ mod fit;
 mod games;
 mod input;
 mod library;
+mod photos;
 mod scan;
 mod screens;
 mod sweep;
@@ -317,6 +318,23 @@ mod app {
     async fn hardware_install_pawnio(app: AppHandle) -> Result<(), String> {
         let modules = pawnio_dir(&app);
         tauri::async_runtime::spawn_blocking(move || plat::hardware::install_pawnio(modules)).await.map_err(|e| e.to_string())?
+    }
+
+    /// The product photo of one part, looked up online once by its model name only, then
+    /// read from the app data folder. Nothing is looked up while the setting is off.
+    #[tauri::command]
+    async fn hardware_photo(ask: crate::photos::name::Ask) -> Result<crate::photos::Photo, String> {
+        let show = engine().settings.photos.show;
+        if !show {
+            return Ok(crate::photos::Photo { key: crate::photos::key_of(&ask), data_url: None, source: None });
+        }
+        crate::photos::photo(ask).await
+    }
+
+    /// Deletes the saved photos, so they are looked up again.
+    #[tauri::command]
+    async fn hardware_photos_forget() -> Result<(), String> {
+        tauri::async_runtime::spawn_blocking(crate::photos::forget_all).await.map_err(|e| e.to_string())?
     }
 
     fn pawnio_dir(app: &AppHandle) -> Option<std::path::PathBuf> {
@@ -634,6 +652,8 @@ mod app {
                 hardware_live,
                 hardware_stop,
                 hardware_install_pawnio,
+                hardware_photo,
+                hardware_photos_forget,
                 fans_status,
                 fans_apply,
                 fans_restore_all,
