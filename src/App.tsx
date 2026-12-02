@@ -16,6 +16,7 @@ import { ProcessesPage } from "./pages/ProcessesPage";
 import { CheckupPage } from "./pages/CheckupPage";
 import { UninstallPage } from "./pages/UninstallPage";
 import { ScanPage } from "./pages/ScanPage";
+import { DiskPage } from "./pages/DiskPage";
 import { DiscordPage } from "./pages/DiscordPage";
 import { FriendsPage } from "./pages/FriendsPage";
 import { MessagesPage } from "./pages/MessagesPage";
@@ -215,6 +216,7 @@ function Shell() {
           {page === "checkup" && info.platform === "windows" && <CheckupPage />}
           {page === "scan" && info.platform === "windows" && <ScanPage />}
           {page === "uninstall" && info.platform === "windows" && <UninstallPage />}
+          {page === "disk" && info.platform === "windows" && <DiskPage />}
           {page === "discord" && info.platform === "windows" && <DiscordPage />}
           {page === "friends" && info.platform === "windows" && <FriendsPage />}
           {page === "messages" && info.platform === "windows" && <MessagesPage />}

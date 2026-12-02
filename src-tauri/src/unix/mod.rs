@@ -8,6 +8,7 @@ pub mod cleaner;
 pub mod credential;
 pub mod cursor;
 pub mod debloat;
+pub mod diskmap;
 pub mod fps;
 pub mod games;
 pub mod hardware;

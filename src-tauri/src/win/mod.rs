@@ -8,6 +8,7 @@ pub mod credential;
 pub mod cursor;
 pub mod cursor_pack;
 pub mod debloat;
+pub mod diskmap;
 pub mod display;
 pub mod fps;
 pub mod games;

@@ -1,0 +1,618 @@
+/* ---------------- disk space ---------------- */
+
+.disk-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 640px;
+}
+
+/* Scanning */
+
+.disk-progress {
+  margin-top: 14px;
+  display: grid;
+  gap: 10px;
+  max-width: 640px;
+}
+
+.disk-progress-bar {
+  position: relative;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.disk-progress-bar span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 30%;
+  border-radius: 99px;
+  background: var(--accent);
+  animation: disk-slide 1.4s var(--ease) infinite;
+}
+
+@keyframes disk-slide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(340%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disk-progress-bar span {
+    animation: none;
+    width: 100%;
+    opacity: 0.5;
+  }
+}
+
+.disk-current {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Drives */
+
+.disk-drives {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.disk-drive {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s var(--ease), background 0.15s var(--ease);
+}
+
+.disk-drive:hover,
+.disk-drive:focus-visible {
+  border-color: var(--line-2);
+  background: linear-gradient(rgba(238, 240, 245, 0.05), rgba(238, 240, 245, 0.05)), rgba(12, 14, 20, 0.58);
+}
+
+.disk-drive-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.disk-drive-letter {
+  font-family: var(--display);
+  font-size: 22px;
+  color: var(--head);
+}
+
+.disk-drive-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--head);
+  font-weight: 500;
+}
+
+.disk-drive-bar {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.disk-drive-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent);
+}
+
+.disk-drive-bar.full span {
+  background: var(--bad);
+}
+
+.disk-drive-go {
+  position: absolute;
+  right: 20px;
+  bottom: 18px;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 0.15s var(--ease);
+}
+
+.disk-drive:hover .disk-drive-go,
+.disk-drive:focus-visible .disk-drive-go {
+  opacity: 1;
+  color: var(--head);
+}
+
+/* Results */
+
+.disk-bar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.disk-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.disk-crumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  min-width: 0;
+}
+
+.disk-up {
+  transform: rotate(180deg);
+}
+
+.disk-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.disk-crumb button {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 0;
+  background: none;
+  padding: 2px 4px;
+  border-radius: 6px;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.disk-crumb button:hover {
+  color: var(--head);
+  background: rgba(238, 240, 245, 0.06);
+}
+
+.disk-crumb button.current {
+  color: var(--head);
+  font-weight: 500;
+}
+
+.disk-crumb-size {
+  margin-left: auto;
+}
+
+.disk-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+@media (max-width: 1100px) {
+  .disk-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.disk-map-panel {
+  padding: 8px;
+}
+
+.disk-map {
+  position: relative;
+  height: clamp(360px, 58vh, 720px);
+  border-radius: calc(var(--r-panel) - 8px);
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+}
+
+.disk-map canvas {
+  display: block;
+}
+
+.disk-map-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.disk-map-hl {
+  position: absolute;
+  pointer-events: none;
+  border: 2px solid var(--head);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5);
+}
+
+.disk-map-note {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(11, 13, 20, 0.72);
+  pointer-events: none;
+}
+
+.disk-tip {
+  position: absolute;
+  z-index: 2;
+  width: 280px;
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--line-2);
+  background: rgba(14, 16, 24, 0.95);
+  pointer-events: none;
+}
+
+.disk-tip-path {
+  font-size: 11px;
+  word-break: break-all;
+  color: var(--head);
+}
+
+.disk-tip-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+/* The tree list */
+
+.disk-tree-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.disk-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.disk-tree {
+  height: clamp(320px, calc(58vh - 52px), 668px);
+  overflow-y: auto;
+  margin: 0 -10px;
+  font-size: 13px;
+}
+
+.disk-tree-head,
+.disk-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 130px 64px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+}
+
+.disk-tree-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-top: 4px;
+  padding-bottom: 6px;
+  background: rgba(14, 16, 24, 0.96);
+  border-bottom: 1px solid var(--line);
+}
+
+.disk-col-files {
+  text-align: right;
+}
+
+.disk-row {
+  min-height: 30px;
+  border-radius: 6px;
+  cursor: default;
+}
+
+.disk-row:hover {
+  background: rgba(238, 240, 245, 0.04);
+}
+
+.disk-row.sel {
+  background: var(--accent-tint);
+}
+
+.disk-row.more {
+  cursor: default;
+}
+
+.disk-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.disk-chev {
+  width: 18px;
+  height: 18px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition: transform 0.15s var(--ease);
+}
+
+.disk-chev:hover {
+  color: var(--head);
+  background: rgba(238, 240, 245, 0.08);
+}
+
+.disk-chev.open {
+  transform: rotate(90deg);
+}
+
+.disk-chev-space {
+  width: 18px;
+  flex: none;
+}
+
+.disk-swatch {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 2px;
+}
+
+.disk-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--head);
+}
+
+.disk-tag {
+  flex: none;
+  padding: 0 6px;
+  border-radius: 99px;
+  border: 1px solid var(--line-2);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.disk-tag.warn {
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 40%, transparent);
+}
+
+.disk-size {
+  display: grid;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.disk-bar {
+  height: 4px;
+  border-radius: 99px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.disk-bar span {
+  display: block;
+  height: 100%;
+  min-width: 1px;
+  border-radius: 99px;
+  background: var(--accent);
+}
+
+.disk-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+.disk-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Largest files */
+
+.disk-files {
+  display: grid;
+}
+
+.disk-file {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 150px auto;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 8px;
+  border-radius: 8px;
+}
+
+.disk-file:hover {
+  background: rgba(238, 240, 245, 0.04);
+}
+
+.disk-file-text {
+  display: grid;
+  min-width: 0;
+}
+
+.disk-file-dir {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: rtl;
+  text-align: left;
+}
+
+.disk-row-btns {
+  display: flex;
+  gap: 4px;
+  opacity: 0.55;
+  transition: opacity 0.15s var(--ease);
+}
+
+.disk-file:hover .disk-row-btns,
+.disk-row-btns:focus-within {
+  opacity: 1;
+}
+
+.disk-row-btns .btn.small {
+  padding: 4px 7px;
+}
+
+/* By type */
+
+.disk-kinds {
+  display: flex;
+  height: 14px;
+  margin-bottom: 12px;
+  border-radius: 99px;
+  overflow: hidden;
+  gap: 2px;
+}
+
+.disk-kinds span {
+  min-width: 2px;
+}
+
+.disk-types {
+  display: grid;
+  margin-top: 16px;
+}
+
+.disk-types-head,
+.disk-type {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) minmax(120px, 1fr) 90px 180px;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px;
+}
+
+.disk-types-head {
+  border-bottom: 1px solid var(--line);
+}
+
+.disk-type {
+  border-radius: 8px;
+}
+
+.disk-type:hover {
+  background: rgba(238, 240, 245, 0.04);
+}
+
+/* The right-click menu */
+
+.disk-menu {
+  position: fixed;
+  z-index: 50;
+  width: 220px;
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  background: rgba(14, 16, 24, 0.97);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.disk-menu-title {
+  padding: 6px 8px 8px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--head);
+}
+
+.disk-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.disk-menu button:hover,
+.disk-menu button:focus-visible {
+  background: rgba(238, 240, 245, 0.08);
+  color: var(--head);
+}
+
+.disk-menu button.danger:hover,
+.disk-menu button.danger:focus-visible {
+  color: var(--bad);
+}
+
+/* The delete confirmation */
+
+.disk-dialog-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(5, 6, 10, 0.6);
+}
+
+.disk-dialog {
+  width: min(480px, 100%);
+  display: grid;
+  gap: 10px;
+  background: rgba(14, 16, 24, 0.98);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5);
+}
+
+.disk-dialog h2 {
+  font-size: 17px;
+  color: var(--head);
+}
+
+.disk-dialog-path {
+  word-break: break-all;
+  color: var(--head);
+  padding: 8px 10px;
+  border-radius: var(--r-ctl);
+  background: rgba(238, 240, 245, 0.05);
+}
+
+.disk-dialog-btns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 6px;
+}

@@ -293,6 +293,33 @@ export const CHECKUP_HELP: HelpItem[] = [
   ],
 ];
 
+export const DISK_HELP: HelpItem[] = [
+  [
+    "Why do the sizes differ a little from Explorer?",
+    "Akmē adds up the size of each file, as Properties does in Explorer. The space a file takes on the drive can be a bit more (the last cluster) or much less (compressed or cloud files not downloaded yet). A file with several hard links, common in the Windows folder, is counted once per link.",
+  ],
+  [
+    "Why are some folders without access?",
+    "Windows keeps a few folders for itself or for other accounts, like System Volume Information. Without administrator rights Akmē cannot open them and their size is missing from the totals. Restart as administrator to read most of them.",
+  ],
+  [
+    "Does Delete erase files for good?",
+    "No. Delete moves the file or folder to the Recycle Bin after you confirm, and you can put it back from there. The space comes back once you empty the bin. When an item is too big for the bin, Windows asks you before it deletes it for good.",
+  ],
+  [
+    "What should I not delete?",
+    "Leave the Windows, Program Files and ProgramData folders alone, and files like pagefile.sys or hiberfil.sys at the root of the drive: Windows needs them. Uninstall programs and games from Settings or their launcher instead of deleting their folders. Your own downloads, videos and old backups are the safe places to look.",
+  ],
+  [
+    "Does Akmē follow shortcuts and linked folders?",
+    "No. Folder links and mount points are shown with a link tag but not opened, so a folder is never counted twice. OneDrive and other cloud folders are opened, with the size each file would have once downloaded.",
+  ],
+  [
+    "How fast is a scan?",
+    "Akmē reads folders on several threads at once, so a drive with a million files usually takes from a few seconds on an SSD to a minute or two on a hard drive. Stop ends it at any time. The scan stays in memory until you scan again or close Akmē, and nothing is written to disk.",
+  ],
+];
+
 export const SCAN_HELP: HelpItem[] = [
   [
     "What does Akmē send to VirusTotal, and when?",
@@ -414,6 +441,8 @@ export function helpFor(page: string): HelpItem[] {
       return SCAN_HELP;
     case "uninstall":
       return UNINSTALL_HELP;
+    case "disk":
+      return DISK_HELP;
     case "discord":
       return DISCORD_HELP;
     case "friends":

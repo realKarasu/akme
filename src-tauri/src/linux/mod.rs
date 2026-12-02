@@ -6,7 +6,7 @@ pub mod display;
 pub mod vib;
 
 pub use crate::unix::{
-    borderless, checkup, cleaner, cursor, debloat, fps, games, hardware, hooks, library, mag, open_dir, optimizer, potato, procs,
+    borderless, checkup, cleaner, cursor, debloat, diskmap, fps, games, hardware, hooks, library, mag, open_dir, optimizer, potato, procs,
     relaunch_admin, sysmon, uninstall, wait_for_exit, window,
 };
 
