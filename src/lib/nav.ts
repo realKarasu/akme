@@ -66,6 +66,7 @@ export const SECTIONS: Section[] = [
       { page: "clean", label: "Clean", name: "Clean", windowsOnly: true },
       { page: "debloat", label: "Debloat", name: "Debloat", windowsOnly: true },
       { page: "uninstall", label: "Uninstall", name: "Uninstaller", windowsOnly: true },
+      { page: "disk", label: "Disk space", name: "Disk space", windowsOnly: true },
     ],
   },
   {
@@ -79,7 +80,6 @@ export const SECTIONS: Section[] = [
       { page: "processes", label: "Processes", name: "Processes", windowsOnly: true },
       { page: "checkup", label: "Checkup", name: "Checkup", windowsOnly: true },
       { page: "scan", label: "Virus scan", name: "Virus scan", windowsOnly: true },
-      { page: "disk", label: "Disk space", name: "Disk space", windowsOnly: true },
     ],
   },
   {
