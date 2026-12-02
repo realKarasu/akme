@@ -12,6 +12,8 @@ import { demoUninstallList, demoUninstallRemove, demoUninstallRun } from "./unin
 import { discordDemo } from "./discordDemo";
 import { diskDemo } from "./diskDemo";
 import type { DiskChildren, DiskDeleteResult, DiskDrive, DiskFile, DiskMapView, DiskProgress, DiskSummary, DiskType } from "../types";
+import { demoFansApply, demoFansCalibrate, demoFansRestore, demoFansStatus } from "./fansDemo";
+import type { FanSettings, FansStatus } from "../types";
 import type { DiscordConversation, DiscordJob, DiscordLoginEvent, DiscordPace, DiscordProfile, DiscordRelation, RelationTask } from "../types";
 
 export const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -383,6 +385,30 @@ export const api = {
   /** Opens the PawnIO site in the browser. */
   async hardwareOpenPawnio(): Promise<void> {
     if (isTauri) return invoke("hardware_open_pawnio");
+  },
+  /** Fans, temperatures and the saved settings. The first call opens the chips and the cards. */
+  async fansStatus(): Promise<FansStatus> {
+    if (isTauri) return invoke("fans_status");
+    return demoFansStatus();
+  },
+  /** Saves the fan settings and lets them drive the fans. */
+  async fansApply(settings: FanSettings): Promise<FansStatus> {
+    if (isTauri) return invoke("fans_apply", { settings });
+    return demoFansApply(settings);
+  },
+  /** Every fan back to the motherboard and the drivers. */
+  async fansRestoreAll(): Promise<void> {
+    if (isTauri) return invoke("fans_restore_all");
+    demoFansRestore();
+  },
+  /** Runs one fan through a few speeds and records its RPM at each. */
+  async fansCalibrate(id: string): Promise<void> {
+    if (isTauri) return invoke("fans_calibrate", { id });
+    demoFansCalibrate(id);
+  },
+  /** The page closed: the chips close too unless a fan is still driven. */
+  async fansStop(): Promise<void> {
+    if (isTauri) return invoke("fans_stop");
   },
   async borderlessWindows(): Promise<WindowInfo[]> {
     if (isTauri) return invoke("borderless_windows");

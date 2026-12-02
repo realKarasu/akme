@@ -75,6 +75,7 @@ export const SECTIONS: Section[] = [
     group: "optimization",
     tabs: [
       { page: "hardware", label: "Hardware", name: "Hardware", windowsOnly: true },
+      { page: "fans", label: "Fans", name: "Fans", windowsOnly: true },
       { page: "processes", label: "Processes", name: "Processes", windowsOnly: true },
       { page: "checkup", label: "Checkup", name: "Checkup", windowsOnly: true },
       { page: "scan", label: "Virus scan", name: "Virus scan", windowsOnly: true },

@@ -3,9 +3,9 @@
 //! driver (installed by the user) and administrator; everything else works without them.
 
 mod cpu;
-mod gpus;
+pub(crate) mod gpus;
 mod live;
-mod pawnio;
+pub(crate) mod pawnio;
 mod sensors;
 mod smbios;
 
@@ -190,7 +190,7 @@ pub struct LiveReading {
     pub sensors: SensorStatus,
 }
 
-fn is_admin() -> bool {
+pub(crate) fn is_admin() -> bool {
     unsafe { windows::Win32::UI::Shell::IsUserAnAdmin().as_bool() }
 }
 

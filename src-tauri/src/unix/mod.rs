@@ -9,6 +9,7 @@ pub mod credential;
 pub mod cursor;
 pub mod debloat;
 pub mod diskmap;
+pub mod fans;
 pub mod fps;
 pub mod games;
 pub mod hardware;

@@ -27,6 +27,59 @@ type DisplayInfoGet = unsafe extern "C" fn(Ctx, i32, *mut i32, *mut *mut Display
 type ColorGet = unsafe extern "C" fn(Ctx, i32, i32, i32, *mut i32, *mut i32, *mut i32, *mut i32, *mut i32) -> i32;
 type ColorSet = unsafe extern "C" fn(Ctx, i32, i32, i32, i32) -> i32;
 type PmLogGet = unsafe extern "C" fn(Ctx, i32, *mut PmLogData) -> i32;
+type OverdriveCaps = unsafe extern "C" fn(Ctx, i32, *mut i32, *mut i32, *mut i32) -> i32;
+type Od5FanInfoGet = unsafe extern "C" fn(Ctx, i32, i32, *mut FanSpeedInfo) -> i32;
+type Od5FanGet = unsafe extern "C" fn(Ctx, i32, i32, *mut FanSpeedValue) -> i32;
+type Od5FanSet = unsafe extern "C" fn(Ctx, i32, i32, *mut FanSpeedValue) -> i32;
+type Od5FanDefault = unsafe extern "C" fn(Ctx, i32, i32) -> i32;
+
+// adl_defines.h, Overdrive 5 fan speeds.
+const ADL_DL_FANCTRL_SPEED_TYPE_PERCENT: i32 = 1;
+const ADL_DL_FANCTRL_SPEED_TYPE_RPM: i32 = 2;
+const ADL_DL_FANCTRL_SUPPORTS_PERCENT_READ: i32 = 1;
+const ADL_DL_FANCTRL_SUPPORTS_PERCENT_WRITE: i32 = 2;
+const ADL_DL_FANCTRL_FLAG_USER_DEFINED_SPEED: i32 = 1;
+
+/// ADL `ADLFanSpeedInfo`.
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+struct FanSpeedInfo {
+    size: i32,
+    flags: i32,
+    min_percent: i32,
+    max_percent: i32,
+    min_rpm: i32,
+    max_rpm: i32,
+}
+
+/// ADL `ADLFanSpeedValue`.
+#[repr(C)]
+#[derive(Clone, Copy, Default)]
+struct FanSpeedValue {
+    size: i32,
+    speed_type: i32,
+    speed: i32,
+    flags: i32,
+}
+
+/// What Overdrive says about one card's fan.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct AmdFanCaps {
+    /// The Overdrive version: 5 and 6 take a fan percent, 7 and 8 (RDNA) take a fan curve.
+    pub overdrive: i32,
+    pub percent_read: bool,
+    pub percent_write: bool,
+}
+
+/// The Overdrive 5 fan calls. Missing on drivers that dropped them.
+#[derive(Clone, Copy)]
+struct Od5Fan {
+    caps: OverdriveCaps,
+    info: Od5FanInfoGet,
+    get: Od5FanGet,
+    set: Od5FanSet,
+    default: Od5FanDefault,
+}
 
 /// ADL_PMLOG_TEMPERATURE_EDGE: the temperature the driver shows for the card.
 const PMLOG_TEMPERATURE_EDGE: usize = 8;
@@ -126,6 +179,7 @@ pub struct AdlLib {
     color_set: ColorSet,
     /// Missing on drivers from before 2020.
     pmlog: Option<PmLogGet>,
+    od5: Option<Od5Fan>,
 }
 
 // The context is only used behind the engine mutex, one call at a time.
@@ -164,7 +218,19 @@ impl AdlLib {
                 return None;
             }
             let pmlog: Option<PmLogGet> = proc_of(lib, s!("ADL2_New_QueryPMLogData_Get")).map(|p| std::mem::transmute(p));
-            Some(Arc::new(AdlLib { ctx, destroy, num_adapters, adapter_info, display_info, color_get, color_set, pmlog }))
+            let od5 = (|| {
+                Some(Od5Fan {
+                    caps: std::mem::transmute::<*const c_void, OverdriveCaps>(proc_of(lib, s!("ADL2_Overdrive_Caps"))?),
+                    info: std::mem::transmute::<*const c_void, Od5FanInfoGet>(proc_of(lib, s!("ADL2_Overdrive5_FanSpeedInfo_Get"))?),
+                    get: std::mem::transmute::<*const c_void, Od5FanGet>(proc_of(lib, s!("ADL2_Overdrive5_FanSpeed_Get"))?),
+                    set: std::mem::transmute::<*const c_void, Od5FanSet>(proc_of(lib, s!("ADL2_Overdrive5_FanSpeed_Set"))?),
+                    default: std::mem::transmute::<*const c_void, Od5FanDefault>(proc_of(
+                        lib,
+                        s!("ADL2_Overdrive5_FanSpeedToDefault_Set"),
+                    )?),
+                })
+            })();
+            Some(Arc::new(AdlLib { ctx, destroy, num_adapters, adapter_info, display_info, color_get, color_set, pmlog, od5 }))
         }
     }
 
@@ -229,6 +295,56 @@ impl AdlLib {
         let get = self.pmlog?;
         let mut data = PmLogData { size: std::mem::size_of::<PmLogData>() as i32, sensors: [[0; 2]; 256] };
         (unsafe { get(self.ctx, adapter, &mut data) } == ADL_OK).then_some(data.sensors)
+    }
+
+    /// The Overdrive version and fan abilities of one adapter. None when the driver does not say.
+    pub fn fan_caps(&self, adapter: i32) -> Option<AmdFanCaps> {
+        let od = self.od5?;
+        let (mut supported, mut enabled, mut version) = (0, 0, 0);
+        if unsafe { (od.caps)(self.ctx, adapter, &mut supported, &mut enabled, &mut version) } != ADL_OK || supported == 0 {
+            return None;
+        }
+        let mut info = FanSpeedInfo { size: std::mem::size_of::<FanSpeedInfo>() as i32, ..Default::default() };
+        let flags = if unsafe { (od.info)(self.ctx, adapter, 0, &mut info) } == ADL_OK { info.flags } else { 0 };
+        Some(AmdFanCaps {
+            overdrive: version,
+            percent_read: flags & ADL_DL_FANCTRL_SUPPORTS_PERCENT_READ != 0,
+            percent_write: flags & ADL_DL_FANCTRL_SUPPORTS_PERCENT_WRITE != 0,
+        })
+    }
+
+    fn od5_fan(&self, adapter: i32, speed_type: i32) -> Option<i32> {
+        let od = self.od5?;
+        let mut v = FanSpeedValue { size: std::mem::size_of::<FanSpeedValue>() as i32, speed_type, ..Default::default() };
+        (unsafe { (od.get)(self.ctx, adapter, 0, &mut v) } == ADL_OK).then_some(v.speed)
+    }
+
+    /// The fan duty of one adapter in percent, through Overdrive 5.
+    pub fn fan_percent(&self, adapter: i32) -> Option<i32> {
+        self.od5_fan(adapter, ADL_DL_FANCTRL_SPEED_TYPE_PERCENT).filter(|p| (0..=100).contains(p))
+    }
+
+    /// The fan speed of one adapter in RPM, through Overdrive 5.
+    pub fn fan_rpm(&self, adapter: i32) -> Option<i32> {
+        self.od5_fan(adapter, ADL_DL_FANCTRL_SPEED_TYPE_RPM).filter(|r| *r >= 0)
+    }
+
+    /// Sets a fixed fan duty through Overdrive 5. Only call it when `fan_caps` says percent write.
+    pub fn set_fan_percent(&self, adapter: i32, percent: i32) -> bool {
+        let Some(od) = self.od5 else { return false };
+        let mut v = FanSpeedValue {
+            size: std::mem::size_of::<FanSpeedValue>() as i32,
+            speed_type: ADL_DL_FANCTRL_SPEED_TYPE_PERCENT,
+            speed: percent.clamp(0, 100),
+            flags: ADL_DL_FANCTRL_FLAG_USER_DEFINED_SPEED,
+        };
+        unsafe { (od.set)(self.ctx, adapter, 0, &mut v) == ADL_OK }
+    }
+
+    /// Gives the fan back to the driver.
+    pub fn fan_to_default(&self, adapter: i32) -> bool {
+        let Some(od) = self.od5 else { return false };
+        unsafe { (od.default)(self.ctx, adapter, 0) == ADL_OK }
     }
 
     /// Connected, mapped displays of one ADL adapter: their display indexes.
@@ -323,5 +439,7 @@ mod tests {
     fn adl_struct_sizes_match_the_sdk() {
         assert_eq!(std::mem::size_of::<AdapterInfo>(), 1572);
         assert_eq!(std::mem::size_of::<DisplayInfo>(), 552);
+        assert_eq!(std::mem::size_of::<FanSpeedInfo>(), 24);
+        assert_eq!(std::mem::size_of::<FanSpeedValue>(), 16);
     }
 }

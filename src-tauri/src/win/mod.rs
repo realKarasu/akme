@@ -10,6 +10,7 @@ pub mod cursor_pack;
 pub mod debloat;
 pub mod diskmap;
 pub mod display;
+pub mod fans;
 pub mod fps;
 pub mod games;
 pub mod gpu;

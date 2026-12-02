@@ -319,6 +319,95 @@ impl Default for CursorSettings {
     }
 }
 
+/// How Akmē drives one fan.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub enum FanMode {
+    /// Left to the motherboard or the graphics driver.
+    #[default]
+    Auto,
+    Fixed,
+    Curve,
+}
+
+/// What a fan does when its temperature source stops answering.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub enum FanFailure {
+    /// Full speed.
+    #[default]
+    Full,
+    /// Back to the motherboard or the driver.
+    Auto,
+}
+
+/// One point of a fan curve: at this temperature, this duty.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase", default)]
+pub struct CurvePoint {
+    pub temp: f32,
+    pub percent: f32,
+}
+
+/// Settings of one fan, keyed by the fan's id ("board:0:1" or "gpu:<luid>").
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct FanProfile {
+    pub id: String,
+    /// The user's name for the fan, empty for the chip's.
+    pub label: String,
+    pub mode: FanMode,
+    /// Duty in Fixed mode, in percent.
+    pub fixed: f32,
+    pub points: Vec<CurvePoint>,
+    /// Temperature sources of the curve ("cpu", "gpu:<luid>", "board:0:t2"); the hottest one counts.
+    pub sources: Vec<String>,
+    /// Degrees the temperature must fall before the fan slows down.
+    pub hysteresis: f32,
+    /// Largest duty change per second, in percent.
+    pub step: f32,
+    /// This header cools the processor: the duty never goes under 20 % unless `force_zero`.
+    pub cpu_fan: bool,
+    /// Lets a case or graphics fan stop at 0 %.
+    pub allow_zero: bool,
+    /// Lets even the processor fan go under 20 %. Off unless the user forces it.
+    pub force_zero: bool,
+    pub on_failure: FanFailure,
+}
+
+impl Default for FanProfile {
+    fn default() -> Self {
+        FanProfile {
+            id: String::new(),
+            label: String::new(),
+            mode: FanMode::Auto,
+            fixed: 50.0,
+            points: vec![
+                CurvePoint { temp: 30.0, percent: 25.0 },
+                CurvePoint { temp: 50.0, percent: 40.0 },
+                CurvePoint { temp: 70.0, percent: 70.0 },
+                CurvePoint { temp: 85.0, percent: 100.0 },
+            ],
+            sources: vec!["cpu".into()],
+            hysteresis: 3.0,
+            step: 5.0,
+            cpu_fan: false,
+            allow_zero: false,
+            force_zero: false,
+            on_failure: FanFailure::Full,
+        }
+    }
+}
+
+/// The fans page.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase", default)]
+pub struct FanSettings {
+    /// Applies the saved fan settings when Akmē starts. Off unless the user turns it on.
+    pub apply_at_startup: bool,
+    pub fans: Vec<FanProfile>,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct Settings {
@@ -349,6 +438,7 @@ pub struct Settings {
     pub cursor: CursorSettings,
     pub theme: Theme,
     pub app: AppPrefs,
+    pub fans: FanSettings,
 }
 
 impl Default for Settings {
@@ -375,6 +465,7 @@ impl Default for Settings {
             cursor: CursorSettings::default(),
             theme: Theme::default(),
             app: AppPrefs::default(),
+            fans: FanSettings::default(),
         }
     }
 }
@@ -758,6 +849,18 @@ mod tests {
         assert!(s.binds.fps.is_none() && s.binds.potato.is_none());
         let back: Settings = serde_json::from_str(&serde_json::to_string(&s).unwrap()).unwrap();
         assert_eq!(back.games, s.games);
+    }
+
+    #[test]
+    fn fan_settings_fill_their_defaults() {
+        let s: Settings = serde_json::from_str("{}").unwrap();
+        assert!(!s.fans.apply_at_startup);
+        assert!(s.fans.fans.is_empty());
+        let p: FanProfile = serde_json::from_str(r#"{"id":"board:0:0","mode":"curve"}"#).unwrap();
+        assert_eq!(p.mode, FanMode::Curve);
+        assert_eq!(p.on_failure, FanFailure::Full);
+        assert_eq!(p.points.len(), 4);
+        assert!(!p.allow_zero && !p.force_zero);
     }
 
     #[test]

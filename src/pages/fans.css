@@ -1,0 +1,230 @@
+/* ---------------- fans page ---------------- */
+
+.fans-page .hw-banner-actions {
+  display: flex;
+  gap: 10px;
+  flex: none;
+}
+
+.fans-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  color: var(--warn);
+}
+
+.fans-warning p {
+  margin: 0;
+}
+
+.fans-skipped {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.fans-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fans-group-title {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.fans-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.fan-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fan-card.failed {
+  border-color: var(--bad);
+}
+
+.fan-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.fan-head h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: var(--head);
+}
+
+.fan-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fan-live {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.fan-rpm {
+  font-size: 18px;
+  color: var(--accent-2);
+}
+
+.fan-card p {
+  margin: 0;
+}
+
+.fan-sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.fan-source {
+  padding: 4px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-ctl);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s var(--ease), background 0.15s var(--ease);
+}
+
+.fan-source.on {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+  color: var(--head);
+}
+
+.fan-options {
+  display: flex;
+  flex-direction: column;
+}
+
+.fan-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.curve {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.curve-svg {
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  user-select: none;
+}
+
+.curve-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.curve-axis {
+  fill: var(--muted);
+  font-size: 9px;
+  font-family: var(--mono);
+}
+
+.curve-floor {
+  fill: var(--bad);
+  opacity: 0.12;
+}
+
+.curve-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.curve-now {
+  stroke: var(--accent-2);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.curve-now-dot {
+  fill: var(--accent-2);
+}
+
+.curve-point {
+  fill: var(--bg);
+  stroke: var(--accent);
+  stroke-width: 2;
+  cursor: grab;
+  outline: none;
+}
+
+.curve-point:focus-visible,
+.curve-point.dragging {
+  fill: var(--accent);
+  cursor: grabbing;
+}
+
+.fans-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1120px) {
+  .fans-bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.fans-sources {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fans-sources li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  font-size: 13px;
+}
+
+.fans-sources li .mono {
+  color: var(--head);
+}
+
+.fans-unsaved {
+  margin: 0;
+  color: var(--warn);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fan-source {
+    transition: none;
+  }
+}

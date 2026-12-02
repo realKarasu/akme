@@ -112,6 +112,7 @@ export function defaultSettings(): Settings {
     },
     theme: { background: "sky", accent: "#ff4d5a", effect: 60, font: "hanken", radius: "soft", skin: "akme" },
     app: { startWithWindows: false, startMinimized: false, closeToTray: true, autoUpdate: true },
+    fans: { applyAtStartup: false, fans: [] },
   };
 }
 
@@ -146,6 +147,10 @@ export function normalize(s: Settings): Settings {
     crosshair: { ...d.crosshair, ...s.crosshair, current: { ...DEFAULT_CROSSHAIR, ...s.crosshair?.current } },
     theme: { ...d.theme, ...s.theme },
     app: { ...d.app, ...s.app },
+    fans: {
+      applyAtStartup: s.fans?.applyAtStartup === true,
+      fans: Array.isArray(s.fans?.fans) ? s.fans.fans : [],
+    },
   };
   const pad = <T,>(arr: T[] | undefined, n: number, fill: T): T[] => {
     const a = Array.isArray(arr) ? arr.slice(0, n) : [];

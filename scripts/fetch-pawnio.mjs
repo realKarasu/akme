@@ -1,7 +1,7 @@
-// Downloads the two PawnIO modules the hardware page uses, checks every file against the
+// Downloads the PawnIO modules the hardware and fans pages use, checks every file against the
 // SHA-256 below, and copies them to src-tauri/pawnio/. Run before building a release:
 //   npm run fetch:pawnio
-// The files are not kept in git. Without them Akmē builds, only processor sensors are missing.
+// The files are not kept in git. Without them Akmē builds, only processor sensors and motherboard fans are missing.
 
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -15,6 +15,7 @@ const ZIP_SHA256 = "09698897ce19b92f1043a2e322cfcf0b1fe823e0b576971b178a65244fb0
 const FILES = {
   "AMDFamily17.bin": "dae74615761b78bdf064dfb3e136252ddcc6fc727d88f14738d0e5800d427a91",
   "IntelMSR.bin": "30a5a302283de1e080dfee99e686eca91d7e53e911095cb91a320fb961f1ce12",
+  "LpcIO.bin": "b3896a1cab0d808fca31fe2ebcae045d59dac690da87b17c858bb8da357eb45e",
   COPYING: "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
 };
 
