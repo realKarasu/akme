@@ -153,8 +153,9 @@ const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 
 let runId = "";
 for (let i = 0; i < 60 && !runId; i++) {
   const runs = JSON.parse(
-    out("gh", ["run", "list", "--repo", REPO, "--workflow", "build.yml", "--commit", commit, "--limit", "5", "--json", "databaseId,event"]),
-  );
+    out("gh", ["run", "list", "--repo", REPO, "--workflow", "build.yml", "--limit", "20", "--json", "databaseId,event,headSha"]),
+  ).filter((r) => r.headSha === commit);
+  // gh's own --commit filter sometimes returns nothing for a run that exists.
   runId = String(runs.find((r) => r.event === "push")?.databaseId ?? runs[0]?.databaseId ?? "");
   if (!runId) sleep(5000);
 }
