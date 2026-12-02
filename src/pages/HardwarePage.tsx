@@ -33,6 +33,7 @@ export function HardwarePage() {
   const [error, setError] = useState<string | null>(null);
   const [live, setLive] = useState<LiveReading | null>(null);
   const [busy, setBusy] = useState(false);
+  const [installing, setInstalling] = useState(false);
 
   useEffect(() => {
     let gone = false;
@@ -105,7 +106,17 @@ export function HardwarePage() {
     }
   };
 
-  const openPawnio = () => api.hardwareOpenPawnio().catch((e) => toast(errorText(e), "bad"));
+  const installPawnio = async () => {
+    setInstalling(true);
+    try {
+      await api.hardwareInstallPawnio();
+      toast("PawnIO is installed.", "good");
+    } catch (e) {
+      toast(errorText(e), "bad");
+    } finally {
+      setInstalling(false);
+    }
+  };
 
   const sensors = live?.sensors;
   const admin = report?.admin ?? false;
@@ -137,14 +148,14 @@ export function HardwarePage() {
             </div>
             <div className="muted small">
               {sensorText(sensors)}
-              {sensors.state === "noDriver" && " PawnIO is a small signed driver, installed from its own site. Akmē never installs it."}
+              {sensors.state === "noDriver" && " PawnIO is a small signed driver that comes with Akmē. Installing it takes a few seconds."}
               {sensors.state === "notAdmin" && " Windows asks for permission, then Akmē opens again on this page."}
             </div>
           </div>
           <div className="hw-banner-actions">
             {sensors.state === "noDriver" && (
-              <button type="button" className="btn ghost" onClick={openPawnio}>
-                Get PawnIO
+              <button type="button" className="btn primary" disabled={installing} onClick={installPawnio}>
+                {installing ? "Installing PawnIO…" : "Install PawnIO"}
               </button>
             )}
             {!admin && (sensors.state === "notAdmin" || sensors.state === "noDriver") && (

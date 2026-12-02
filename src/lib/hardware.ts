@@ -132,7 +132,7 @@ export function sensorText(s: SensorStatus): string {
     case "notAdmin":
       return "PawnIO is installed. Akmē needs administrator to read processor temperatures and voltages.";
     case "noDriver":
-      return "Processor temperatures and voltages need the PawnIO driver and administrator.";
+      return "Processor temperatures and voltages need the PawnIO driver, which comes with Akmē, and administrator.";
     case "noModule":
       return "This copy of Akmē has no PawnIO modules, so processor sensors are off.";
     case "unsupported":

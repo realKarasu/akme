@@ -1,7 +1,8 @@
-// Downloads the PawnIO modules the hardware and fans pages use, checks every file against the
-// SHA-256 below, and copies them to src-tauri/pawnio/. Run before building a release:
+// Downloads the PawnIO modules the hardware and fans pages use, and the PawnIO installer Akmē
+// runs when the driver is missing, checks every file against the SHA-256 below, and copies
+// them to src-tauri/pawnio/. Run before building a release:
 //   npm run fetch:pawnio
-// The files are not kept in git. Without them Akmē builds, only processor sensors and motherboard fans are missing.
+// The files are not kept in git. Without them Akmē builds, only processor sensors, motherboard fans and the PawnIO install are missing.
 
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -18,6 +19,10 @@ const FILES = {
   "LpcIO.bin": "b3896a1cab0d808fca31fe2ebcae045d59dac690da87b17c858bb8da357eb45e",
   COPYING: "1e7e6bae5a5bde32f1ae5a7c37a082d1ab03cf89354f7f936ac40be9e39a6531",
 };
+
+// The official installer, unmodified (its license allows redistributing it as is).
+const SETUP_URL = "https://github.com/namazso/PawnIO.Setup/releases/download/2.2.0/PawnIO_setup.exe";
+const SETUP_SHA256 = "1f519a22e47187f70a1379a48ca604981c4fcf694f4e65b734aaa74a9fba3032";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "src-tauri", "pawnio");
@@ -50,9 +55,13 @@ function unzip(zip) {
   return files;
 }
 
-const res = await fetch(URL, { headers: { "User-Agent": "Akme" } });
-if (!res.ok) throw new Error(`Download failed: ${res.status} ${res.statusText}`);
-const zip = Buffer.from(await res.arrayBuffer());
+async function download(url) {
+  const res = await fetch(url, { headers: { "User-Agent": "Akme" } });
+  if (!res.ok) throw new Error(`Download failed: ${res.status} ${res.statusText}`);
+  return Buffer.from(await res.arrayBuffer());
+}
+
+const zip = await download(URL);
 if (sha256(zip) !== ZIP_SHA256) throw new Error("The downloaded zip does not match the expected SHA-256. Nothing was written.");
 
 const files = unzip(zip);
@@ -64,6 +73,10 @@ for (const [file, hash] of Object.entries(FILES)) {
   if (sha256(data) !== hash) throw new Error(`${file} does not match the expected SHA-256. Nothing was written.`);
   picked[file] = data;
 }
+
+const setup = await download(SETUP_URL);
+if (sha256(setup) !== SETUP_SHA256) throw new Error("PawnIO_setup.exe does not match the expected SHA-256. Nothing was written.");
+picked["PawnIO_setup.exe"] = setup;
 
 mkdirSync(out, { recursive: true });
 for (const [file, data] of Object.entries(picked)) {

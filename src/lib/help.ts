@@ -200,7 +200,7 @@ export const CURSOR_HELP: HelpItem[] = [
 export const HARDWARE_HELP: HelpItem[] = [
   [
     "Why are processor temperatures and voltages missing?",
-    "Windows gives programs no way to read them. Akmē reads them through PawnIO, a small signed driver you install from pawnio.eu, and it needs administrator. Without PawnIO everything else on the page still works. Graphics card temperatures need neither.",
+    "Windows gives programs no way to read them. Akmē reads them through PawnIO, a small signed driver that comes with Akmē (Install PawnIO, or automatically when Akmē starts as administrator), and it needs administrator. Without PawnIO everything else on the page still works. Graphics card temperatures need neither.",
   ],
   [
     "Does Akmē install a driver?",
@@ -223,7 +223,7 @@ export const HARDWARE_HELP: HelpItem[] = [
 export const FANS_HELP: HelpItem[] = [
   [
     "Why are my motherboard fans missing?",
-    "Akmē talks to the fan chip on the motherboard through PawnIO, a small signed driver you install from pawnio.eu, and it needs administrator. It knows ITE IT86xx and IT87xx chips and Nuvoton NCT6775 to NCT6799 chips. Other chips are not shown, and a chip Akmē does not know well is only read, never written.",
+    "Akmē talks to the fan chip on the motherboard through PawnIO, a small signed driver that comes with Akmē, and it needs administrator. It knows ITE IT86xx and IT87xx chips and Nuvoton NCT6775 to NCT6799 chips. Other chips are not shown, and a chip Akmē does not know well is only read, never written.",
   ],
   [
     "What happens to the fans when Akmē closes?",

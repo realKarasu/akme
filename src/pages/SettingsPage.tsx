@@ -36,6 +36,16 @@ export function SettingsPage() {
         <Row title="Close to tray" desc="The close button hides Akmē and keeps tuning running. Quit from the tray icon.">
           <Toggle on={app.closeToTray} label="Close to tray" onChange={(v) => setApp({ closeToTray: v })} />
         </Row>
+        {win && (
+          <Row title="Always start as administrator" desc="Windows asks once when Akmē opens, then every page works without restarting. With Start with Windows, sign-in starts it as administrator without asking.">
+            <Toggle on={app.runAsAdmin} label="Always start as administrator" onChange={(v) => setApp({ runAsAdmin: v })} />
+          </Row>
+        )}
+        {win && (
+          <Row title="Install PawnIO when missing" desc="PawnIO, a small signed driver shipped with Akmē, reads processor temperatures and motherboard fans. Installed silently when Akmē runs as administrator.">
+            <Toggle on={app.installPawnio} label="Install PawnIO when missing" onChange={(v) => setApp({ installPawnio: v })} />
+          </Row>
+        )}
       </Panel>
 
       <UpdatesPanel />

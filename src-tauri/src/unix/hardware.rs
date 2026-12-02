@@ -15,6 +15,10 @@ pub fn live(_modules: Option<std::path::PathBuf>) -> Result<LiveReading, String>
 
 pub fn stop() {}
 
-pub fn open_pawnio() -> Result<(), String> {
+pub fn pawnio_installed() -> bool {
+    false
+}
+
+pub fn install_pawnio(_modules: Option<std::path::PathBuf>) -> Result<(), String> {
     Err(ONLY_WINDOWS.into())
 }

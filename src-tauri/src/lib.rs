@@ -312,9 +312,11 @@ mod app {
         plat::hardware::stop();
     }
 
+    /// Installs the PawnIO driver shipped with Akmē. Windows asks first unless Akmē is administrator.
     #[tauri::command]
-    async fn hardware_open_pawnio() -> Result<(), String> {
-        plat::hardware::open_pawnio()
+    async fn hardware_install_pawnio(app: AppHandle) -> Result<(), String> {
+        let modules = pawnio_dir(&app);
+        tauri::async_runtime::spawn_blocking(move || plat::hardware::install_pawnio(modules)).await.map_err(|e| e.to_string())?
     }
 
     fn pawnio_dir(app: &AppHandle) -> Option<std::path::PathBuf> {
@@ -465,6 +467,9 @@ mod app {
         update::install_now(true)
     }
 
+    /// tauri.conf.json's identifier, which names the single-instance window.
+    const IDENTIFIER: &str = "app.akme.displaytuner";
+
     /// The value that follows `flag` on the command line.
     fn arg_after(flag: &str) -> Option<String> {
         let mut args = std::env::args().skip_while(|a| a != flag);
@@ -585,6 +590,12 @@ mod app {
         // Restarted as administrator: let the old copy close first, or it would keep the single instance.
         if let Some(pid) = arg_after("--after").and_then(|p| p.parse().ok()) {
             plat::wait_for_exit(pid);
+        } else if cfg!(windows) && !plat::is_admin() && !plat::already_running(IDENTIFIER) && settings::load().app.run_as_admin {
+            // Every page works as administrator: ask Windows once, here. A refused prompt
+            // carries on without it.
+            if plat::relaunch_admin(&arg_after("--page").unwrap_or_default()).is_ok() {
+                return;
+            }
         }
 
         let app = tauri::Builder::default()
@@ -622,7 +633,7 @@ mod app {
                 hardware_report,
                 hardware_live,
                 hardware_stop,
-                hardware_open_pawnio,
+                hardware_install_pawnio,
                 fans_status,
                 fans_apply,
                 fans_restore_all,
@@ -707,6 +718,15 @@ mod app {
                 let start_hidden = autostarted && settings.app.start_minimized;
                 // Potato Mode left on by a run that did not quit cleanly goes off first.
                 plat::potato::recover();
+                // Administrator: a Run entry becomes a logon task, and PawnIO comes with Akmē.
+                let install_pawnio = settings.app.install_pawnio;
+                let modules = pawnio_dir(&handle);
+                std::thread::spawn(move || {
+                    plat::upgrade_autostart();
+                    if install_pawnio && plat::is_admin() && !plat::hardware::pawnio_installed() {
+                        let _ = plat::hardware::install_pawnio(modules);
+                    }
+                });
                 // Off unless the user turned on "Apply at startup".
                 plat::fans::apply_at_startup(pawnio_dir(&handle), settings.fans.clone());
                 Engine::start(handle.clone(), ui_tx, settings);

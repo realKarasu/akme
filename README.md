@@ -73,7 +73,7 @@ The menu has six sections, each with its tabs: **Display** (Adjust, Presets), **
 
 <br>
 
-Akmē is not signed with a paid certificate, so SmartScreen warns about it the first few times it is downloaded. This is not a virus alert. Click **More info**, then **Run anyway**. Akmē installs for your user only and never asks for administrator rights.
+Akmē is not signed with a paid certificate, so SmartScreen warns about it the first few times it is downloaded. This is not a virus alert. Click **More info**, then **Run anyway**. Akmē installs for your user only. When it opens, it asks Windows once to run as administrator so every page works (turn this off in Settings, Always start as administrator; refusing the prompt is fine too). With Start with Windows, a logon task then starts it as administrator without asking.
 
 </details>
 
@@ -207,7 +207,7 @@ Only to check this repository for a new version, which you can turn off in Setti
 
 - What is inside the PC, in the spirit of CPU-Z and GPU-Z: the processor (codename, cores, clocks, caches, instructions, socket), the motherboard and BIOS, each memory module (size, speed, maker, part number) and each graphics card (driver version and date, video memory, PCIe link). None of it needs administrator.
 - Live values refresh every second while the page is open and stop when you leave it: load and clock of every thread, and the graphics card's load, clocks, video memory, temperatures, fan, power and voltage (AMD and NVIDIA).
-- Processor temperatures, core voltages and package power come from [PawnIO](https://pawnio.eu), a signed driver the user installs from its own site, and need administrator. Akmē never installs a driver. It ships two PawnIO modules (AMD Ryzen and Intel Core), downloaded and checked by `npm run fetch:pawnio` before a release build; without them the page works and only those sensors are missing.
+- Processor temperatures, core voltages and package power come from [PawnIO](https://pawnio.eu), a signed driver, and need administrator. Akmē ships PawnIO's official installer (2.2.0, unmodified) and runs it silently when the driver is missing: at an elevated start (setting "Install PawnIO when missing", on by default) or from the Install PawnIO button. It also ships PawnIO modules (AMD Ryzen, Intel Core, Super I/O), all downloaded and checked by `npm run fetch:pawnio` before a release build; without them the page works and only those sensors are missing.
 - **Copy as text** puts the whole report on the clipboard.
 
 ### Processes (Windows)

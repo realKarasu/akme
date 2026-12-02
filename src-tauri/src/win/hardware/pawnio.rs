@@ -1,6 +1,6 @@
 //! A small client for the PawnIO driver (https://pawnio.eu), the signed replacement for
-//! WinRing0 that LibreHardwareMonitor uses. Akmē never installs it: the user does, from its
-//! site. Akmē loads one of its signed modules (they only allow reading sensor registers) and
+//! WinRing0 that LibreHardwareMonitor uses. Akmē ships its official installer and runs it when
+//! the driver is missing (see `install_pawnio`). Akmē loads one of its signed modules (they only allow reading sensor registers) and
 //! calls it. Opening the driver needs administrator.
 
 use windows::core::w;

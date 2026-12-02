@@ -313,7 +313,16 @@ export interface Settings {
   presetsSeeded: boolean;
   crosshair: CrosshairSettings;
   theme: Theme;
-  app: { startWithWindows: boolean; startMinimized: boolean; closeToTray: boolean; autoUpdate: boolean };
+  app: {
+    startWithWindows: boolean;
+    startMinimized: boolean;
+    closeToTray: boolean;
+    autoUpdate: boolean;
+    /** Windows: start as administrator every time. */
+    runAsAdmin: boolean;
+    /** Windows: install the PawnIO driver shipped with Akmē when it is missing. */
+    installPawnio: boolean;
+  };
   fans: FanSettings;
 }
 

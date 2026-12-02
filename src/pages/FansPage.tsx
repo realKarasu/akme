@@ -23,7 +23,7 @@ const FAILURES: { value: FanFailure; label: string }[] = [
 
 const BOARD_TEXT: Record<string, string> = {
   notAdmin: "Motherboard fans need Akmē to run as administrator. Graphics card fans still show below.",
-  noDriver: "Motherboard fans need PawnIO, a small signed driver installed from its own site. Akmē never installs it.",
+  noDriver: "Motherboard fans need PawnIO, a small signed driver that comes with Akmē. Installing it takes a few seconds.",
   noModule: "The PawnIO module for the motherboard chip is missing from this copy of Akmē. Reinstalling Akmē puts it back.",
   noChip: "Akmē found no motherboard fan chip it knows. Only graphics card fans can be shown.",
   error: "The motherboard fan chip could not be read.",
@@ -35,6 +35,7 @@ export function FansPage() {
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<FanSettings | null>(null);
   const [dirty, setDirty] = useState(false);
+  const [installing, setInstalling] = useState(false);
   const [busy, setBusy] = useState(false);
 
   // One reading a second, only while the page is open and the window shows.
@@ -137,7 +138,17 @@ export function FansPage() {
     }
   };
 
-  const openPawnio = () => api.hardwareOpenPawnio().catch((e) => toast(errorText(e), "bad"));
+  const installPawnio = async () => {
+    setInstalling(true);
+    try {
+      await api.hardwareInstallPawnio();
+      toast("PawnIO is installed.", "good");
+    } catch (e) {
+      toast(errorText(e), "bad");
+    } finally {
+      setInstalling(false);
+    }
+  };
 
   const board = status?.board;
   const groups = new Map<string, FanInfo[]>();
@@ -178,8 +189,8 @@ export function FansPage() {
           </div>
           <div className="hw-banner-actions">
             {board === "noDriver" && (
-              <button type="button" className="btn ghost" onClick={openPawnio}>
-                Get PawnIO
+              <button type="button" className="btn primary" disabled={installing} onClick={installPawnio}>
+                {installing ? "Installing PawnIO…" : "Install PawnIO"}
               </button>
             )}
             {!status?.admin && (board === "notAdmin" || board === "noDriver") && (

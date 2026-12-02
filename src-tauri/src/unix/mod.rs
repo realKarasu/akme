@@ -43,3 +43,13 @@ pub fn relaunch_admin(_page: &str) -> Result<(), String> {
 }
 
 pub fn wait_for_exit(_pid: u32) {}
+
+pub fn is_admin() -> bool {
+    false
+}
+
+pub fn already_running(_identifier: &str) -> bool {
+    false
+}
+
+pub fn upgrade_autostart() {}

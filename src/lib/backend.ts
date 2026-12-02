@@ -382,9 +382,9 @@ export const api = {
   async hardwareStop(): Promise<void> {
     if (isTauri) return invoke("hardware_stop");
   },
-  /** Opens the PawnIO site in the browser. */
-  async hardwareOpenPawnio(): Promise<void> {
-    if (isTauri) return invoke("hardware_open_pawnio");
+  /** Installs the PawnIO driver shipped with Akmē. Windows asks first unless Akmē is administrator. */
+  async hardwareInstallPawnio(): Promise<void> {
+    if (isTauri) return invoke("hardware_install_pawnio");
   },
   /** Fans, temperatures and the saved settings. The first call opens the chips and the cards. */
   async fansStatus(): Promise<FansStatus> {

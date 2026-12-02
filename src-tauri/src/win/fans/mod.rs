@@ -516,6 +516,15 @@ pub fn restore_all() {
     }
 }
 
+/// PawnIO just arrived: the controller opens again, with the board chips, on its next use.
+/// Left alone while it drives a fan.
+pub fn reopen() {
+    let mut g = lock();
+    if g.as_ref().is_some_and(|c| !c.driving()) {
+        *g = None;
+    }
+}
+
 /// Runs one fan through a few fixed duties and records its speed at each.
 pub fn calibrate(id: &str) -> Result<(), String> {
     let mut g = lock();

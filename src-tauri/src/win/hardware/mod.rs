@@ -237,17 +237,69 @@ pub fn stop() {
     }
 }
 
-/// Opens the PawnIO site in the browser. The address is fixed.
-pub fn open_pawnio() -> Result<(), String> {
-    use windows::core::w;
-    use windows::Win32::UI::Shell::ShellExecuteW;
-    use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
-    let r = unsafe { ShellExecuteW(None, w!("open"), w!("https://pawnio.eu"), None, None, SW_SHOWNORMAL) };
-    if r.0 as usize > 32 {
-        Ok(())
-    } else {
-        Err("Windows could not open the browser.".into())
+/// The PawnIO installer shipped with Akmē (2.2.0, from github.com/namazso/PawnIO.Setup).
+const PAWNIO_SETUP: &str = "PawnIO_setup.exe";
+const PAWNIO_SETUP_SHA256: &str = "1f519a22e47187f70a1379a48ca604981c4fcf694f4e65b734aaa74a9fba3032";
+
+/// Whether the PawnIO driver is on this PC.
+pub fn pawnio_installed() -> bool {
+    pawnio::PawnIo::installed()
+}
+
+/// Installs PawnIO with the installer shipped in `modules`, silently. Windows asks for
+/// administrator first unless Akmē already has it. Blocks until the installer is done.
+pub fn install_pawnio(modules: Option<PathBuf>) -> Result<(), String> {
+    use sha2::{Digest, Sha256};
+    use windows::core::{w, HSTRING, PCWSTR};
+    use windows::Win32::Foundation::{CloseHandle, ERROR_CANCELLED};
+    use windows::Win32::System::Threading::{GetExitCodeProcess, WaitForSingleObject};
+    use windows::Win32::UI::Shell::{ShellExecuteExW, SEE_MASK_NOASYNC, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW};
+    use windows::Win32::UI::WindowsAndMessaging::SW_HIDE;
+
+    if pawnio_installed() {
+        return Ok(());
     }
+    let setup = modules.map(|d| d.join(PAWNIO_SETUP)).filter(|p| p.is_file()).ok_or("This copy of Akmē has no PawnIO installer.")?;
+    let bytes = std::fs::read(&setup).map_err(|e| e.to_string())?;
+    let hash: String = Sha256::digest(&bytes).iter().map(|b| format!("{b:02x}")).collect();
+    if hash != PAWNIO_SETUP_SHA256 {
+        return Err("The PawnIO installer shipped with Akmē is damaged. Reinstall Akmē.".into());
+    }
+
+    let file = HSTRING::from(setup.as_os_str());
+    let args = w!("-install -silent");
+    let mut info = SHELLEXECUTEINFOW {
+        cbSize: std::mem::size_of::<SHELLEXECUTEINFOW>() as u32,
+        fMask: SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC,
+        lpVerb: w!("runas"),
+        lpFile: PCWSTR(file.as_ptr()),
+        lpParameters: args,
+        nShow: SW_HIDE.0,
+        ..Default::default()
+    };
+    if let Err(e) = unsafe { ShellExecuteExW(&mut info) } {
+        return Err(if e.code() == ERROR_CANCELLED.to_hresult() {
+            "Windows did not get permission to install PawnIO.".into()
+        } else {
+            format!("The PawnIO installer did not start ({}).", e.message())
+        });
+    }
+    if info.hProcess.is_invalid() {
+        return Err("The PawnIO installer did not start.".into());
+    }
+    let mut code = 1u32;
+    unsafe {
+        let _ = WaitForSingleObject(info.hProcess, 120_000);
+        let _ = GetExitCodeProcess(info.hProcess, &mut code);
+        let _ = CloseHandle(info.hProcess);
+    }
+    if !pawnio_installed() {
+        return Err(format!("PawnIO did not install (installer code {code})."));
+    }
+    // Sensors and fans opened without the driver: open them again on their next reading.
+    stop();
+    super::fans::reopen();
+    Ok(())
 }
 
 #[cfg(test)]

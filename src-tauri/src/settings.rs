@@ -291,11 +291,22 @@ pub struct AppPrefs {
     pub close_to_tray: bool,
     /// Checks GitHub for a newer signed version and installs it.
     pub auto_update: bool,
+    /// Windows: start as administrator every time, so every page works.
+    pub run_as_admin: bool,
+    /// Windows: installs the PawnIO driver shipped with Akmē when it is missing.
+    pub install_pawnio: bool,
 }
 
 impl Default for AppPrefs {
     fn default() -> Self {
-        AppPrefs { start_with_windows: false, start_minimized: false, close_to_tray: true, auto_update: true }
+        AppPrefs {
+            start_with_windows: false,
+            start_minimized: false,
+            close_to_tray: true,
+            auto_update: true,
+            run_as_admin: true,
+            install_pawnio: true,
+        }
     }
 }
 

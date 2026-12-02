@@ -111,7 +111,7 @@ export function defaultSettings(): Settings {
       slotNames: Array(8).fill(""),
     },
     theme: { background: "sky", accent: "#ff4d5a", effect: 60, font: "hanken", radius: "soft", skin: "akme" },
-    app: { startWithWindows: false, startMinimized: false, closeToTray: true, autoUpdate: true },
+    app: { startWithWindows: false, startMinimized: false, closeToTray: true, autoUpdate: true, runAsAdmin: true, installPawnio: true },
     fans: { applyAtStartup: false, fans: [] },
   };
 }
