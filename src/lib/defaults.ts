@@ -113,6 +113,7 @@ export function defaultSettings(): Settings {
     theme: { background: "sky", accent: "#ff4d5a", effect: 60, font: "hanken", radius: "soft", skin: "akme" },
     app: { startWithWindows: false, startMinimized: false, closeToTray: true, autoUpdate: true },
     fans: { applyAtStartup: false, fans: [] },
+    photos: { show: true, hidden: [] },
   };
 }
 
@@ -150,6 +151,10 @@ export function normalize(s: Settings): Settings {
     fans: {
       applyAtStartup: s.fans?.applyAtStartup === true,
       fans: Array.isArray(s.fans?.fans) ? s.fans.fans : [],
+    },
+    photos: {
+      show: s.photos?.show !== false,
+      hidden: Array.isArray(s.photos?.hidden) ? s.photos.hidden.filter((k): k is string => typeof k === "string") : [],
     },
   };
   const pad = <T,>(arr: T[] | undefined, n: number, fill: T): T[] => {

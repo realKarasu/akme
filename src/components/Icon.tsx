@@ -58,6 +58,10 @@ const PATHS: Record<string, string> = {
   help: "M12 3a9 9 0 1 0 .01 0 M9.6 9.6a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.9 M12 17h.01",
   search: "M11 4a7 7 0 1 0 .01 0 M16 16l4 4",
   wheel: "M12 3a9 9 0 1 0 .01 0 M12 3v18 M3 12h18 M5.6 5.6l12.8 12.8 M18.4 5.6 5.6 18.4",
+  "part-cpu": "M7 7h10v10H7z M10 10h4v4h-4z M9 3v4 M12 3v4 M15 3v4 M9 17v4 M12 17v4 M15 17v4 M3 9h4 M3 12h4 M3 15h4 M17 9h4 M17 12h4 M17 15h4",
+  "part-board": "M3 3h18v18H3z M6 6h6v6H6z M15 6h3v8h-3z M6 15h9 M6 18h9 M18 17h.01",
+  "part-gpu": "M2 7h20v10H2z M8 9a3 3 0 1 0 .01 0 M16 9a3 3 0 1 0 .01 0 M5 17v3h9v-3",
+  "part-ram": "M2 7h20v8H2z M5 10h3v2H5z M10.5 10h3v2h-3z M16 10h3v2h-3z M4 15v2 M8 15v2 M12 15v2 M16 15v2 M20 15v2",
 };
 
 export function Icon({ name, size = 18, className }: { name: string; size?: number; className?: string }) {

@@ -5,6 +5,7 @@ import { Panel, Row, Toggle } from "../components/ui";
 import { AkmeLogo, Icon } from "../components/Icon";
 import { gpuName, usesDriver, vendorLabel, vibranceSummary } from "../lib/gpu";
 import { osName } from "../lib/platform";
+import { clearPhotoCache } from "../components/ProductPhoto";
 
 export function SettingsPage() {
   const { settings, monitors, info, update, toast, setInfo } = useStore();
@@ -19,6 +20,21 @@ export function SettingsPage() {
       const v = await api.setAutostart(on);
       setInfo({ autostart: v });
       setApp({ startWithWindows: v });
+    } catch (e) {
+      toast(errorText(e), "bad");
+    }
+  };
+
+  const showHiddenPhotos = () => {
+    update((s) => ({ ...s, photos: { ...s.photos, hidden: [] } }));
+    toast("Hidden photos show again.", "good");
+  };
+
+  const forgetPhotos = async () => {
+    try {
+      await api.hardwarePhotosForget();
+      clearPhotoCache();
+      toast("Saved photos deleted. The Hardware page looks them up again.", "good");
     } catch (e) {
       toast(errorText(e), "bad");
     }
@@ -44,6 +60,17 @@ export function SettingsPage() {
         <Row title="Settings folder" desc={<span className="mono">{info.dataDir || "%APPDATA%\\Akmē"}</span>}>
           <button type="button" className="btn" disabled={!isTauri} onClick={() => api.openDataDir()}>
             <Icon name="folder" size={15} /> Open
+          </button>
+        </Row>
+        <Row title="Show product photos (looked up online once)" desc="On the Hardware page. Akmē sends only the model name of each part, never anything about you, and keeps the photos in the settings folder.">
+          <Toggle on={settings.photos.show} onChange={(v) => update((s) => ({ ...s, photos: { ...s.photos, show: v } }))} label="Show product photos" />
+        </Row>
+        <Row title="Saved photos" desc={settings.photos.hidden.length ? `${settings.photos.hidden.length} hidden as wrong.` : "Delete them to look them up again."}>
+          <button type="button" className="btn ghost" disabled={!settings.photos.hidden.length} onClick={showHiddenPhotos}>
+            Show hidden again
+          </button>
+          <button type="button" className="btn" disabled={!isTauri} onClick={forgetPhotos}>
+            <Icon name="trash" size={15} /> Delete
           </button>
         </Row>
         <Row title="Quit Akmē" desc="Puts every screen back to how it was, then closes.">

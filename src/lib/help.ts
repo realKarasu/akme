@@ -199,6 +199,18 @@ export const CURSOR_HELP: HelpItem[] = [
 
 export const HARDWARE_HELP: HelpItem[] = [
   [
+    "Where do the photos come from?",
+    "From a Bing image search, or from the maker's own page when Bing finds nothing that fits. Akmē looks each part up once, by its model name only, then keeps the photo in the settings folder: later visits make no network call. When no photo clearly matches the model, Akmē shows a plain outline instead of a guess.",
+  ],
+  [
+    "What does Akmē send to look up a photo?",
+    "Only the model name of the part, for example \"Gigabyte B550 GAMING X V2\". Never your name, the name of this PC, a serial number or anything else about you.",
+  ],
+  [
+    "A photo shows the wrong part. How do I remove it?",
+    "Click \"Wrong photo? Hide it\" under the photo: Akmē remembers it and shows the outline instead. Settings can show hidden photos again, delete the saved ones, or turn product photos off completely.",
+  ],
+  [
     "Why are processor temperatures and voltages missing?",
     "Windows gives programs no way to read them. Akmē reads them through PawnIO, a small signed driver you install from pawnio.eu, and it needs administrator. Without PawnIO everything else on the page still works. Graphics card temperatures need neither.",
   ],
