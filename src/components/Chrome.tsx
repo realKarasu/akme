@@ -4,7 +4,7 @@ import { useStore } from "../store";
 import { api, errorText, isTauri, windowAction } from "../lib/backend";
 import { vendorLabel, vibranceSummary } from "../lib/gpu";
 import { AkmeLogo, Icon } from "./Icon";
-import { SECTIONS, sectionOf, visibleTabs, type Section } from "../lib/nav";
+import { GROUPS, SECTIONS, sectionOf, visibleTabs, type Section } from "../lib/nav";
 
 export function TitleBar({ onHelp }: { onHelp: () => void }) {
   const { settings, info, toast, update } = useStore();
@@ -80,11 +80,22 @@ export function Sidebar({ page, onSection }: { page: Page; onSection: (s: Sectio
   return (
     <aside className="sidebar">
       <nav className="nav-groups" aria-label="Sections">
-        <div className="nav-group">{shown.filter((s) => s.id !== "settings").map(item)}</div>
+        {GROUPS.map((g) => {
+          const items = shown.filter((s) => s.group === g.id);
+          if (items.length === 0) return null;
+          return (
+            <div key={g.id} className="nav-group" role="group" aria-labelledby={`nav-${g.id}`}>
+              <div className="nav-title" id={`nav-${g.id}`}>
+                {g.label}
+              </div>
+              {items.map(item)}
+            </div>
+          );
+        })}
       </nav>
       <div className="side-spacer" />
       <nav className="nav-group" aria-label="Settings">
-        {shown.filter((s) => s.id === "settings").map(item)}
+        {shown.filter((s) => s.group === "settings").map(item)}
       </nav>
     </aside>
   );
