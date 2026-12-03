@@ -39,6 +39,11 @@ fn all(dirs: impl IntoIterator<Item = Option<PathBuf>>) -> Vec<Spot> {
     dirs.into_iter().flatten().map(Spot::all).collect()
 }
 
+/// Spots are not Clone, so lists are joined by moving them.
+fn cat<const N: usize>(parts: [Vec<Spot>; N]) -> Vec<Spot> {
+    parts.into_iter().flatten().collect()
+}
+
 fn any(_: &str) -> bool {
     true
 }
@@ -130,27 +135,21 @@ fn targets() -> Vec<Target> {
 
     let firefox: Vec<Spot> = all([c("Firefox")]);
     let browsers: [(&str, &str, &[&str], Vec<Spot>); 8] = [
-        ("chrome", "Chrome", &["Google Chrome"], [all([c("Google/Chrome")]), chromium(s("Google/Chrome"))].concat()),
-        ("edge", "Edge", &["Microsoft Edge"], [all([c("Microsoft Edge")]), chromium(s("Microsoft Edge"))].concat()),
-        (
-            "brave",
-            "Brave",
-            &["Brave Browser"],
-            [all([c("BraveSoftware/Brave-Browser")]), chromium(s("BraveSoftware/Brave-Browser"))].concat(),
-        ),
-        ("vivaldi", "Vivaldi", &["Vivaldi"], [all([c("Vivaldi")]), chromium(s("Vivaldi"))].concat()),
+        ("chrome", "Chrome", &["Google Chrome"], cat([all([c("Google/Chrome")]), chromium(s("Google/Chrome"))])),
+        ("edge", "Edge", &["Microsoft Edge"], cat([all([c("Microsoft Edge")]), chromium(s("Microsoft Edge"))])),
+        ("brave", "Brave", &["Brave Browser"], cat([all([c("BraveSoftware/Brave-Browser")]), chromium(s("BraveSoftware/Brave-Browser"))])),
+        ("vivaldi", "Vivaldi", &["Vivaldi"], cat([all([c("Vivaldi")]), chromium(s("Vivaldi"))])),
         (
             "opera",
             "Opera",
             &["Opera", "Opera GX"],
-            [
+            cat([
                 all([c("com.operasoftware.Opera"), c("com.operasoftware.OperaGX")]),
                 chromium(s("com.operasoftware.Opera")),
                 chromium(s("com.operasoftware.OperaGX")),
-            ]
-            .concat(),
+            ]),
         ),
-        ("arc", "Arc", &["Arc"], [all([c("Arc"), c("company.thebrowser.Browser")]), chromium(s("Arc/User Data"))].concat()),
+        ("arc", "Arc", &["Arc"], cat([all([c("Arc"), c("company.thebrowser.Browser")]), chromium(s("Arc/User Data"))])),
         ("firefox", "Firefox", &["firefox"], firefox),
         // Safari's cache only opens with Full Disk Access.
         ("safari", "Safari", &["Safari"], all([c("com.apple.Safari")])),
