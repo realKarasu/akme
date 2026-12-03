@@ -49,7 +49,7 @@ Once installed, Akmē keeps itself up to date: new versions are downloaded and c
 - **FPS counter and Potato Mode** (Windows). A small frame counter in a corner of the screen, with a frame time graph and the load of the PC if you want them, and one switch that gives the game everything a slow PC has.
 - **Look wheel.** Hold a key, point at a preset, let go: the look changes instantly.
 - **Optimizer** (Windows). Ten common gaming tweaks in one place, each one with an undo.
-- **Clean** (Windows). Finds the caches, temporary files, old logs and crash reports that pile up on a PC and deletes the ones you tick.
+- **Clean** (Windows and macOS). Finds the caches, temporary files, old logs and crash reports that pile up on a PC and deletes the ones you tick.
 - **Debloat** (Windows). Ninety or so switches for the data Windows sends, the ads, Copilot and Recall, the taskbar, File Explorer, services and the apps that came with the PC, with Minimal, Recommended and Advanced presets or your own pick.
 - **Cursor** (Windows). Draw your own Windows pointer (four shapes, two colours, any size from 32 to 128 px) or import a pointer pack you downloaded, and one press to get the old one back.
 - **Six styles.** Change the whole look of the app: Akmē, Nebula, Observatoire, Calibration, Terrain or Studio. Akmē comes in eight colours of light.
@@ -120,7 +120,7 @@ Akmē is not signed with a paid certificate, so SmartScreen warns about it the f
 | Borderless window | ✓ | | |
 | Game profiles, FPS counter, Potato Mode | ✓ | | |
 | Optimizer | ✓ | | |
-| Clean | ✓ | | |
+| Clean, Disk space | ✓ | ✓ (Full Disk Access for some folders) | |
 | Debloat, Cursor | ✓ | | |
 | Automatic updates | ✓ | ✓ | ✓ (AppImage) |
 
@@ -178,7 +178,7 @@ Only to check this repository for a new version, which you can turn off in Setti
 - **Optimize all** and **Undo all**, plus 10 switches: High performance power plan, Game Mode, background recording off, optimizations for windowed games, mouse acceleration off, Sticky Keys popup off, notifications off, background apps off, transparency effects off and window animations off.
 - Every switch reads the current state and backs it up before changing anything, so Undo restores exactly what you had. Only per-user settings are changed.
 
-### Clean (Windows)
+### Clean (Windows and macOS)
 - One scan measures what can go, grouped as Windows, Browsers, Apps and games, and Developer tools, with the size of each item.
 - **Windows**: temporary files older than a day, crash dumps and error reports, Windows Update downloads, old Windows logs, the thumbnail cache and the Recycle Bin.
 - **Browsers**: page and picture caches of Chrome, Edge, Brave, Vivaldi, Opera, Opera GX, Arc and Firefox, for every profile. History, passwords and cookies stay.
@@ -187,6 +187,7 @@ Only to check this repository for a new version, which you can turn off in Setti
 - The safe items are ticked by default; the Recycle Bin, shader caches, thumbnails and package caches are left for you to choose. Files a program holds open are skipped, and Akmē says which program is open.
 - Items that belong to Windows need administrator: **Restart as administrator** reopens Akmē on the Clean page after Windows asks for permission.
 - Akmē never follows links or junctions out of a folder, and never touches documents, downloads or game saves.
+- **On a Mac**: app caches in `~/Library/Caches` unused for a day (Apple's own are left alone), temporary files, logs older than a week, crash reports, old iPhone and iPad updates and the Trash; browser caches of Chrome, Edge, Brave, Vivaldi, Opera, Arc, Firefox and Safari; Discord, Steam, Spotify, Teams and Slack; Xcode build files and device support, and Homebrew, npm, Yarn, pip, CocoaPods, Cargo and Go caches. Nothing needs administrator. The Trash and Safari's cache need Full Disk Access, and the page opens the right System Settings pane. Other apps' sandboxes (`~/Library/Containers`) are never read.
 
 ### Debloat (Windows)
 
@@ -266,7 +267,8 @@ Only to check this repository for a new version, which you can turn off in Setti
 | Binds and look wheel | Low-level keyboard and mouse hooks | Polling, needs Accessibility | Polling the X server |
 | Start with the computer | `Run` registry key | LaunchAgent | XDG autostart entry |
 | Optimizer | Per-user registry, `powercfg`, `SystemParametersInfo` | | |
-| Clean | File system, `SHQueryRecycleBinW`, `SHEmptyRecycleBinW` | | |
+| Clean | File system, `SHQueryRecycleBinW`, `SHEmptyRecycleBinW` | File system | |
+| Disk space | `FindFirstFileExW`, `SHFileOperationW` | File system, `statfs`, `NSFileManager` Trash | |
 | Updates | NSIS installer | `.app` bundle | AppImage |
 
 Windows limits how far a gamma ramp may move from neutral for programs without administrator rights. When a curve is refused, Akmē applies the strongest version Windows accepts and tells you how much of it is active. macOS and Linux have no such limit.

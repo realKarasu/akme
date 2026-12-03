@@ -463,8 +463,62 @@ export const MESSAGES_HELP: HelpItem[] = [
   ],
 ];
 
+// The Clean page on a Mac.
+export const MAC_CLEAN_HELP: HelpItem[] = [
+  [
+    "What does Akmē delete?",
+    "Only files that apps make again by themselves: caches, temporary files, old logs and crash reports in your Library. Your documents, downloads, photos, passwords, browsing history and cookies are never on the list, so you stay signed in everywhere. Apple's own caches are left alone.",
+  ],
+  [
+    "Why does Akmē ask for Full Disk Access?",
+    "macOS hides a few folders from every app unless you allow it, among them the Trash and Safari's cache. Without it those lines are missing, the rest works. Open System Settings from the page, turn Akmē on under Full Disk Access, then scan again.",
+  ],
+  [
+    "Why does some space stay after cleaning?",
+    "Files used in the last day stay, so an app that is open keeps what it is working with. Close the browser or app marked as open, then clean again to clear more of it.",
+  ],
+  [
+    "Why is my disk still showing System Data or Other?",
+    "macOS counts Time Machine snapshots, purgeable space and its own caches there and frees them by itself when space runs low. The Disk space page shows what takes space in your folders, which is what you can act on.",
+  ],
+  [
+    "Why does the space fill up again?",
+    "Caches grow back as you use your apps, and that is normal: it is what keeps pages and apps loading fast. Cleaning once a month, or when the disk is nearly full, is plenty.",
+  ],
+];
+
+// The Disk space page on a Mac.
+export const MAC_DISK_HELP: HelpItem[] = [
+  [
+    "Why do the sizes differ a little from Finder?",
+    "Akmē counts the space each file takes on the disk, so a disk image that is mostly empty shows what it really uses. Finder sometimes shows the size the file says it has. A file with several hard links is counted once per link.",
+  ],
+  [
+    "Why are some folders without access?",
+    "macOS keeps some folders private: Mail, Messages, Safari and other apps' data. Without Full Disk Access Akmē cannot open them and their size is missing from the totals. Open System Settings from the page, turn Akmē on under Full Disk Access, then scan again.",
+  ],
+  [
+    "Does Delete erase files for good?",
+    "No. Delete moves the file or folder to the Trash after you confirm, and you can put it back from there. The space comes back once you empty the Trash.",
+  ],
+  [
+    "What should I not delete?",
+    "Leave the System, Library and Applications folders at the top of the disk alone, and the Library folder in your home: apps keep their settings there. Remove apps by moving them from Applications to the Trash. Your own downloads, videos, old backups and iPhone backups are the safe places to look.",
+  ],
+  [
+    "Why is the start disk scanned from /System/Volumes/Data?",
+    "Since Catalina a Mac's start disk has two parts: a sealed system part that is the same on every Mac, and a data part that holds your files, apps and settings. Akmē scans the data part, where all the space you can win back is.",
+  ],
+  [
+    "Does Akmē follow links and other disks?",
+    "No. Links and folders that belong to another disk are shown with a link tag but not opened, so nothing is counted twice.",
+  ],
+];
+
 /** The questions for a page: its own, or the general ones. */
-export function helpFor(page: string): HelpItem[] {
+export function helpFor(page: string, platform?: string): HelpItem[] {
+  if (platform === "macos" && page === "clean") return MAC_CLEAN_HELP;
+  if (platform === "macos" && page === "disk") return MAC_DISK_HELP;
   switch (page) {
     case "zoom":
       return ZOOM_HELP;

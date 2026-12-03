@@ -366,6 +366,10 @@ export const api = {
     return { applied: false, pack: null };
   },
   /** Starts Akmē again as administrator, then closes this copy. */
+  /** macOS: opens Privacy & Security > Full Disk Access in System Settings. */
+  async openFullDiskAccess(): Promise<void> {
+    if (isTauri) return invoke("open_full_disk_access");
+  },
   async restartAdmin(page: Page): Promise<void> {
     if (isTauri) return invoke("restart_admin", { page });
   },

@@ -176,6 +176,15 @@ mod app {
         plat::cleaner::run(&ids)
     }
 
+    /// Opens the Full Disk Access list in System Settings. Only macOS has one.
+    #[tauri::command]
+    fn open_full_disk_access() -> Result<(), String> {
+        #[cfg(target_os = "macos")]
+        return plat::diskmap::open_full_disk_access();
+        #[cfg(not(target_os = "macos"))]
+        Err("Only macOS asks for Full Disk Access.".into())
+    }
+
     #[derive(Serialize)]
     #[serde(rename_all = "camelCase")]
     struct DebloatResult {
@@ -631,6 +640,7 @@ mod app {
                 optimizer_undo_all,
                 clean_scan,
                 clean_run,
+                open_full_disk_access,
                 debloat_status,
                 debloat_apply,
                 debloat_undo_all,

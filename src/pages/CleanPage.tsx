@@ -6,8 +6,10 @@ import { count, fileSize } from "../lib/format";
 import { Icon } from "../components/Icon";
 import { Chip, Panel, Toggle } from "../components/ui";
 
-const GROUPS: { id: CleanGroup; title: string; subtitle: string }[] = [
-  { id: "system", title: "Windows", subtitle: "Leftovers from Windows, updates and crashed programs." },
+const groups = (mac: boolean): { id: CleanGroup; title: string; subtitle: string }[] => [
+  mac
+    ? { id: "system", title: "macOS", subtitle: "App caches, old logs, crash reports and the Trash." }
+    : { id: "system", title: "Windows", subtitle: "Leftovers from Windows, updates and crashed programs." },
   { id: "browsers", title: "Browsers", subtitle: "Cached pages and pictures. You stay signed in everywhere." },
   { id: "apps", title: "Apps and games", subtitle: "Launcher, chat and music caches. Games and saves stay." },
   { id: "dev", title: "Developer tools", subtitle: "Download caches of package managers." },
@@ -16,7 +18,9 @@ const GROUPS: { id: CleanGroup; title: string; subtitle: string }[] = [
 const cleanable = (i: CleanItem) => i.bytes > 0 && !i.needsAdmin;
 
 export function CleanPage() {
-  const { toast } = useStore();
+  const { toast, info } = useStore();
+  const mac = info.platform === "macos";
+  const GROUPS = groups(mac);
   const [report, setReport] = useState<CleanReport | null>(null);
   const [picked, setPicked] = useState<Set<string> | null>(null);
   const [busy, setBusy] = useState<"scan" | "clean" | "admin" | null>("scan");
@@ -123,6 +127,20 @@ export function CleanPage() {
           </div>
           <button type="button" className="btn" disabled={!!busy} onClick={restartAdmin}>
             Restart as administrator
+          </button>
+        </div>
+      )}
+
+      {report && report.fullDiskAccess === false && (
+        <div className="clean-admin panel">
+          <div className="row-text">
+            <div className="row-title">Full Disk Access is off</div>
+            <div className="muted small">
+              Without it macOS hides the Trash and Safari's cache from Akmē. Turn Akmē on in Privacy & Security, then scan again.
+            </div>
+          </div>
+          <button type="button" className="btn" onClick={() => api.openFullDiskAccess().catch((e) => toast(errorText(e), "bad"))}>
+            Open System Settings
           </button>
         </div>
       )}

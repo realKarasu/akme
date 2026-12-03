@@ -30,6 +30,9 @@ pub struct CleanReport {
     pub items: Vec<CleanItem>,
     /// Akmē runs as administrator.
     pub admin: bool,
+    /// macOS only: whether Akmē has Full Disk Access, without which the Trash and Safari stay
+    /// closed to it. None elsewhere.
+    pub full_disk_access: Option<bool>,
 }
 
 #[derive(Clone, Debug, Default, Serialize)]
@@ -150,6 +153,90 @@ pub fn clear(spots: &[Spot], res: &mut CleanResult) {
         }
         for dir in dirs {
             let _ = std::fs::remove_dir(dir);
+        }
+    }
+}
+
+/// One kind of leftover a system offers to clean, and where it lives.
+pub struct Target {
+    pub id: &'static str,
+    pub group: &'static str,
+    pub title: &'static str,
+    pub desc: &'static str,
+    pub suggested: bool,
+    /// Only Akmē running as administrator may clean it.
+    pub admin: bool,
+    /// The program that writes these files, and the names its processes run under.
+    pub app: Option<(&'static str, &'static [&'static str])>,
+    pub spots: Vec<Spot>,
+}
+
+/// Sub-folders of `dir` whose name passes `keep`. Links are left out.
+pub fn children(dir: &Path, keep: impl Fn(&str) -> bool) -> Vec<PathBuf> {
+    let Ok(entries) = std::fs::read_dir(dir) else { return Vec::new() };
+    entries
+        .flatten()
+        .filter(|e| e.file_type().is_ok_and(|t| t.is_dir() && !t.is_symlink()))
+        .filter(|e| keep(&e.file_name().to_string_lossy()))
+        .map(|e| e.path())
+        .collect()
+}
+
+/// Cache folders a Chromium-based program keeps in one profile folder.
+pub fn chromium_profile(dir: &Path) -> Vec<Spot> {
+    const CACHES: [&str; 8] =
+        ["Cache", "Code Cache", "GPUCache", "ShaderCache", "GrShaderCache", "GraphiteDawnCache", "DawnGraphiteCache", "DawnWebGPUCache"];
+    CACHES.iter().map(|c| dir.join(c)).filter(|p| p.is_dir()).map(Spot::all).collect()
+}
+
+/// A Chromium "User Data" folder: its own caches and those of every profile in it.
+pub fn chromium(user_data: Option<PathBuf>) -> Vec<Spot> {
+    let Some(root) = user_data.filter(|p| p.is_dir()) else { return Vec::new() };
+    let mut spots = chromium_profile(&root);
+    for profile in children(&root, |_| true) {
+        spots.extend(chromium_profile(&profile));
+    }
+    spots
+}
+
+/// Measures every target, each on its own thread (a temp folder alone can hold tens of
+/// thousands of files), and gives the page's lines. Empty items are left out.
+/// `running` holds the lower-case names of the programs open now.
+pub fn report(targets: Vec<Target>, running: &std::collections::HashSet<String>, admin: bool) -> Vec<CleanItem> {
+    let sizes: Vec<Option<(u64, u64)>> = std::thread::scope(|s| {
+        let jobs: Vec<_> = targets.iter().map(|t| s.spawn(move || t.spots.iter().any(Spot::exists).then(|| measure(&t.spots)))).collect();
+        jobs.into_iter().map(|j| j.join().unwrap_or(None)).collect()
+    });
+    targets
+        .into_iter()
+        .zip(sizes)
+        .filter_map(|(t, size)| {
+            let (bytes, files) = size?;
+            let locked = t.admin && !admin;
+            if bytes == 0 && !locked {
+                return None;
+            }
+            let open = t.app.and_then(|(name, procs)| procs.iter().any(|p| running.contains(&p.to_lowercase())).then(|| name.to_string()));
+            Some(CleanItem {
+                id: t.id.into(),
+                group: t.group.into(),
+                title: t.title.into(),
+                desc: t.desc.into(),
+                bytes,
+                files,
+                suggested: t.suggested,
+                needs_admin: locked,
+                open,
+            })
+        })
+        .collect()
+}
+
+/// Cleans the targets whose id is in `ids`. What needs administrator stays when Akmē is not.
+pub fn clean(targets: Vec<Target>, ids: &[String], admin: bool, res: &mut CleanResult) {
+    for t in targets {
+        if ids.iter().any(|i| i == t.id) && (admin || !t.admin) {
+            clear(&t.spots, res);
         }
     }
 }

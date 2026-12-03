@@ -435,6 +435,8 @@ export interface CleanItem {
 export interface CleanReport {
   items: CleanItem[];
   admin: boolean;
+  /** macOS only: whether Akmē has Full Disk Access. Null elsewhere. */
+  fullDiskAccess?: boolean | null;
 }
 
 export interface CleanResult {

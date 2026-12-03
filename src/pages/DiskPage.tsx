@@ -416,7 +416,10 @@ let lastSummary: DiskSummary | null = null;
 let pending: { path: string; promise: Promise<DiskSummary> } | null = null;
 
 export function DiskPage() {
-  const { toast } = useStore();
+  const { toast, info } = useStore();
+  const mac = info.platform === "macos";
+  const bin = mac ? "Trash" : "Recycle Bin";
+  const finder = mac ? "Show in Finder" : "Open in Explorer";
   const [drives, setDrives] = useState<DiskDrive[] | null>(null);
   const [summary, setSummary] = useState<DiskSummary | null>(lastSummary);
   const [scanning, setScanning] = useState<string | null>(pending?.path ?? null);
@@ -568,7 +571,7 @@ export function DiskPage() {
     setDeleting(true);
     try {
       const r = await api.diskDelete(scanId, t.id);
-      toast(`${t.name} is in the Recycle Bin. ${fileSize(r.freed)} freed once you empty it.`, "good");
+      toast(`${t.name} is in the ${bin}. ${fileSize(r.freed)} freed once you empty it.`, "good");
       const s = { ...summary, root: r.root };
       lastSummary = s;
       setSummary(s);
@@ -668,8 +671,8 @@ export function DiskPage() {
             return (
               <button type="button" key={d.path} className="disk-drive panel" onClick={() => start(d.path)}>
                 <div className="disk-drive-top">
-                  <span className="disk-drive-letter">{d.path.replace(/\\$/, "")}</span>
-                  <span className="disk-drive-name">{d.label || (d.removable ? "Removable drive" : "Local disk")}</span>
+                  <span className="disk-drive-letter">{mac ? d.label : d.path.replace(/\\$/, "")}</span>
+                  <span className="disk-drive-name">{mac ? (d.removable ? "External drive" : "Start disk") : d.label || (d.removable ? "Removable drive" : "Local disk")}</span>
                   {d.removable && <Chip>Removable</Chip>}
                   <span className="muted small mono">{d.fs}</span>
                 </div>
@@ -734,11 +737,21 @@ export function DiskPage() {
         <div className="pc-admin panel">
           <div className="row-text">
             <div className="row-title">{summary.denied === 1 ? "One folder could not be opened" : `${summary.denied.toLocaleString("en-US")} folders could not be opened`}</div>
-            <div className="muted small">Their size is missing from the totals. As administrator Akmē can read most of them: Windows asks for permission, then Akmē opens again on this page.</div>
+            <div className="muted small">
+              {mac
+                ? "Their size is missing from the totals. With Full Disk Access Akmē can read most of them: turn Akmē on in Privacy & Security, then scan again."
+                : "Their size is missing from the totals. As administrator Akmē can read most of them: Windows asks for permission, then Akmē opens again on this page."}
+            </div>
           </div>
-          <button type="button" className="btn" disabled={admin} onClick={restartAdmin}>
-            Restart as administrator
-          </button>
+          {mac ? (
+            <button type="button" className="btn" onClick={() => api.openFullDiskAccess().catch((e) => toast(errorText(e), "bad"))}>
+              Open System Settings
+            </button>
+          ) : (
+            <button type="button" className="btn" disabled={admin} onClick={restartAdmin}>
+              Restart as administrator
+            </button>
+          )}
         </div>
       )}
 
@@ -792,7 +805,7 @@ export function DiskPage() {
               right={
                 <div className="disk-actions">
                   <button type="button" className="btn small" disabled={!sel} onClick={() => sel && reveal(sel)}>
-                    <Icon name="folder" size={13} /> Open in Explorer
+                    <Icon name="folder" size={13} /> {finder}
                   </button>
                   <button type="button" className="btn small danger" disabled={!sel} onClick={() => sel && setConfirm(sel)}>
                     <Icon name="trash" size={13} /> Delete
@@ -854,7 +867,7 @@ export function DiskPage() {
                       </span>
                     </span>
                     <span className="disk-row-btns">
-                      <button type="button" className="btn small ghost" onClick={() => reveal(t)} aria-label={`Open ${f.name} in Explorer`} title="Open in Explorer">
+                      <button type="button" className="btn small ghost" onClick={() => reveal(t)} aria-label={mac ? `Show ${f.name} in Finder` : `Open ${f.name} in Explorer`} title={finder}>
                         <Icon name="folder" size={13} />
                       </button>
                       <button type="button" className="btn small ghost danger" onClick={() => setConfirm(t)} aria-label={`Delete ${f.name}`} title="Delete">
@@ -948,7 +961,7 @@ export function DiskPage() {
               setMenu(null);
             }}
           >
-            <Icon name="folder" size={14} /> Open in Explorer
+            <Icon name="folder" size={14} /> {finder}
           </button>
           {menu.target.id !== 0 && (
             <button
@@ -969,18 +982,18 @@ export function DiskPage() {
       {confirm && (
         <div className="disk-dialog-shade" onClick={() => !deleting && setConfirm(null)}>
           <div className="disk-dialog panel" role="alertdialog" aria-modal="true" aria-labelledby="disk-dialog-title" onClick={(e) => e.stopPropagation()}>
-            <h2 id="disk-dialog-title">Send this {confirm.dir ? "folder" : "file"} to the Recycle Bin?</h2>
+            <h2 id="disk-dialog-title">Send this {confirm.dir ? "folder" : "file"} to the {bin}?</h2>
             <p className="mono small disk-dialog-path">{confirm.path}</p>
             <p className="muted small">
               {fileSize(confirm.size)}
-              {confirm.dir ? " with everything inside it" : ""}. You can put it back from the Recycle Bin. If it is too big for the bin, Windows asks you first before deleting it for good.
+              {confirm.dir ? " with everything inside it" : ""}. You can put it back from the {bin}.{mac ? "" : " If it is too big for the bin, Windows asks you first before deleting it for good."}
             </p>
             <div className="disk-dialog-btns">
               <button type="button" className="btn ghost" disabled={deleting} onClick={() => setConfirm(null)} autoFocus>
                 Cancel
               </button>
               <button type="button" className="btn danger" disabled={deleting} onClick={remove}>
-                <Icon name="trash" size={14} /> {deleting ? "Moving..." : "Move to the Recycle Bin"}
+                <Icon name="trash" size={14} /> {deleting ? "Moving..." : `Move to the ${bin}`}
               </button>
             </div>
           </div>

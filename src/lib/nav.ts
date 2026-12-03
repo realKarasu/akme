@@ -6,6 +6,8 @@ export interface Tab {
   /** The name the Questions sheet uses for the page. */
   name: string;
   windowsOnly?: boolean;
+  /** A Windows page that also exists on macOS. */
+  mac?: boolean;
 }
 
 export interface Section {
@@ -63,10 +65,10 @@ export const SECTIONS: Section[] = [
     group: "optimization",
     tabs: [
       { page: "optimizer", label: "Optimizer", name: "Optimizer" },
-      { page: "clean", label: "Clean", name: "Clean", windowsOnly: true },
+      { page: "clean", label: "Clean", name: "Clean", windowsOnly: true, mac: true },
       { page: "debloat", label: "Debloat", name: "Debloat", windowsOnly: true },
       { page: "uninstall", label: "Uninstall", name: "Uninstaller", windowsOnly: true },
-      { page: "disk", label: "Disk space", name: "Disk space", windowsOnly: true },
+      { page: "disk", label: "Disk space", name: "Disk space", windowsOnly: true, mac: true },
     ],
   },
   {
@@ -119,7 +121,7 @@ export const SECTIONS: Section[] = [
 export function pageShown(page: Page, info: Pick<AppState, "platform" | "optimizer">): boolean {
   if (page === "optimizer") return info.optimizer;
   const tab = SECTIONS.flatMap((s) => s.tabs).find((t) => t.page === page);
-  return !!tab && (!tab.windowsOnly || info.platform === "windows");
+  return !!tab && (!tab.windowsOnly || info.platform === "windows" || (!!tab.mac && info.platform === "macos"));
 }
 
 export function visibleTabs(section: Section, info: Pick<AppState, "platform" | "optimizer">): Tab[] {

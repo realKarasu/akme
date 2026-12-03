@@ -100,7 +100,8 @@ function HelpSheet({ page, open, onClose }: { page: Page; open: boolean; onClose
     if (open && !d.open) d.showModal();
     if (!open && d.open) d.close();
   }, [open]);
-  const own = helpFor(page);
+  const { info } = useStore();
+  const own = helpFor(page, info.platform);
   const general = helpFor("");
   return (
     <dialog
@@ -210,7 +211,7 @@ function Shell() {
           {page === "borderless" && info.platform === "windows" && <BorderlessPage />}
           {page === "games" && info.platform === "windows" && <GamesPage />}
           {page === "optimizer" && info.optimizer && <OptimizerPage />}
-          {page === "clean" && info.platform === "windows" && <CleanPage />}
+          {page === "clean" && (info.platform === "windows" || info.platform === "macos") && <CleanPage />}
           {page === "debloat" && info.platform === "windows" && <DebloatPage />}
           {page === "hardware" && info.platform === "windows" && <HardwarePage />}
           {page === "fans" && info.platform === "windows" && <FansPage />}
@@ -218,7 +219,7 @@ function Shell() {
           {page === "checkup" && info.platform === "windows" && <CheckupPage />}
           {page === "scan" && info.platform === "windows" && <ScanPage />}
           {page === "uninstall" && info.platform === "windows" && <UninstallPage />}
-          {page === "disk" && info.platform === "windows" && <DiskPage />}
+          {page === "disk" && (info.platform === "windows" || info.platform === "macos") && <DiskPage />}
           {page === "discord" && info.platform === "windows" && <DiscordPage />}
           {page === "friends" && info.platform === "windows" && <FriendsPage />}
           {page === "messages" && info.platform === "windows" && <MessagesPage />}

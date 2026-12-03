@@ -96,7 +96,7 @@ pub async fn disk_drives() -> Vec<Drive> {
     blocking(sys::drives).await.unwrap_or_default()
 }
 
-/// The Windows folder picker, with Akmē's window as its owner.
+/// The system folder picker, with Akmē's window as its owner.
 #[tauri::command]
 pub async fn disk_pick_folder(window: WebviewWindow) -> Result<Option<String>, String> {
     #[cfg(windows)]
@@ -213,7 +213,7 @@ pub async fn disk_reveal(scan: u32, id: u32) -> Result<(), String> {
     sys::reveal(&path)
 }
 
-/// Sends a file or folder to the Recycle Bin, never deletes it outright.
+/// Sends a file or folder to the Recycle Bin or the Trash, never deletes it outright.
 #[tauri::command]
 pub async fn disk_delete(scan: u32, id: u32) -> Result<DeleteResult, String> {
     if id == 0 {
@@ -226,7 +226,7 @@ pub async fn disk_delete(scan: u32, id: u32) -> Result<DeleteResult, String> {
     let target = path.clone();
     blocking(move || sys::recycle(&target)).await??;
     if path.exists() {
-        return Err("Windows did not move it to the Recycle Bin.".into());
+        return Err("It could not be moved to the bin.".into());
     }
     let mut s = state();
     let sc = s.as_mut().filter(|sc| sc.id == scan).ok_or("This scan is no longer in memory. Scan again.")?;

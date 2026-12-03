@@ -1,9 +1,9 @@
 //! The Clean page on Windows: caches, temporary files, logs and crash reports that programs make
 //! again by themselves. Documents, game saves, passwords, history and cookies are never on the list.
 
-use crate::sweep::{self, CleanItem, CleanReport, CleanResult, Spot, DAY};
+use crate::sweep::{self, children, chromium, chromium_profile, CleanItem, CleanReport, CleanResult, Spot, Target, DAY};
 use std::collections::HashSet;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use windows::core::PCWSTR;
 use windows::Win32::Foundation::CloseHandle;
 use windows::Win32::System::Diagnostics::ToolHelp::{
@@ -14,18 +14,6 @@ use windows::Win32::UI::Shell::{
 };
 
 const RECYCLE: &str = "recycleBin";
-
-struct Target {
-    id: &'static str,
-    group: &'static str,
-    title: &'static str,
-    desc: &'static str,
-    suggested: bool,
-    admin: bool,
-    /// The program that writes these files, and the names its processes run under.
-    app: Option<(&'static str, &'static [&'static str])>,
-    spots: Vec<Spot>,
-}
 
 fn env(key: &str) -> Option<PathBuf> {
     std::env::var_os(key).filter(|v| !v.is_empty()).map(PathBuf::from)
@@ -38,33 +26,6 @@ fn under(base: &Option<PathBuf>, part: &str) -> Option<PathBuf> {
 
 fn all(dirs: impl IntoIterator<Item = Option<PathBuf>>) -> Vec<Spot> {
     dirs.into_iter().flatten().map(Spot::all).collect()
-}
-
-fn children(dir: &Path, keep: impl Fn(&str) -> bool) -> Vec<PathBuf> {
-    let Ok(entries) = std::fs::read_dir(dir) else { return Vec::new() };
-    entries
-        .flatten()
-        .filter(|e| e.file_type().is_ok_and(|t| t.is_dir() && !t.is_symlink()))
-        .filter(|e| keep(&e.file_name().to_string_lossy()))
-        .map(|e| e.path())
-        .collect()
-}
-
-/// Cache folders a Chromium-based program keeps in one profile folder.
-fn chromium_profile(dir: &Path) -> Vec<Spot> {
-    const CACHES: [&str; 8] =
-        ["Cache", "Code Cache", "GPUCache", "ShaderCache", "GrShaderCache", "GraphiteDawnCache", "DawnGraphiteCache", "DawnWebGPUCache"];
-    CACHES.iter().map(|c| dir.join(c)).filter(|p| p.is_dir()).map(Spot::all).collect()
-}
-
-/// A Chromium "User Data" folder: its own caches and those of every profile in it.
-fn chromium(user_data: Option<PathBuf>) -> Vec<Spot> {
-    let Some(root) = user_data.filter(|p| p.is_dir()) else { return Vec::new() };
-    let mut spots = chromium_profile(&root);
-    for profile in children(&root, |_| true) {
-        spots.extend(chromium_profile(&profile));
-    }
-    spots
 }
 
 fn steam_dir() -> Option<PathBuf> {
@@ -367,37 +328,7 @@ fn recycle_bin() -> (u64, u64) {
 /// Everything the page can clean, with its size today. Empty items are left out.
 pub fn scan() -> CleanReport {
     let admin = admin();
-    let open = running();
-    let targets = targets();
-    // Each kind is measured on its own thread: the temp folder alone can hold tens of thousands of files.
-    let sizes: Vec<Option<(u64, u64)>> = std::thread::scope(|s| {
-        let jobs: Vec<_> =
-            targets.iter().map(|t| s.spawn(move || t.spots.iter().any(Spot::exists).then(|| sweep::measure(&t.spots)))).collect();
-        jobs.into_iter().map(|j| j.join().unwrap_or(None)).collect()
-    });
-    let mut items: Vec<CleanItem> = targets
-        .into_iter()
-        .zip(sizes)
-        .filter_map(|(t, size)| {
-            let (bytes, files) = size?;
-            let locked = t.admin && !admin;
-            if bytes == 0 && !locked {
-                return None;
-            }
-            let open = t.app.and_then(|(name, procs)| procs.iter().any(|p| open.contains(&p.to_lowercase())).then(|| name.to_string()));
-            Some(CleanItem {
-                id: t.id.into(),
-                group: t.group.into(),
-                title: t.title.into(),
-                desc: t.desc.into(),
-                bytes,
-                files,
-                suggested: t.suggested,
-                needs_admin: locked,
-                open,
-            })
-        })
-        .collect();
+    let mut items = sweep::report(targets(), &running(), admin);
 
     let (bytes, files) = recycle_bin();
     if files > 0 {
@@ -413,20 +344,14 @@ pub fn scan() -> CleanReport {
             open: None,
         });
     }
-    CleanReport { items, admin }
+    CleanReport { items, admin, full_disk_access: None }
 }
 
 /// Cleans the items with these ids. What needs administrator is left alone when Akmē is not.
 pub fn run(ids: &[String]) -> CleanResult {
     let mut res = CleanResult::default();
-    let admin = admin();
-    let wanted = |id: &str| ids.iter().any(|i| i == id);
-    for t in targets() {
-        if wanted(t.id) && (admin || !t.admin) {
-            sweep::clear(&t.spots, &mut res);
-        }
-    }
-    if wanted(RECYCLE) {
+    sweep::clean(targets(), ids, admin(), &mut res);
+    if ids.iter().any(|i| i == RECYCLE) {
         let (bytes, files) = recycle_bin();
         let flags = SHERB_NOCONFIRMATION | SHERB_NOPROGRESSUI | SHERB_NOSOUND;
         if unsafe { SHEmptyRecycleBinW(None, PCWSTR::null(), flags) }.is_ok() {
