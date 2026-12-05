@@ -33,6 +33,7 @@ fn info_for(hmon: HMONITOR) -> Option<MonitorInfo> {
     let height = r.bottom - r.top;
     Some(MonitorInfo {
         label: id.clone(),
+        preferred_mode: None,
         id,
         x: r.left,
         y: r.top,
@@ -53,6 +54,45 @@ unsafe extern "system" fn enum_proc(hmon: HMONITOR, _hdc: HDC, _rect: *mut RECT,
     BOOL(1)
 }
 
+/// Resolve the monitor interface on this GDI output to its own EDID.
+fn model(output: &str) -> Option<(String, Option<(u16, u16)>)> {
+    use windows::Win32::Graphics::Gdi::{EnumDisplayDevicesW, DISPLAY_DEVICEW};
+    use winreg::{enums::HKEY_LOCAL_MACHINE, RegKey};
+
+    let output = wide(output);
+    let mut device = DISPLAY_DEVICEW::default();
+    device.cb = std::mem::size_of::<DISPLAY_DEVICEW>() as u32;
+    if !unsafe { EnumDisplayDevicesW(PCWSTR(output.as_ptr()), 0, &mut device, 1) }.as_bool() {
+        return None;
+    }
+    let path = String::from_utf16_lossy(&device.DeviceID);
+    let mut parts = path.split('#');
+    let product = parts.nth(1)?;
+    let instance = parts.next()?;
+    let key = RegKey::predef(HKEY_LOCAL_MACHINE)
+        .open_subkey(format!(r"SYSTEM\CurrentControlSet\Enum\DISPLAY\{product}\{instance}\Device Parameters")).ok()?;
+    let edid = key.get_raw_value("EDID").ok()?.bytes;
+    let base = edid.get(..128)?;
+    if base[..8] != [0, 255, 255, 255, 255, 255, 255, 0] || base.iter().fold(0u8, |sum, b| sum.wrapping_add(*b)) != 0 {
+        return None;
+    }
+    let d = &base[54..72];
+    let preferred = (base[24] & 2 != 0 && (d[0] != 0 || d[1] != 0) && d[17] & 128 == 0).then(|| (
+        u16::from(d[2]) | (u16::from(d[4] >> 4) << 8),
+        u16::from(d[5]) | (u16::from(d[7] >> 4) << 8),
+    ));
+    let descriptors = base[54..126].chunks_exact(18);
+    for d in descriptors {
+        if d[..5] == [0, 0, 0, 0xfc, 0] {
+            let name = std::str::from_utf8(&d[5..]).ok()?.trim_matches(|c: char| c.is_whitespace() || c == '\0');
+            if !name.is_empty() {
+                return Some((name.to_string(), preferred));
+            }
+        }
+    }
+    Some((product.to_string(), preferred))
+}
+
 /// Every active monitor, primary first, then left to right.
 pub fn enumerate() -> Vec<MonitorInfo> {
     let mut list: Vec<MonitorInfo> = Vec::new();
@@ -63,7 +103,7 @@ pub fn enumerate() -> Vec<MonitorInfo> {
     // `\\.\DISPLAY17` only counts how often Windows set up an output since install
     // (driver updates, replugging), so screens are numbered in the order Akmē shows them.
     for (n, m) in list.iter_mut().enumerate() {
-        m.label = format!("Display {}", n + 1);
+        (m.label, m.preferred_mode) = model(&m.id).unwrap_or_else(|| (format!("Display {}", n + 1), None));
     }
     list
 }

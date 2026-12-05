@@ -13,6 +13,38 @@ import { osName } from "../lib/platform";
 
 const PIC_KEY = "akme-preview-picture-2";
 
+const calibrationSteps = [
+  ["Brightness", "Open the monitor menu and adjust Brightness or Backlight until this white area feels like paper in the same room.", [255]],
+  ["Shadows", "Look for a gradual change from black to dark grey. If several patches disappear, check the monitor's black level and disable shadow enhancement.", [0, 4, 8, 12, 16, 24, 32]],
+  ["Highlights", "Lower contrast in the monitor menu until the pale patches remain distinct from white.", [224, 232, 240, 244, 248, 252, 255]],
+  ["Gamma", "Select the monitor's 2.2 gamma preset if available. Check that the middle shades progress smoothly.", [0, 32, 64, 96, 128, 160, 192, 224, 255]],
+  ["Sharpness", "Use native resolution. Adjust Sharpness until the edges between grey bands look clean, without bright outlines.", [64, 160, 64, 160, 64, 160]],
+  ["White balance", "Start with the monitor's sRGB or 6500 K preset. Look across the grey patches for a consistent neutral tint.", [64, 96, 128, 160, 192, 224]],
+] as const;
+
+function CalibrationGuide({ label, preferredMode }: Pick<import("../types").MonitorInfo, "label" | "preferredMode">) {
+  const [step, setStep] = useState(0);
+  const [title, instruction, levels] = calibrationSteps[step];
+  return (
+    <details className="panel">
+      <summary>Screen setup guide · {label}</summary>
+      <p>Move this window onto {label}. Use your usual room lighting, turn off HDR and night light, and start with neutral tone and colour settings.</p>
+      <h3>{step + 1} / {calibrationSteps.length} · {title}</h3>
+      <p>{instruction}</p>
+      {title === "Sharpness" && preferredMode && <p>{label} reports {preferredMode.join(" × ")} as its preferred resolution. Select it in system display settings.</p>}
+      <div role="img" aria-label={title + " test pattern"} style={{ display: "flex", height: 110 }}>
+        {levels.map((level, index) => <span key={index} style={{ flex: 1, background: `rgb(${level} ${level} ${level})` }} />)}
+      </div>
+      <div className="adjust-foot">
+        <button className="btn ghost" disabled={step === 0} onClick={() => setStep(step - 1)}>Previous</button>
+        <button className="btn" onClick={() => setStep((step + 1) % calibrationSteps.length)}>
+          {step === calibrationSteps.length - 1 ? "Start again" : "Next"}
+        </button>
+      </div>
+    </details>
+  );
+}
+
 export function DisplayPage() {
   const { settings, monitors, info, update, replace, toast } = useStore();
   const [tab, setTab] = useState<"tone" | "color">("tone");
@@ -81,6 +113,7 @@ export function DisplayPage() {
         </div>
       </section>
 
+      {mon && <CalibrationGuide key={mon.id} label={mon.label} preferredMode={mon.preferredMode} />}
       <div className="display-grid">
         <Panel
           className="adjust"

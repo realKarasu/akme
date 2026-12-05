@@ -74,6 +74,7 @@ pub fn enumerate() -> Vec<MonitorInfo> {
             MonitorInfo {
                 id: format!("display-{d}"),
                 label: String::new(),
+                preferred_mode: None,
                 x: b.origin.x.round() as i32,
                 y: b.origin.y.round() as i32,
                 width: b.size.width.round() as i32,

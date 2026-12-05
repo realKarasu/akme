@@ -12,6 +12,7 @@ pub struct MonitorInfo {
     /// the RandR output name such as `DP-1` on Linux.
     pub id: String,
     pub label: String,
+    pub preferred_mode: Option<(u16, u16)>,
     pub x: i32,
     pub y: i32,
     pub width: i32,
@@ -115,6 +116,7 @@ mod tests {
         MonitorInfo {
             id: id.into(),
             label: id.into(),
+            preferred_mode: None,
             x,
             y,
             width: 1920,

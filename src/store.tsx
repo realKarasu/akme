@@ -50,7 +50,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     driverVibrance: false,
     magnifier: true,
     gammaStrength: {},
-    version: "0.9.9",
+    version: "0.9.10",
     dataDir: "",
     autostart: false,
     update: IDLE_UPDATE,

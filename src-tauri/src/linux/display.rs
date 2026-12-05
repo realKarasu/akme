@@ -112,6 +112,7 @@ pub fn enumerate() -> Vec<MonitorInfo> {
         .enumerate()
         .map(|(i, o)| MonitorInfo {
             label: o.name.clone(),
+            preferred_mode: None,
             id: o.name,
             x: o.x,
             y: o.y,

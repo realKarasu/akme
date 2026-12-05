@@ -353,6 +353,7 @@ export interface Photo {
 }
 
 export interface MonitorInfo {
+  preferredMode?: [number, number] | null;
   id: string;
   label: string;
   x: number;
