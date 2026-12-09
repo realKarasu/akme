@@ -200,7 +200,7 @@ export function HardwarePage() {
             const l = live?.gpus.find((x) => x.luid === g.luid);
             const liveFacts = gpuLiveFacts(g, l).filter((f) => f[1]);
             return (
-              <Panel key={g.luid} title={gpuTitle(g)} subtitle="Graphics card" right={l?.load != null && <span className="muted small mono">{Math.round(l.load)}%</span>}>
+              <Panel key={g.luid} title={gpuTitle(g)} subtitle={g.integrated ? "Processor graphics" : "Graphics card"} right={l?.load != null && <span className="muted small mono">{Math.round(l.load)}%</span>}>
                 <div className="hw-gpu">
                   <div className="hw-part">
                     <ProductPhoto ask={photoAsks(report).gpus[i] ?? null} kind="gpu" label={gpuTitle(g)} />

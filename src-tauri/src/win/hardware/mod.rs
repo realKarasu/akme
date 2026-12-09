@@ -100,6 +100,8 @@ pub struct GpuInfo {
     pub pci_bus: Option<u32>,
     pub link: Option<String>,
     pub max_link: Option<String>,
+    /// The graphics part of the processor, not a card.
+    pub integrated: bool,
     pub luid: String,
 }
 

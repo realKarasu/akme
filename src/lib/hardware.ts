@@ -240,6 +240,7 @@ export const DEMO_REPORT: HardwareReport = {
       pciBus: 3,
       link: "PCIe 4.0 x16",
       maxLink: "PCIe 4.0 x16",
+      integrated: false,
       luid: "luid_0x00000000_0x0000d1a2",
     },
   ],

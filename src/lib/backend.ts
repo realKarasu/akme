@@ -4,10 +4,11 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import type { AppState, Bind, CleanItem, CleanReport, CleanResult, CursorRole, CursorStatus, PackFile, DebloatItem, DebloatReport, DebloatResult, DisplayMode, Fit, GamesStatus, HardwareReport, InstalledGame, LiveReading, MonitorInfo, Page, PotatoStatus, Settings, SharePayload, TweakStatus, UpdateStatus, WindowInfo, CheckupProgress, CheckupReport, ProcessSnapshot, StartupEntry, ProgramList, UninstallOutcome, UninstallProgress, RemoveResult } from "../types";
 import type { DefenderResult, FileReport, ScanHistoryEntry, VtReport } from "../types";
+import type { PerfMode, PerfReport } from "../types";
 import { defaultSettings } from "./defaults";
 import { DEMO_REPORT, demoLive } from "./hardware";
 import { decodeShare, encodeShare } from "./sharecode";
-import { demoCheckup, demoProcesses, demoStartup } from "./pcdemo";
+import { demoCheckup, demoPerf, demoProcesses, demoStartup } from "./pcdemo";
 import { demoUninstallList, demoUninstallRemove, demoUninstallRun } from "./uninstalldemo";
 import { discordDemo } from "./discordDemo";
 import { diskDemo } from "./diskDemo";
@@ -521,6 +522,20 @@ export const api = {
     return demoCheckup((p) => window.dispatchEvent(new CustomEvent("akme:checkup-progress", { detail: p })));
   },
   onCheckupProgress: (cb: (p: CheckupProgress) => void) => on<CheckupProgress>("checkup-progress", cb),
+  /** Progress arrives on onPerfProgress while it runs. */
+  async perfRun(mode: PerfMode): Promise<PerfReport> {
+    if (isTauri) return invoke("perf_run", { mode });
+    return demoPerf(mode, (p) => window.dispatchEvent(new CustomEvent("akme:perf-progress", { detail: p })));
+  },
+  async perfCancel(): Promise<void> {
+    if (isTauri) return invoke("perf_cancel");
+  },
+  /** Writes the report to Downloads and gives the file path. */
+  async perfSave(json: string, stamp: string): Promise<string> {
+    if (isTauri) return invoke("perf_save", { json, stamp });
+    return `Downloads\akme-perf-${stamp}.json`;
+  },
+  onPerfProgress: (cb: (p: CheckupProgress) => void) => on<CheckupProgress>("perf-progress", cb),
 
   // Uninstaller. Leftovers are deleted by id, out of the last scan Rust kept, never by path.
   async uninstallList(): Promise<ProgramList> {

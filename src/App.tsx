@@ -15,6 +15,7 @@ import { HardwarePage } from "./pages/HardwarePage";
 import { FansPage } from "./pages/FansPage";
 import { ProcessesPage } from "./pages/ProcessesPage";
 import { CheckupPage } from "./pages/CheckupPage";
+import { PerfPage } from "./pages/PerfPage";
 import { UninstallPage } from "./pages/UninstallPage";
 import { ScanPage } from "./pages/ScanPage";
 import { DiskPage } from "./pages/DiskPage";
@@ -217,6 +218,7 @@ function Shell() {
           {page === "fans" && info.platform === "windows" && <FansPage />}
           {page === "processes" && info.platform === "windows" && <ProcessesPage />}
           {page === "checkup" && info.platform === "windows" && <CheckupPage />}
+          {page === "perf" && info.platform === "windows" && <PerfPage />}
           {page === "scan" && info.platform === "windows" && <ScanPage />}
           {page === "uninstall" && info.platform === "windows" && <UninstallPage />}
           {page === "disk" && (info.platform === "windows" || info.platform === "macos") && <DiskPage />}

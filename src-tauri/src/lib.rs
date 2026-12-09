@@ -268,6 +268,32 @@ mod app {
         tauri::async_runtime::spawn_blocking(run).await.map_err(|e| e.to_string())?
     }
 
+    /// The performance diagnostic: settings that cost frames, then load tests.
+    #[tauri::command]
+    async fn perf_run(app: AppHandle, mode: crate::checkup::perf::PerfMode) -> Result<crate::checkup::perf::PerfReport, String> {
+        use tauri::Emitter;
+        let modules = app.path().resource_dir().ok().map(|d| d.join("pawnio"));
+        let run = move || plat::checkup::perf::run(mode, modules, |p| _ = app.emit("perf-progress", p));
+        tauri::async_runtime::spawn_blocking(run).await.map_err(|e| e.to_string())?
+    }
+
+    #[tauri::command]
+    fn perf_cancel() {
+        plat::checkup::perf::cancel();
+    }
+
+    /// Writes a diagnostic report to Downloads and shows it in the file manager.
+    #[tauri::command]
+    async fn perf_save(app: AppHandle, json: String, stamp: String) -> Result<String, String> {
+        let stamp: String = stamp.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').take(40).collect();
+        let dir = app.path().download_dir().map_err(|e| e.to_string())?;
+        let path = dir.join(format!("akme-perf-{stamp}.json"));
+        std::fs::write(&path, json).map_err(|e| e.to_string())?;
+        let path = path.to_string_lossy().into_owned();
+        _ = plat::procs::reveal(&path);
+        Ok(path)
+    }
+
     /// Installed programs and Store apps, for the Uninstaller page.
     #[tauri::command]
     async fn uninstall_list() -> Result<crate::uninstall::ProgramList, String> {
@@ -654,6 +680,9 @@ mod app {
                 process_reveal,
                 startup_list,
                 checkup_run,
+                perf_run,
+                perf_cancel,
+                perf_save,
                 uninstall_list,
                 uninstall_run,
                 uninstall_remove,

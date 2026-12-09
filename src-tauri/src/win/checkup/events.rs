@@ -53,6 +53,13 @@ fn recent(provider: &str, id: u32) -> String {
     format!("*[System[Provider[@Name='{provider}'] and EventID={id} and TimeCreated[timediff(@SystemTime) <= {MONTH_MS}]]]")
 }
 
+/// Hardware errors Windows logged (WHEA) in the last `ms` milliseconds. None when the log
+/// could not be read.
+pub fn whea(ms: u64) -> Option<u32> {
+    let xpath = format!("*[System[Provider[@Name='Microsoft-Windows-WHEA-Logger'] and TimeCreated[timediff(@SystemTime) <= {ms}]]]");
+    events(w!("System"), &xpath, 1000).map(|v| v.len() as u32)
+}
+
 /// Blue screens, as Windows logs them after the restart that follows.
 pub fn bugchecks(gaps: &mut Vec<String>) -> Vec<BugCheck> {
     let Some(list) = events(w!("System"), &recent("Microsoft-Windows-WER-SystemErrorReporting", 1001), 50) else {

@@ -3,6 +3,8 @@
 //! checkup takes seconds and starts no PowerShell. Nothing is changed.
 
 mod events;
+mod gpubench;
+pub mod perf;
 mod security;
 mod system;
 mod wmi;

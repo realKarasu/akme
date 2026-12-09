@@ -267,7 +267,7 @@ export function CheckupPage() {
   );
 }
 
-function FindingRow({ f }: { f: Finding }) {
+export function FindingRow({ f }: { f: Finding }) {
   return (
     <div className={`finding ${f.severity}`}>
       <span className="finding-dot" aria-hidden />

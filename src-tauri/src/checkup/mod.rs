@@ -1,7 +1,9 @@
 //! The Checkup page, the part every system shares: what the inventory holds and the rules that
 //! read it. Gathering the facts is Windows work, in `win::checkup`.
 
+pub mod bench;
 pub mod parse;
+pub mod perf;
 pub mod rules;
 
 use serde::Serialize;

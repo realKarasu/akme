@@ -317,6 +317,29 @@ export const UNINSTALL_HELP: HelpItem[] = [
   ],
 ];
 
+export const PERF_HELP: HelpItem[] = [
+  [
+    "Which test should I run?",
+    "Quick reads the settings and wiring that cost frames, in about 10 seconds. Standard adds load tests of the processor, memory and graphics card, about 3 minutes. Full adds a memory error test and a 20 minute stress that checks every result, about 30 minutes. Close games and heavy programs first.",
+  ],
+  [
+    "How do I compare two PCs?",
+    "Run the same test on both with the same Akmē version, click Export on one, send the file, and click Compare with a report on the other. Differences that matter are marked. Scores only compare between the same Akmē version.",
+  ],
+  [
+    "What do the scores mean?",
+    "Fixed work done per second, checked result by result. They are not game frame rates: two identical PCs should score within a few percent. A larger gap points at the part to look at, and the findings say why.",
+  ],
+  [
+    "Why are temperatures or watts missing?",
+    "Some sensors need Akmē to run as administrator. Restart it as administrator and run the test again.",
+  ],
+  [
+    "Is the stress test safe?",
+    "It loads the PC like a demanding game, no more. A PC that crashes, shows errors or overheats during it has a real problem that games will hit too. Stop it at any time.",
+  ],
+];
+
 export const CHECKUP_HELP: HelpItem[] = [
   [
     "What does the checkup change?",
@@ -540,6 +563,8 @@ export function helpFor(page: string, platform?: string): HelpItem[] {
       return PROCESSES_HELP;
     case "checkup":
       return CHECKUP_HELP;
+    case "perf":
+      return PERF_HELP;
     case "scan":
       return SCAN_HELP;
     case "uninstall":

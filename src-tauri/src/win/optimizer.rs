@@ -201,7 +201,7 @@ fn find_guid_in(text: &str) -> Option<GUID> {
     text.split(|c: char| !(c.is_ascii_hexdigit() || c == '-')).find(|w| w.len() == 36 && w.matches('-').count() == 4).and_then(parse_guid)
 }
 
-fn active_scheme() -> Option<GUID> {
+pub(crate) fn active_scheme() -> Option<GUID> {
     unsafe {
         let mut p: *mut GUID = std::ptr::null_mut();
         if PowerGetActiveScheme(None, &mut p).is_err() || p.is_null() {

@@ -1,5 +1,5 @@
 // Demo answers for the Processes and Checkup pages when Akmē runs in a plain browser.
-import type { CheckupProgress, CheckupReport, ProcessGroup, ProcessSnapshot, StartupEntry, Trust } from "../types";
+import type { CheckupProgress, CheckupReport, PerfMode, PerfReport, ProcessGroup, ProcessSnapshot, StartupEntry, Trust } from "../types";
 
 const MB = 1024 * 1024;
 const GB = 1024 * MB;
@@ -114,5 +114,64 @@ export async function demoCheckup(progress: (p: CheckupProgress) => void): Promi
       { id: "firewall", severity: "fine", title: "Firewall on", detail: "On for every network type.", action: "" },
       { id: "bugchecks", severity: "fine", title: "No blue screen in 30 days", detail: "Windows logged no crash of the whole system.", action: "" },
     ],
+  };
+}
+
+export async function demoPerf(mode: PerfMode, progress: (p: CheckupProgress) => void): Promise<PerfReport> {
+  const steps = ["Reading the PC", "Programs at rest", "Processor, one core", "Processor, all cores", "Memory speed", "Graphics card", "Memory errors", "Stress: processor and graphics card"];
+  const total = mode === "quick" ? 2 : mode === "standard" ? 6 : 8;
+  for (let i = 0; i < total; i++) {
+    progress({ step: i + 1, total, label: steps[i] });
+    await new Promise((r) => setTimeout(r, 400));
+  }
+  const load = (mhz: number, temp: number, watts: number) => ({ seconds: 30, startMhz: mhz, endMhz: mhz - 40, maxTemp: temp, maxHotspot: null, maxWatts: watts, avgLoad: 99 });
+  return {
+    mode,
+    at: Math.floor(now() / 1000),
+    admin: true,
+    version: "demo",
+    machine: {
+      cpu: "AMD Ryzen 7 7800X3D 8-Core Processor",
+      cores: 8,
+      threads: 16,
+      baseMhz: 4200,
+      board: "Demo B650 board",
+      bios: "F20",
+      windows: "Windows 11 24H2 (26100.2605)",
+      ramMb: 32768,
+      ram: ["DIMM 1", "DIMM 2"].map((slot) => ({ slot, sizeMb: 16384, rated: 6000, configured: 4800, part: "DEMO32GX5M2B6000C30" })),
+      ramSlots: 4,
+      gpus: [{ name: "AMD Radeon RX 7800 XT", integrated: false, vramMb: 16368, driver: "32.0.12011.1036", link: "PCIe 4.0 x16", maxLink: "PCIe 4.0 x16", loadLink: mode === "quick" ? null : "PCIe 4.0 x8", luid: "demo" }],
+      screens: [{ name: "AW2725DF", width: 2560, height: 1440, hz: 60, maxHz: 360, gpu: "AMD Radeon RX 7800 XT" }],
+      laptop: false,
+      onBattery: false,
+      powerPlan: "Balanced",
+      powerKind: "balanced",
+      cpuMaxPercent: 100,
+      cpuMinPercent: 5,
+      vbs: true,
+      hvci: true,
+      gameMode: true,
+      backgroundRecording: true,
+      hags: true,
+      idleCpu: 14,
+      busy: [{ name: "Helper.exe", cpu: 9 }, { name: "Discord.exe", cpu: 2 }],
+      wheaMonth: 0,
+    },
+    scores:
+      mode === "quick"
+        ? null
+        : { cpuSingle: 1150, cpuMulti: 15800, memoryReadGbps: 34, memoryLatencyNs: 170, gpuGflops: 30500, gpuName: "AMD Radeon RX 7800 XT", cpuLoad: load(4950, 82, 88), gpuLoad: { ...load(2400, 71, 250), seconds: 45, maxHotspot: 88 } },
+    stability:
+      mode === "full"
+        ? { minutes: 20, cpuErrors: 0, ramErrors: 0, ramTestedMb: 18000, ramPasses: 6, gpuErrors: 0, wheaNew: 0, cpuLoad: { ...load(4900, 86, 90), seconds: 1200 }, gpuLoad: { ...load(2380, 74, 250), seconds: 1200 } }
+        : null,
+    findings: [
+      { id: "screen-hz", severity: "problem", title: "AW2725DF runs at 60 Hz out of 360 Hz", detail: "Windows sends it 60 images a second: above that, extra frames are never shown.", action: "Settings > System > Display > Advanced display: choose 360 Hz. Use DisplayPort, or an HDMI cable rated for it." },
+      { id: "ram-speed", severity: "warning", title: "Memory runs at 4800 MT/s out of 6000", detail: "The XMP or EXPO profile is off.", action: "Turn on XMP or EXPO in the BIOS." },
+      { id: "hvci", severity: "warning", title: "Memory integrity is on", detail: "It can cost a few percent in games.", action: "Windows Security > Device security > Core isolation, if you accept the trade." },
+      { id: "power", severity: "fine", title: "Power", detail: "Balanced, processor not capped.", action: "" },
+    ],
+    gaps: [],
   };
 }

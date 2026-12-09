@@ -460,6 +460,7 @@ export type Page =
   | "fans"
   | "processes"
   | "checkup"
+  | "perf"
   | "scan"
   | "uninstall"
   | "disk"
@@ -547,6 +548,8 @@ export interface GpuInfo {
   pciBus: number | null;
   link: string | null;
   maxLink: string | null;
+  /** The graphics part of the processor, not a card. */
+  integrated: boolean;
   luid: string;
 }
 
@@ -704,6 +707,83 @@ export interface CheckupProgress {
   step: number;
   total: number;
   label: string;
+}
+
+export type PerfMode = "quick" | "standard" | "full";
+
+/** One part during one load test: clocks in MHz, temperatures in °C. */
+export interface LoadRun {
+  seconds: number;
+  startMhz: number | null;
+  endMhz: number | null;
+  maxTemp: number | null;
+  maxHotspot: number | null;
+  maxWatts: number | null;
+  avgLoad: number | null;
+}
+
+export interface PerfMachine {
+  cpu: string;
+  cores: number;
+  threads: number;
+  baseMhz: number | null;
+  board: string;
+  bios: string;
+  windows: string;
+  ramMb: number;
+  ram: { slot: string; sizeMb: number; rated: number | null; configured: number | null; part: string }[];
+  ramSlots: number | null;
+  gpus: { name: string; integrated: boolean; vramMb: number; driver: string | null; link: string | null; maxLink: string | null; loadLink: string | null; luid: string }[];
+  screens: { name: string; width: number; height: number; hz: number; maxHz: number; gpu: string }[];
+  laptop: boolean;
+  onBattery: boolean;
+  powerPlan: string;
+  powerKind: string;
+  cpuMaxPercent: number | null;
+  cpuMinPercent: number | null;
+  vbs: boolean | null;
+  hvci: boolean | null;
+  gameMode: boolean;
+  backgroundRecording: boolean;
+  hags: boolean | null;
+  idleCpu: number;
+  busy: { name: string; cpu: number }[];
+  wheaMonth: number | null;
+}
+
+export interface PerfScores {
+  cpuSingle: number | null;
+  cpuMulti: number | null;
+  memoryReadGbps: number | null;
+  memoryLatencyNs: number | null;
+  gpuGflops: number | null;
+  gpuName: string | null;
+  cpuLoad: LoadRun | null;
+  gpuLoad: LoadRun | null;
+}
+
+export interface Stability {
+  minutes: number;
+  cpuErrors: number;
+  ramErrors: number;
+  ramTestedMb: number;
+  ramPasses: number;
+  gpuErrors: number;
+  wheaNew: number | null;
+  cpuLoad: LoadRun | null;
+  gpuLoad: LoadRun | null;
+}
+
+export interface PerfReport {
+  mode: PerfMode;
+  at: number;
+  admin: boolean;
+  version: string;
+  machine: PerfMachine;
+  scores: PerfScores | null;
+  stability: Stability | null;
+  findings: Finding[];
+  gaps: string[];
 }
 
 // ---------------- Virus scan ----------------

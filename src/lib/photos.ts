@@ -81,7 +81,9 @@ export function gpuTitle(g: GpuInfo): string {
 
 /** The lines of the configuration card, without empty ones. */
 export function configLines(r: HardwareReport): [label: string, value: string][] {
-  const gpus = r.gpus.map(gpuTitle);
+  // Processor graphics are not a card worth listing next to one.
+  const cards = r.gpus.filter((g) => !g.integrated);
+  const gpus = (cards.length ? cards : r.gpus).map(gpuTitle);
   const lines: [string, string | null][] = [
     ["CPU", r.cpu.name.trim() || null],
     [gpus.length > 1 ? "GPUs" : "GPU", gpus.join(", ") || null],

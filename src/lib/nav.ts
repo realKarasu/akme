@@ -81,6 +81,7 @@ export const SECTIONS: Section[] = [
       { page: "fans", label: "Fans", name: "Fans", windowsOnly: true },
       { page: "processes", label: "Processes", name: "Processes", windowsOnly: true },
       { page: "checkup", label: "Checkup", name: "Checkup", windowsOnly: true },
+      { page: "perf", label: "Performance", name: "Performance test", windowsOnly: true },
       { page: "scan", label: "Virus scan", name: "Virus scan", windowsOnly: true },
     ],
   },

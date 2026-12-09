@@ -1,14 +1,19 @@
 //! Graphics cards: DXGI for the list and video memory, the registry for the driver and the
-//! PCI slot, and the device tree for the PCIe link. Nothing here needs administrator.
+//! PCI slot, the device tree for the PCIe link, and the graphics kernel for the slot each adapter
+//! sits in. Nothing here needs administrator.
 
 use super::GpuInfo;
 use crate::vibrance::Vendor;
+use windows::Wdk::Graphics::Direct3D::{
+    D3DKMTCloseAdapter, D3DKMTOpenAdapterFromLuid, D3DKMTQueryAdapterInfo, D3DKMT_ADAPTERADDRESS, D3DKMT_CLOSEADAPTER,
+    D3DKMT_OPENADAPTERFROMLUID, D3DKMT_QUERYADAPTERINFO, KMTQAITYPE_ADAPTERADDRESS,
+};
 use windows::core::GUID;
 use windows::Win32::Devices::DeviceAndDriverInstallation::{
     CM_Get_DevNode_PropertyW, CM_Get_Device_IDW, CM_Get_Parent, CM_Locate_DevNodeW, CM_LOCATE_DEVNODE_NORMAL,
 };
 use windows::Win32::Devices::Properties::DEVPROPTYPE;
-use windows::Win32::Foundation::DEVPROPKEY;
+use windows::Win32::Foundation::{DEVPROPKEY, LUID};
 use windows::Win32::Graphics::Dxgi::{CreateDXGIFactory1, IDXGIFactory1, DXGI_ADAPTER_FLAG_SOFTWARE};
 use winreg::enums::HKEY_LOCAL_MACHINE;
 use winreg::RegKey;
@@ -176,10 +181,43 @@ fn class_values(sub: &str) -> (Option<String>, Option<String>, Option<String>, O
     (text("DriverVersion"), text("DriverDate").map(|d| driver_date(&d)), text("ProviderName"), memory)
 }
 
-/// Every hardware graphics card, in DXGI order.
+/// Whether an adapter is the graphics part of the processor (a Ryzen or Core iGPU), which sits on
+/// the PCI bus like a card. DXCore's IsIntegrated says no for a Ryzen 7000 iGPU, so this reads the
+/// adapter: NVIDIA makes no PC iGPU, Intel's reserve about 128 MB where an Arc card has 4 GB or
+/// more, and AMD's are named "Graphics" without "RX".
+/// shortcut: an AMD APU set to reserve 1 GB or more with an unusual name reads as a card.
+pub fn processor_graphics(vendor: u32, name: &str, dedicated: u64) -> bool {
+    let name = name.to_ascii_lowercase();
+    match vendor {
+        0x10DE => false,
+        0x1002 => dedicated < 1 << 30 || (name.contains("graphics") && !name.contains(" rx ")),
+        _ => dedicated < 1 << 30,
+    }
+}
+
+/// The PCI bus, device and function of an adapter, from the graphics kernel.
+fn pci_address(luid: LUID) -> Option<(u32, u32, u32)> {
+    let mut open = D3DKMT_OPENADAPTERFROMLUID { AdapterLuid: luid, hAdapter: 0 };
+    if unsafe { D3DKMTOpenAdapterFromLuid(&mut open) }.is_err() {
+        return None;
+    }
+    let mut a = D3DKMT_ADAPTERADDRESS::default();
+    let mut q = D3DKMT_QUERYADAPTERINFO {
+        hAdapter: open.hAdapter,
+        Type: KMTQAITYPE_ADAPTERADDRESS,
+        pPrivateDriverData: (&mut a as *mut D3DKMT_ADAPTERADDRESS).cast(),
+        PrivateDriverDataSize: std::mem::size_of::<D3DKMT_ADAPTERADDRESS>() as u32,
+    };
+    let ok = unsafe { D3DKMTQueryAdapterInfo(&mut q) }.is_ok();
+    unsafe { _ = D3DKMTCloseAdapter(&D3DKMT_CLOSEADAPTER { hAdapter: open.hAdapter }) };
+    ok.then_some((a.BusNumber, a.DeviceNumber, a.FunctionNumber))
+}
+
+/// Every hardware graphics adapter: cards first, then processor graphics, each in DXGI order.
 pub fn list() -> Vec<GpuInfo> {
     let mut out = Vec::new();
     let Ok(factory) = (unsafe { CreateDXGIFactory1::<IDXGIFactory1>() }) else { return out };
+    let mut seen: Vec<Option<(u32, u32, u32)>> = Vec::new();
     let mut devices = display_devices();
     for i in 0..16u32 {
         let Ok(adapter) = (unsafe { factory.EnumAdapters1(i) }) else { break };
@@ -191,22 +229,35 @@ pub fn list() -> Vec<GpuInfo> {
         if out.iter().any(|g: &GpuInfo| g.luid == luid) {
             continue;
         }
+        // Windows can expose one card under two LUIDs (seen with an RTX 3060): one entry per PCI slot.
+        let address = pci_address(d.AdapterLuid);
+        if address.is_some() && seen.contains(&address) {
+            continue;
+        }
         let name = {
             let n = d.Description.iter().position(|&c| c == 0).unwrap_or(d.Description.len());
             String::from_utf16_lossy(&d.Description[..n]).trim().to_string()
         };
-        // The present device with the same ids. Removed cards keep a registry entry: skipped.
+        // The present device with the same ids, in the same slot when the kernel gave it. Removed
+        // cards keep a registry entry: skipped.
         let pos = devices.iter().position(|x| {
             x.id.vendor == d.VendorId
                 && x.id.device == d.DeviceId
                 && (x.id.subsys == d.SubSysId || d.SubSysId == 0)
+                && (address.is_none() || x.location.is_none() || x.location == address)
                 && devnode(&x.instance).is_some()
         });
         let dev = pos.map(|p| devices.remove(p));
+        // No slot from the kernel and no device left for it: the card already listed, seen again.
+        if address.is_none() && dev.is_none() && out.iter().any(|g| g.vendor_id == d.VendorId && g.device_id == d.DeviceId) {
+            continue;
+        }
+        seen.push(address);
         let (driver_version, driver_date, driver_provider, reg_memory) =
             dev.as_ref().map_or((None, None, None, None), |x| class_values(&x.driver));
         let (link, max_link) = dev.as_ref().and_then(|x| devnode(&x.instance)).map_or((None, None), |n| pcie_link(n, d.VendorId));
         let dedicated = d.DedicatedVideoMemory as u64;
+        let integrated = processor_graphics(d.VendorId, &name, dedicated);
         out.push(GpuInfo {
             index: out.len() as u32,
             name,
@@ -220,12 +271,17 @@ pub fn list() -> Vec<GpuInfo> {
             driver_version,
             driver_date,
             driver_provider,
-            location: dev.as_ref().and_then(|x| x.location).map(|(b, dv, f)| format!("Bus {b}, device {dv}, function {f}")),
-            pci_bus: dev.as_ref().and_then(|x| x.location).map(|(b, _, _)| b),
+            location: dev.as_ref().and_then(|x| x.location).or(address).map(|(b, dv, f)| format!("Bus {b}, device {dv}, function {f}")),
+            pci_bus: dev.as_ref().and_then(|x| x.location).or(address).map(|(b, _, _)| b),
             link,
             max_link,
+            integrated,
             luid,
         });
+    }
+    out.sort_by_key(|g| g.integrated);
+    for (i, g) in out.iter_mut().enumerate() {
+        g.index = i as u32;
     }
     out
 }
@@ -242,6 +298,19 @@ mod tests {
         assert_eq!((id.vendor, id.device), (0x10DE, 0x2684));
         assert_eq!(parse_pci_id("ROOT_HUB30"), None);
         assert_eq!(parse_pci_id("VEN_XYZ&DEV_1"), None);
+    }
+
+    #[test]
+    fn processor_graphics_or_card() {
+        const MB: u64 = 1 << 20;
+        assert!(processor_graphics(0x1002, "AMD Radeon(TM) Graphics", 512 * MB));
+        assert!(processor_graphics(0x1002, "AMD Radeon 780M Graphics", 4096 * MB));
+        assert!(!processor_graphics(0x1002, "AMD Radeon RX 7900 XTX", 24_560 * MB));
+        assert!(!processor_graphics(0x1002, "AMD Radeon RX 6500 XT Graphics", 4096 * MB));
+        assert!(processor_graphics(0x8086, "Intel(R) UHD Graphics 770", 128 * MB));
+        assert!(processor_graphics(0x8086, "Intel(R) Arc(TM) Graphics", 128 * MB));
+        assert!(!processor_graphics(0x8086, "Intel(R) Arc(TM) B580 Graphics", 12_000 * MB));
+        assert!(!processor_graphics(0x10DE, "NVIDIA GeForce GT 710", 512 * MB));
     }
 
     #[test]
