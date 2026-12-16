@@ -1,5 +1,5 @@
 // A pretend Discord account for the browser preview. Nothing here talks to Discord.
-import type { DiscordConversation, DiscordJob, DiscordLoginEvent, DiscordPace, DiscordProfile, DiscordRelation, RelationTask } from "../types";
+import type { DiscordConversation, DiscordGuild, DiscordJob, DiscordLoginEvent, DiscordPace, DiscordProfile, DiscordRelation, RelationTask } from "../types";
 
 let profile: DiscordProfile | null = null;
 
@@ -24,6 +24,16 @@ let relations: DiscordRelation[] = [
   person("109", "blocked", "ivy.spam"),
 ];
 
+const server = (id: string, name: string, members: number, owner = false): DiscordGuild => ({ id, name, iconUrl: null, owner, members });
+
+let guilds: DiscordGuild[] = [
+  server("301", "Indie Game Jam 2024", 1840),
+  server("302", "Lofi Study Room", 52310),
+  server("303", "My test server", 3, true),
+  server("304", "Old school project", 27),
+  server("305", "Speedrun Hub", 9120),
+];
+
 const conversations: DiscordConversation[] = [
   { id: "201", kind: "dm", name: "Amber", avatarUrl: null, lastMessageId: "3" },
   { id: "202", kind: "group", name: "Amber, Cedric, Dune", avatarUrl: null, lastMessageId: "2" },
@@ -33,6 +43,7 @@ const conversations: DiscordConversation[] = [
 const jobs = new Map<string, DiscordJob>();
 const timers = new Map<string, number>();
 let found = new Map<string, number>();
+let relationQueue: RelationTask[] = [];
 
 function emit(job: DiscordJob) {
   jobs.set(job.slot, job);
@@ -141,14 +152,25 @@ export const discordDemo = {
   async relations() {
     return relations;
   },
+  async guilds() {
+    return guilds;
+  },
   async relationsStart(tasks: RelationTask[], _pace: DiscordPace) {
-    busy("friends");
-    const queue = [...tasks];
-    run(blank("friends", "relations", tasks.length, null, `${tasks.length} people`), 700, (j) => {
+    const cur = jobs.get("friends");
+    const changes = (n: number) => (n === 1 ? "1 change" : `${n} changes`);
+    if (cur && (cur.state === "running" || cur.state === "paused")) {
+      relationQueue.push(...tasks);
+      emit({ ...cur, total: cur.total + tasks.length, label: changes(cur.total + tasks.length) });
+      return;
+    }
+    relationQueue = [...tasks];
+    const queue = relationQueue;
+    run(blank("friends", "relations", tasks.length, null, changes(tasks.length)), 700, (j) => {
       const t = queue.shift();
       if (t) {
-        relations =
-          t.action === "accept" ? relations.map((r) => (r.id === t.id ? { ...r, kind: "friend" } : r)) : relations.filter((r) => r.id !== t.id);
+        if (t.action === "leave") guilds = guilds.filter((g) => g.id !== t.id);
+        else if (t.action === "accept") relations = relations.map((r) => (r.id === t.id ? { ...r, kind: "friend" } : r));
+        else relations = relations.filter((r) => r.id !== t.id);
         j.done += 1;
       }
       j.etaSecs = Math.ceil(queue.length * 0.7);

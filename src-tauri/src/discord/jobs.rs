@@ -8,7 +8,7 @@ use super::limits::Jitter;
 use reqwest::Method;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::sync::atomic::Ordering;
 use std::sync::{Mutex, MutexGuard, OnceLock};
 use std::time::{Duration, Instant};
@@ -47,6 +47,10 @@ struct Job {
     stop: bool,
     /// Message ids found by the last scan, for the delete that follows.
     found: Vec<String>,
+    /// Friend and server changes still to make; more can be added while the job runs.
+    queue: VecDeque<RelationTask>,
+    /// The queue ran out: changes sent now start a new job.
+    closed: bool,
 }
 
 static JOBS: OnceLock<Mutex<HashMap<String, Job>>> = OnceLock::new();
@@ -207,37 +211,70 @@ fn finish(app: &AppHandle, slot: &str, outcome: Result<bool, ApiError>) {
 #[derive(Clone, Debug, Deserialize)]
 pub struct RelationTask {
     pub id: String,
-    /// remove (unfriend, cancel, decline or unblock) or accept.
+    /// remove (unfriend, cancel, decline or unblock), accept, or leave (a server, id is the server's).
     pub action: String,
 }
 
+fn changes(n: u32) -> String {
+    if n == 1 { "1 change".into() } else { format!("{n} changes") }
+}
+
+/// Starts the friends job, or adds the tasks to the end of the one running, so friends and
+/// servers can go in one go.
 pub fn start_relations(app: AppHandle, api: Api, tasks: Vec<RelationTask>, pace: Pace) -> Result<(), String> {
-    if tasks.is_empty() || tasks.iter().any(|t| !t.id.chars().all(|c| c.is_ascii_digit()) || t.id.is_empty()) {
+    if tasks.is_empty()
+        || tasks.iter().any(|t| t.id.is_empty() || !t.id.chars().all(|c| c.is_ascii_digit()) || !["remove", "accept", "leave"].contains(&t.action.as_str()))
+    {
         return Err("Nothing valid to change.".into());
     }
-    let label = if tasks.len() == 1 { "1 change".to_string() } else { format!("{} changes", tasks.len()) };
+    let n = tasks.len() as u32;
+    {
+        let mut all = jobs();
+        if let Some(j) = all.get_mut("friends").filter(|j| matches!(j.status.state.as_str(), "running" | "paused") && !j.closed) {
+            j.queue.extend(tasks);
+            j.status.total += n;
+            j.status.label = changes(j.status.total);
+            drop(all);
+            emit(&app, "friends");
+            return Ok(());
+        }
+    }
     let status = JobStatus {
         slot: "friends".into(),
         kind: "relations".into(),
         state: "running".into(),
-        label,
-        total: tasks.len() as u32,
+        label: changes(n),
+        total: n,
         ..Default::default()
     };
     begin("friends", status)?;
+    if let Some(j) = jobs().get_mut("friends") {
+        j.queue = tasks.into();
+    }
     emit(&app, "friends");
     tauri::async_runtime::spawn(async move {
-        let outcome = run_relations(&app, &api, &tasks, pace).await;
+        let outcome = run_relations(&app, &api, pace).await;
         finish(&app, "friends", outcome);
     });
     Ok(())
 }
 
-async fn run_relations(app: &AppHandle, api: &Api, tasks: &[RelationTask], pace: Pace) -> Result<bool, ApiError> {
+/// The next queued change, and how many are left after it. Closes the queue when it is empty.
+fn next_task() -> Option<(RelationTask, u32)> {
+    let mut all = jobs();
+    let j = all.get_mut("friends")?;
+    let t = j.queue.pop_front();
+    j.closed = t.is_none();
+    t.map(|t| (t, j.queue.len() as u32))
+}
+
+async fn run_relations(app: &AppHandle, api: &Api, pace: Pace) -> Result<bool, ApiError> {
     let mut pacer = Pacer::new(pace_of(pace, true));
     let started = Instant::now();
-    for (i, t) in tasks.iter().enumerate() {
-        if i > 0 {
+    let mut i = 0;
+    while let Some((t, left)) = next_task() {
+        i += 1;
+        if i > 1 {
             let (wait, slowed) = pacer.next();
             edit(app, "friends", |s| s.slowed = slowed);
             if !rest(app, "friends", wait).await {
@@ -247,17 +284,16 @@ async fn run_relations(app: &AppHandle, api: &Api, tasks: &[RelationTask], pace:
             return Ok(false);
         }
         let path = format!("/users/@me/relationships/{}", t.id);
-        let result = if t.action == "accept" {
-            api.call(Method::PUT, &path, Some(&json!({}))).await
-        } else {
-            api.call(Method::DELETE, &path, None).await
+        let result = match t.action.as_str() {
+            "accept" => api.call(Method::PUT, &path, Some(&json!({}))).await,
+            "leave" => api.call(Method::DELETE, &format!("/users/@me/guilds/{}", t.id), Some(&json!({ "lurking": false }))).await,
+            _ => api.call(Method::DELETE, &path, None).await,
         };
         match result {
             Ok(_) | Err(ApiError::Gone) | Err(ApiError::NotFound) => edit(app, "friends", |s| s.done += 1),
             Err(e @ (ApiError::BadToken | ApiError::Captcha | ApiError::Verify | ApiError::Busy | ApiError::Net)) => return Err(e),
             Err(_) => edit(app, "friends", |s| s.failed += 1),
         }
-        let left = (tasks.len() - i - 1) as u32;
         let fallback = pace_of(pace, true).0;
         edit(app, "friends", |s| s.eta_secs = Some(eta(left, s.done + s.failed, started.elapsed(), fallback)));
     }

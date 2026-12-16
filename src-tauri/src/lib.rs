@@ -739,6 +739,7 @@ mod app {
                 crate::discord::discord_set_avatar,
                 crate::discord::discord_relations,
                 crate::discord::discord_relations_start,
+                crate::discord::discord_guilds,
                 crate::discord::discord_conversations,
                 crate::discord::discord_scan_start,
                 crate::discord::discord_delete_start,

@@ -458,6 +458,14 @@ export const FRIENDS_HELP: HelpItem[] = [
     "No. To be friends again, one of you has to send a new request and the other has to accept it.",
   ],
   [
+    "Can I leave servers too?",
+    "Yes, in the Servers tab. Discord does not announce it, but to come back you need a new invite. A server you own cannot be left: give it to someone else or delete it in Discord first.",
+  ],
+  [
+    "Can I mix friends and servers?",
+    "Yes. Start removing friends, then pick servers and press Leave: they are added to the same job and go at the same slow pace.",
+  ],
+  [
     "Can I leave the page?",
     "Yes. The job keeps going in Akmē while you use other pages. Come back to see where it is, pause or stop it.",
   ],

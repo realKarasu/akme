@@ -15,7 +15,7 @@ import { diskDemo } from "./diskDemo";
 import type { DiskChildren, DiskDeleteResult, DiskDrive, DiskFile, DiskMapView, DiskProgress, DiskSummary, DiskType } from "../types";
 import { demoFansApply, demoFansCalibrate, demoFansRestore, demoFansStatus } from "./fansDemo";
 import type { FanSettings, FansStatus, Photo, PhotoAsk } from "../types";
-import type { DiscordConversation, DiscordJob, DiscordLoginEvent, DiscordPace, DiscordProfile, DiscordRelation, RelationTask } from "../types";
+import type { DiscordConversation, DiscordGuild, DiscordJob, DiscordLoginEvent, DiscordPace, DiscordProfile, DiscordRelation, RelationTask } from "../types";
 
 export const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -654,6 +654,10 @@ export const api = {
   async discordRelations(): Promise<DiscordRelation[]> {
     if (isTauri) return invoke("discord_relations");
     return discordDemo.relations();
+  },
+  async discordGuilds(): Promise<DiscordGuild[]> {
+    if (isTauri) return invoke("discord_guilds");
+    return discordDemo.guilds();
   },
   async discordRelationsStart(tasks: RelationTask[], pace: DiscordPace): Promise<void> {
     if (isTauri) return invoke("discord_relations_start", { tasks, pace });

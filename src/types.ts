@@ -920,6 +920,15 @@ export interface DiscordRelation {
   avatarUrl: string | null;
 }
 
+export interface DiscordGuild {
+  id: string;
+  name: string;
+  iconUrl: string | null;
+  /** Discord does not let the owner leave. */
+  owner: boolean;
+  members: number | null;
+}
+
 export interface DiscordConversation {
   id: string;
   kind: "dm" | "group";
@@ -933,8 +942,8 @@ export type DiscordPace = "careful" | "normal";
 
 export interface RelationTask {
   id: string;
-  /** remove unfriends, cancels, declines or unblocks; accept accepts a request. */
-  action: "remove" | "accept";
+  /** remove unfriends, cancels, declines or unblocks; accept accepts a request; leave leaves a server. */
+  action: "remove" | "accept" | "leave";
 }
 
 export interface DiscordJob {

@@ -147,6 +147,44 @@ pub async fn relations(api: &Api) -> Result<Vec<Relation>, ApiError> {
 
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct Guild {
+    pub id: String,
+    pub name: String,
+    pub icon_url: Option<String>,
+    /// Discord does not let the owner leave: the server has to be given away or deleted first.
+    pub owner: bool,
+    pub members: Option<u64>,
+}
+
+pub fn parse_guilds(v: &Value) -> Vec<Guild> {
+    let mut out: Vec<Guild> = v
+        .as_array()
+        .map(|a| a.as_slice())
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|g| {
+            let id = s(g, "id")?;
+            let icon_url = s(g, "icon").map(|h| format!("https://cdn.discordapp.com/icons/{id}/{h}.png?size=128"));
+            Some(Guild {
+                name: s(g, "name").unwrap_or_else(|| "Unnamed server".into()),
+                icon_url,
+                owner: g.get("owner").and_then(Value::as_bool).unwrap_or(false),
+                members: g.get("approximate_member_count").and_then(Value::as_u64),
+                id,
+            })
+        })
+        .collect();
+    out.sort_by_key(|g| g.name.to_lowercase());
+    out
+}
+
+/// One page holds 200 servers, the most an account can join.
+pub async fn guilds(api: &Api) -> Result<Vec<Guild>, ApiError> {
+    Ok(parse_guilds(&api.get("/users/@me/guilds?with_counts=true").await?))
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct Conversation {
     pub id: String,
     /// dm or group.
@@ -237,6 +275,19 @@ mod tests {
         assert_eq!((c[0].id.as_str(), c[0].name.as_str(), c[0].kind), ("11", "a, Bee", "group"));
         assert_eq!((c[1].name.as_str(), c[1].kind), ("zed", "dm"));
         assert!(c[1].avatar_url.is_some());
+    }
+
+    #[test]
+    fn reads_servers() {
+        let v = json!([
+            {"id": "7", "name": "zeta", "icon": "ic", "owner": true, "approximate_member_count": 12},
+            {"id": "8", "name": "Alpha", "icon": null},
+            {"name": "no id"}
+        ]);
+        let g = parse_guilds(&v);
+        assert_eq!(g.iter().map(|x| (x.name.as_str(), x.owner)).collect::<Vec<_>>(), [("Alpha", false), ("zeta", true)]);
+        assert_eq!(g[1].icon_url.as_deref(), Some("https://cdn.discordapp.com/icons/7/ic.png?size=128"));
+        assert_eq!((g[0].members, g[1].members), (None, Some(12)));
     }
 
     #[test]

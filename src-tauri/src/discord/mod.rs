@@ -17,7 +17,7 @@ use crate::unix::credential;
 #[cfg(windows)]
 use crate::win::credential;
 
-use account::{Conversation, Profile, Relation};
+use account::{Conversation, Guild, Profile, Relation};
 use http::{clean_token, Api, ApiError};
 use jobs::{JobStatus, Pace, RelationTask};
 use tauri::AppHandle;
@@ -128,6 +128,12 @@ pub async fn discord_set_avatar(data: String) -> Result<Profile, String> {
 pub async fn discord_relations() -> Result<Vec<Relation>, String> {
     let api = api().await?;
     account::relations(&api).await.map_err(check)
+}
+
+#[tauri::command]
+pub async fn discord_guilds() -> Result<Vec<Guild>, String> {
+    let api = api().await?;
+    account::guilds(&api).await.map_err(check)
 }
 
 #[tauri::command]

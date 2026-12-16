@@ -1,23 +1,29 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { DiscordPace, DiscordRelation, RelationKind, RelationTask } from "../types";
+import type { DiscordGuild, DiscordPace, DiscordRelation, RelationKind, RelationTask } from "../types";
 import { useStore } from "../store";
 import { api, errorText } from "../lib/backend";
 import { Icon } from "../components/Icon";
 import { Chip, Panel, Segmented } from "../components/ui";
 import { Avatar, Confirm, JobProgress, PacePicker, SignInFirst, jobActive, useDiscordJob, useDiscordProfile } from "../components/Discord";
 
-const TABS: { value: RelationKind; label: string }[] = [
+type Tab = RelationKind | "server";
+
+const TABS: { value: Tab; label: string }[] = [
   { value: "friend", label: "Friends" },
   { value: "incoming", label: "Received" },
   { value: "outgoing", label: "Sent" },
   { value: "blocked", label: "Blocked" },
+  { value: "server", label: "Servers" },
 ];
+
+/** One line of the list, a person or a server. locked rows cannot be picked. */
+type Row = { id: string; name: string; sub: string; avatarUrl: string | null; search: string; locked: boolean };
 
 type Act = { action: RelationTask["action"]; button: string; title: (n: number) => string; text: string; danger: boolean };
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-const ACTS: Record<RelationKind, Act[]> = {
+const ACTS: Record<Tab, Act[]> = {
   friend: [
     {
       action: "remove",
@@ -55,6 +61,15 @@ const ACTS: Record<RelationKind, Act[]> = {
       danger: false,
     },
   ],
+  server: [
+    {
+      action: "leave",
+      button: "Leave",
+      title: (n) => `Leave ${plural(n, "server", "servers")}?`,
+      text: "Discord does not announce it, but to come back you need a new invite.",
+      danger: true,
+    },
+  ],
 };
 
 const SECONDS_EACH: Record<DiscordPace, number> = { careful: 3.75, normal: 2 };
@@ -69,8 +84,9 @@ export function FriendsPage() {
   const { profile: me, loading, error } = useDiscordProfile();
   const job = useDiscordJob("friends");
   const [list, setList] = useState<DiscordRelation[]>([]);
+  const [guilds, setGuilds] = useState<DiscordGuild[]>([]);
   const [fetching, setFetching] = useState(false);
-  const [tab, setTab] = useState<RelationKind>("friend");
+  const [tab, setTab] = useState<Tab>("friend");
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [pace, setPace] = useState<DiscordPace>("careful");
@@ -80,7 +96,9 @@ export function FriendsPage() {
   const load = useCallback(async () => {
     setFetching(true);
     try {
-      setList(await api.discordRelations());
+      const [people, servers] = await Promise.all([api.discordRelations(), api.discordGuilds()]);
+      setList(people);
+      setGuilds(servers);
     } catch (e) {
       toast(errorText(e), "bad");
     } finally {
@@ -103,17 +121,34 @@ export function FriendsPage() {
     }
   }, [job, me, load]);
 
-  const count = (k: RelationKind) => list.filter((r) => r.kind === k).length;
+  const count = (k: Tab) => (k === "server" ? guilds.length : list.filter((r) => r.kind === k).length);
   const shown = useMemo(() => {
+    const rows: Row[] =
+      tab === "server"
+        ? guilds.map((g) => ({
+            id: g.id,
+            name: g.name,
+            sub: g.owner ? "You own it, so you cannot leave" : g.members != null ? plural(g.members, "member", "members") : "",
+            avatarUrl: g.iconUrl,
+            search: g.name.toLowerCase(),
+            locked: g.owner,
+          }))
+        : list
+            .filter((r) => r.kind === tab)
+            .map((r) => ({
+              id: r.id,
+              name: r.nickname ?? r.globalName ?? r.username,
+              sub: `@${r.username}`,
+              avatarUrl: r.avatarUrl,
+              search: [r.username, r.globalName, r.nickname].join(" ").toLowerCase(),
+              locked: false,
+            }));
     const q = query.trim().toLowerCase();
-    return list.filter(
-      (r) =>
-        r.kind === tab &&
-        (!q || [r.username, r.globalName, r.nickname].some((t) => t?.toLowerCase().includes(q)) || r.id === q),
-    );
-  }, [list, tab, query]);
-  const chosen = shown.filter((r) => picked.has(r.id));
-  const allOn = shown.length > 0 && chosen.length === shown.length;
+    return rows.filter((r) => !q || r.search.includes(q) || r.id === q);
+  }, [list, guilds, tab, query]);
+  const open = shown.filter((r) => !r.locked);
+  const chosen = open.filter((r) => picked.has(r.id));
+  const allOn = open.length > 0 && chosen.length === open.length;
 
   const toggle = (id: string) =>
     setPicked((p) => {
@@ -125,7 +160,7 @@ export function FriendsPage() {
   const toggleAll = () =>
     setPicked((p) => {
       const n = new Set(p);
-      for (const r of shown) {
+      for (const r of open) {
         if (allOn) n.delete(r.id);
         else n.add(r.id);
       }
@@ -137,6 +172,7 @@ export function FriendsPage() {
     const tasks = chosen.map((r) => ({ id: r.id, action: act.action }));
     try {
       await api.discordRelationsStart(tasks, pace);
+      setPicked(new Set());
     } catch (e) {
       toast(errorText(e), "bad");
     }
@@ -150,7 +186,7 @@ export function FriendsPage() {
             <h1>Friends</h1>
             {me && <Chip>{plural(count("friend"), "friend", "friends")}</Chip>}
           </div>
-          <p className="muted">Remove friends, answer requests and unblock people, one at a time or many at once, at a slow pace.</p>
+          <p className="muted">Remove friends, leave servers, answer requests and unblock people, one at a time or many at once, at a slow pace.</p>
         </div>
         {me && (
           <div className="hero-actions">
@@ -202,12 +238,12 @@ export function FriendsPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            <button type="button" className="btn ghost small" disabled={!shown.length} onClick={toggleAll}>
+            <button type="button" className="btn ghost small" disabled={!open.length} onClick={toggleAll}>
               <Icon name="check" size={14} /> {allOn ? "Select none" : "Select all"}
             </button>
           </div>
           <div className="dc-toolbar">
-            <span className="muted small">{chosen.length ? `${chosen.length} selected` : "Nobody selected"}</span>
+            <span className="muted small">{chosen.length ? `${chosen.length} selected` : "Nothing selected"}</span>
             <span style={{ flex: 1 }} />
             <span className="muted small">Pace</span>
             <PacePicker value={pace} onChange={setPace} />
@@ -216,7 +252,7 @@ export function FriendsPage() {
                 key={a.button}
                 type="button"
                 className={`btn small ${a.danger ? "danger" : "primary"}`}
-                disabled={!chosen.length || busy}
+                disabled={!chosen.length}
                 onClick={() => setAsking(a)}
               >
                 {a.button}
@@ -226,15 +262,15 @@ export function FriendsPage() {
           <div className="dc-list" role="list">
             {shown.map((r) => (
               <label key={r.id} className={`dc-item ${picked.has(r.id) ? "on" : ""}`} role="listitem">
-                <input type="checkbox" checked={picked.has(r.id)} onChange={() => toggle(r.id)} />
-                <Avatar url={r.avatarUrl} name={r.globalName ?? r.username} size={32} />
+                <input type="checkbox" checked={picked.has(r.id)} disabled={r.locked} onChange={() => toggle(r.id)} />
+                <Avatar url={r.avatarUrl} name={r.name} size={32} />
                 <span className="dc-item-text">
-                  <span className="dc-item-name">{r.nickname ?? r.globalName ?? r.username}</span>
-                  <span className="muted small">@{r.username}</span>
+                  <span className="dc-item-name">{r.name}</span>
+                  <span className="muted small">{r.sub}</span>
                 </span>
               </label>
             ))}
-            {!shown.length && <p className="muted dc-empty">{fetching ? "Reading your list." : query ? "Nobody matches." : "Nobody here."}</p>}
+            {!shown.length && <p className="muted dc-empty">{fetching ? "Reading your list." : query ? "Nothing matches." : "Nothing here."}</p>}
           </div>
         </Panel>
       )}
@@ -242,10 +278,14 @@ export function FriendsPage() {
       {asking && (
         <Confirm title={asking.title(chosen.length)} yes={asking.button} danger={asking.danger} onYes={() => start(asking)} onNo={() => setAsking(null)}>
           <p className="muted">{asking.text}</p>
-          <p className="muted">
-            Akmē goes one by one, slowly, so Discord does not see a burst. At this pace it takes {minutes(chosen.length, pace)}. You can pause or
-            stop at any time, and it keeps going if you leave this page.
-          </p>
+          {busy ? (
+            <p className="muted">They are added to the changes in progress, at the pace already chosen.</p>
+          ) : (
+            <p className="muted">
+              Akmē goes one by one, slowly, so Discord does not see a burst. At this pace it takes {minutes(chosen.length, pace)}. You can pause
+              or stop at any time, and it keeps going if you leave this page.
+            </p>
+          )}
         </Confirm>
       )}
     </div>
