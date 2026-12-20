@@ -22,6 +22,13 @@ const MASKS: Record<string, string> = {
 
 // Simple line icons drawn for Akmē (24 x 24 grid, stroke based).
 const PATHS: Record<string, string> = {
+  pulse: "M2 12h5l3-9 4 18 3-9h5",
+  drive: "M3 13l3-9h12l3 9v7H3z M3 13h18 M16 16.5h2 M6 16.5h.1",
+  star: "M12 2l3 6.5 7 1-5 5 1.2 7-6.2-3.4-6.2 3.4 1.2-7-5-5 7-1z",
+  sidebar: "M3 4h18v16H3z M9 4v16",
+  people: "M9 4a3 3 0 1 0 .01 0 M2 20v-2a7 5 0 0 1 14 0v2 M16 4a3 3 0 0 1 0 6 M18 14q4 1 4 6",
+  servers: "M3 4h18v6H3z M3 14h18v6H3z M6 7h1 M6 17h1",
+  message: "M3 4h18v13H9l-6 4z M7 9h10 M7 12h6",
   display: "M3 5h18v11H3z M8 20h8 M12 16v4",
   presets: "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z",
   crosshair: "M12 3v5 M12 16v5 M3 12h5 M16 12h5 M12 12h.01 M12 7a5 5 0 1 0 .01 0",

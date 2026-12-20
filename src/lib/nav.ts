@@ -1,137 +1,116 @@
 import type { AppState, Page } from "../types";
 
-export interface Tab {
+type Platform = Pick<AppState, "platform" | "optimizer">;
+type Availability = "all" | "windows" | "desktop" | "optimizer";
+
+export interface Entry {
   page: Page;
   label: string;
-  /** The name the Questions sheet uses for the page. */
-  name: string;
-  windowsOnly?: boolean;
-  /** A Windows page that also exists on macOS. */
-  mac?: boolean;
+  icon: string;
+  availability: Availability;
 }
 
-export interface Section {
+function entry(page: Page, label: string, icon: string, availability: Availability = "windows"): Entry {
+  return { page, label, icon, availability };
+}
+
+export interface Menu {
   id: string;
   label: string;
   icon: string;
-  group: GroupId;
-  tabs: Tab[];
+  items: Entry[];
 }
 
-export type GroupId = "optimization" | "gaming" | "settings";
-
-/** The labelled groups of the sidebar, in order. Settings sits apart at the bottom. */
-export const GROUPS: { id: Exclude<GroupId, "settings">; label: string }[] = [
-  { id: "optimization", label: "Optimization" },
-  { id: "gaming", label: "Gaming" },
-];
-
-/** The menu: sections in two groups plus Settings, each with its pages as tabs. */
-export const SECTIONS: Section[] = [
+export const GROUPS: { label: string; items: (Entry | Menu)[] }[] = [
   {
-    id: "display",
-    label: "Display",
-    icon: "section-display",
-    group: "gaming",
-    tabs: [
-      { page: "display", label: "Adjust", name: "Display" },
-      { page: "presets", label: "Presets", name: "Presets" },
+    label: "Gaming",
+    items: [
+      entry("crosshair", "Crosshair", "section-aim", "all"),
+      entry("zoom", "Zoom", "zoom"),
+      {
+        id: "display", label: "Display", icon: "section-display",
+        items: [
+          entry("display", "Color & Gamma", "display", "all"),
+          entry("presets", "Presets", "presets", "all"),
+          entry("calibration", "Calibration", "wheel", "all"),
+        ],
+      },
+      {
+        id: "games", label: "Games", icon: "section-games",
+        items: [entry("games", "Game Optimization", "games"), entry("borderless", "Borderless", "borderless")],
+      },
     ],
   },
   {
-    id: "aim",
-    label: "Aim",
-    icon: "section-aim",
-    group: "gaming",
-    tabs: [
-      { page: "crosshair", label: "Crosshair", name: "Crosshair" },
-      { page: "zoom", label: "Zoom", name: "Zoom", windowsOnly: true },
+    label: "PC & Performance",
+    items: [
+      {
+        id: "diagnostics", label: "Diagnostics", icon: "pulse",
+        items: [
+          entry("checkup", "Health Check", "check"),
+          entry("perf", "Performance Test", "pulse"),
+          entry("scan", "Virus Scan", "search"),
+        ],
+      },
+      {
+        id: "hardware", label: "Hardware", icon: "section-pc",
+        items: [
+          entry("hardware", "Components", "part-cpu"),
+          entry("fans", "Fans & Cooling", "wheel"),
+          entry("processes", "Processes", "part-board"),
+        ],
+      },
+      {
+        id: "optimization", label: "Optimization", icon: "section-system",
+        items: [entry("optimizer", "Optimizer", "optimizer", "optimizer"), entry("debloat", "Debloat", "debloat")],
+      },
+      {
+        id: "storage", label: "Storage", icon: "drive",
+        items: [
+          entry("disk", "Disk Analyzer", "drive", "desktop"),
+          entry("clean", "Deep Clean", "broom", "desktop"),
+          entry("uninstall", "Uninstaller", "trash"),
+        ],
+      },
     ],
   },
   {
-    id: "games",
-    label: "Games",
-    icon: "section-games",
-    group: "gaming",
-    tabs: [
-      { page: "games", label: "Performance", name: "Games", windowsOnly: true },
-      { page: "borderless", label: "Borderless", name: "Borderless", windowsOnly: true },
-    ],
-  },
-  {
-    id: "system",
-    label: "System",
-    icon: "section-system",
-    group: "optimization",
-    tabs: [
-      { page: "optimizer", label: "Optimizer", name: "Optimizer" },
-      { page: "clean", label: "Clean", name: "Clean", windowsOnly: true, mac: true },
-      { page: "debloat", label: "Debloat", name: "Debloat", windowsOnly: true },
-      { page: "uninstall", label: "Uninstall", name: "Uninstaller", windowsOnly: true },
-      { page: "disk", label: "Disk space", name: "Disk space", windowsOnly: true, mac: true },
-    ],
-  },
-  {
-    id: "pc",
-    label: "PC",
-    icon: "section-pc",
-    group: "optimization",
-    tabs: [
-      { page: "hardware", label: "Hardware", name: "Hardware", windowsOnly: true },
-      { page: "fans", label: "Fans", name: "Fans", windowsOnly: true },
-      { page: "processes", label: "Processes", name: "Processes", windowsOnly: true },
-      { page: "checkup", label: "Checkup", name: "Checkup", windowsOnly: true },
-      { page: "perf", label: "Performance", name: "Performance test", windowsOnly: true },
-      { page: "scan", label: "Virus scan", name: "Virus scan", windowsOnly: true },
-    ],
-  },
-  {
-    id: "discord",
-    label: "Discord",
-    icon: "section-discord",
-    group: "gaming",
-    tabs: [
-      { page: "discord", label: "Account", name: "Discord", windowsOnly: true },
-      { page: "friends", label: "Friends", name: "Friends", windowsOnly: true },
-      { page: "messages", label: "Messages", name: "Messages", windowsOnly: true },
-    ],
-  },
-  {
-    id: "look",
-    label: "Look",
-    icon: "section-look",
-    group: "gaming",
-    tabs: [
-      { page: "theme", label: "Theme", name: "Theme" },
-      { page: "cursor", label: "Cursor", name: "Cursor", windowsOnly: true },
-    ],
-  },
-  {
-    id: "settings",
-    label: "Settings",
-    icon: "section-settings",
-    group: "settings",
-    tabs: [
-      { page: "settings", label: "General", name: "Settings" },
-      { page: "binds", label: "Binds", name: "Binds" },
+    label: "Personal",
+    items: [
+      {
+        id: "discord", label: "Discord", icon: "section-discord",
+        items: [
+          entry("discord", "Account", "section-discord"),
+          entry("friends", "Friends", "people"),
+          entry("servers", "Servers", "servers"),
+          entry("messages", "Messages", "message"),
+        ],
+      },
+      {
+        id: "appearance", label: "Appearance", icon: "section-look",
+        items: [entry("theme", "Themes", "theme", "all"), entry("cursor", "Cursors", "cursor")],
+      },
     ],
   },
 ];
 
-/** Whether a page exists on this system. */
-export function pageShown(page: Page, info: Pick<AppState, "platform" | "optimizer">): boolean {
-  if (page === "optimizer") return info.optimizer;
-  const tab = SECTIONS.flatMap((s) => s.tabs).find((t) => t.page === page);
-  return !!tab && (!tab.windowsOnly || info.platform === "windows" || (!!tab.mac && info.platform === "macos"));
-}
+export const FOOTER = [
+  entry("binds", "Shortcuts", "binds", "all"),
+  entry("settings", "Settings", "section-settings", "all"),
+];
 
-export function visibleTabs(section: Section, info: Pick<AppState, "platform" | "optimizer">): Tab[] {
-  return section.tabs.filter((t) => pageShown(t.page, info));
-}
+const items = GROUPS.flatMap((group) => group.items);
+export const menus = items.filter((item): item is Menu => "items" in item);
+export const entries = [...items.flatMap((item) => "items" in item ? item.items : [item]), ...FOOTER];
+export const parentMenu = (page: Page) => menus.find((menu) => menu.items.some((item) => item.page === page));
+export const pageLabel = (page: Page) => entries.find((item) => item.page === page)?.label ?? "Akme";
 
-export function sectionOf(page: Page): Section {
-  return SECTIONS.find((s) => s.tabs.some((t) => t.page === page)) ?? SECTIONS[0];
+export function pageShown(page: Page, info: Platform): boolean {
+  switch (entries.find((item) => item.page === page)?.availability) {
+    case "all": return true;
+    case "optimizer": return info.optimizer;
+    case "desktop": return info.platform === "windows" || info.platform === "macos";
+    case "windows": return info.platform === "windows";
+    default: return false;
+  }
 }
-
-/** The name of a page, as the Questions sheet shows it. */
-export const pageLabel = (page: Page) => SECTIONS.flatMap((s) => s.tabs).find((t) => t.page === page)?.name ?? "Akmē";

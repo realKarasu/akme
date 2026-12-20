@@ -26,8 +26,8 @@ function CalibrationGuide({ label, preferredMode }: Pick<import("../types").Moni
   const [step, setStep] = useState(0);
   const [title, instruction, levels] = calibrationSteps[step];
   return (
-    <details className="panel">
-      <summary>Screen setup guide · {label}</summary>
+    <section className="panel">
+      <h2>Screen setup guide · {label}</h2>
       <p>Move this window onto {label}. Use your usual room lighting, turn off HDR and night light, and start with neutral tone and colour settings.</p>
       <h3>{step + 1} / {calibrationSteps.length} · {title}</h3>
       <p>{instruction}</p>
@@ -41,7 +41,31 @@ function CalibrationGuide({ label, preferredMode }: Pick<import("../types").Moni
           {step === calibrationSteps.length - 1 ? "Start again" : "Next"}
         </button>
       </div>
-    </details>
+    </section>
+  );
+}
+
+export function CalibrationPage() {
+  const { settings, monitors, update } = useStore();
+  const mon = monitors.find((m) => m.id === settings.selectedMonitor) ?? monitors[0];
+  return (
+    <div className="page">
+      <section className="hero panel">
+        <div className="hero-text">
+          <h1>Calibration</h1>
+          <div className="pills">
+            {monitors.map((m) => (
+              <button key={m.id} className={`pill ${m === mon ? "active" : ""}`} aria-pressed={m === mon}
+                onClick={() => update((s) => ({ ...s, selectedMonitor: m.id }))}>
+                {m.label}
+              </button>
+            ))}
+            {!mon && <span>No screen found.</span>}
+          </div>
+        </div>
+      </section>
+      {mon && <CalibrationGuide key={mon.id} label={mon.label} preferredMode={mon.preferredMode} />}
+    </div>
   );
 }
 
@@ -113,7 +137,6 @@ export function DisplayPage() {
         </div>
       </section>
 
-      {mon && <CalibrationGuide key={mon.id} label={mon.label} preferredMode={mon.preferredMode} />}
       <div className="display-grid">
         <Panel
           className="adjust"

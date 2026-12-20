@@ -8,12 +8,11 @@ import { Avatar, Confirm, JobProgress, PacePicker, SignInFirst, jobActive, useDi
 
 type Tab = RelationKind | "server";
 
-const TABS: { value: Tab; label: string }[] = [
+const TABS: { value: RelationKind; label: string }[] = [
   { value: "friend", label: "Friends" },
   { value: "incoming", label: "Received" },
   { value: "outgoing", label: "Sent" },
   { value: "blocked", label: "Blocked" },
-  { value: "server", label: "Servers" },
 ];
 
 /** One line of the list, a person or a server. locked rows cannot be picked. */
@@ -79,14 +78,15 @@ function minutes(n: number, pace: DiscordPace) {
   return s < 60 ? "under a minute" : `about ${Math.round(s / 60)} min`;
 }
 
-export function FriendsPage() {
+export function FriendsPage({ servers }: { servers: boolean }) {
   const { toast } = useStore();
   const { profile: me, loading, error } = useDiscordProfile();
   const job = useDiscordJob("friends");
   const [list, setList] = useState<DiscordRelation[]>([]);
   const [guilds, setGuilds] = useState<DiscordGuild[]>([]);
   const [fetching, setFetching] = useState(false);
-  const [tab, setTab] = useState<Tab>("friend");
+  const [relation, setRelation] = useState<RelationKind>("friend");
+  const tab = servers ? "server" : relation;
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [pace, setPace] = useState<DiscordPace>("careful");
@@ -96,15 +96,14 @@ export function FriendsPage() {
   const load = useCallback(async () => {
     setFetching(true);
     try {
-      const [people, servers] = await Promise.all([api.discordRelations(), api.discordGuilds()]);
-      setList(people);
-      setGuilds(servers);
+      if (servers) setGuilds(await api.discordGuilds());
+      else setList(await api.discordRelations());
     } catch (e) {
       toast(errorText(e), "bad");
     } finally {
       setFetching(false);
     }
-  }, [toast]);
+  }, [toast, servers]);
 
   useEffect(() => {
     if (me) load();
@@ -121,7 +120,7 @@ export function FriendsPage() {
     }
   }, [job, me, load]);
 
-  const count = (k: Tab) => (k === "server" ? guilds.length : list.filter((r) => r.kind === k).length);
+  const count = (k: RelationKind) => list.filter((r) => r.kind === k).length;
   const shown = useMemo(() => {
     const rows: Row[] =
       tab === "server"
@@ -183,10 +182,12 @@ export function FriendsPage() {
       <section className="hero panel">
         <div className="hero-text">
           <div className="hero-title">
-            <h1>Friends</h1>
-            {me && <Chip>{plural(count("friend"), "friend", "friends")}</Chip>}
+            <h1>{servers ? "Servers" : "Friends"}</h1>
+            {me && <Chip>{servers ? plural(guilds.length, "server", "servers") : plural(count("friend"), "friend", "friends")}</Chip>}
           </div>
-          <p className="muted">Remove friends, leave servers, answer requests and unblock people, one at a time or many at once, at a slow pace.</p>
+          <p className="muted">{servers
+            ? "Select the servers you want to leave. You will need an invite to rejoin."
+            : "Remove friends, answer requests and unblock people, one at a time or in bulk."}</p>
         </div>
         {me && (
           <div className="hero-actions">
@@ -219,16 +220,16 @@ export function FriendsPage() {
 
       {me && (
         <Panel>
-          <div className="dc-toolbar">
+          {!servers && (
             <Segmented
-              value={tab}
+              value={relation}
               options={TABS.map((t) => ({ value: t.value, label: `${t.label} ${count(t.value)}` }))}
               onChange={(v) => {
-                setTab(v);
+                setRelation(v);
                 setPicked(new Set());
               }}
             />
-          </div>
+          )}
           <div className="dc-toolbar">
             <input
               className="input grow"

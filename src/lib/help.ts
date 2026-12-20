@@ -459,7 +459,7 @@ export const FRIENDS_HELP: HelpItem[] = [
   ],
   [
     "Can I leave servers too?",
-    "Yes, in the Servers tab. Discord does not announce it, but to come back you need a new invite. A server you own cannot be left: give it to someone else or delete it in Discord first.",
+    "Yes, under Discord > Servers. Discord does not announce it, but to come back you need a new invite. A server you own cannot be left: give it to someone else or delete it in Discord first.",
   ],
   [
     "Can I mix friends and servers?",
@@ -581,6 +581,7 @@ export function helpFor(page: string, platform?: string): HelpItem[] {
       return DISK_HELP;
     case "discord":
       return DISCORD_HELP;
+    case "servers":
     case "friends":
       return FRIENDS_HELP;
     case "messages":

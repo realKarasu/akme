@@ -166,5 +166,5 @@ export function JobProgress({ job, children }: { job: DiscordJob; children?: Rea
 export function SignInFirst({ loading, error }: { loading: boolean; error: string | null }) {
   if (loading) return <p className="muted">Checking your Discord account.</p>;
   if (error) return <p className="dc-error">{error}</p>;
-  return <p className="muted">Sign in on the Account tab first.</p>;
+  return <p className="muted">Sign in under Discord &gt; Account first.</p>;
 }

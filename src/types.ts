@@ -447,6 +447,8 @@ export interface CleanResult {
 }
 
 export type Page =
+  | "calibration"
+  | "servers"
   | "display"
   | "presets"
   | "crosshair"

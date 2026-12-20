@@ -81,7 +81,7 @@ export function CrosshairPage() {
     try {
       const p = await api.shareDecode(code);
       if (p.kind !== "crosshair") {
-        toast("That code is a display preset. Paste it in Display, Presets tab.", "info");
+        toast("That code is a display preset. Paste it in Display > Presets.", "info");
         return;
       }
       setCh({ current: crosshairFromPayload(p) });

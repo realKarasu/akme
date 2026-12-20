@@ -34,7 +34,7 @@ export function BindsPage() {
 
   return (
     <div className="page">
-      <Panel title="Binds" subtitle="Click a key box, then press the key or mouse button (1 to 5) you want. Esc cancels. Keys work in game, even when Akmē is in the background.">
+      <Panel title="Shortcuts" subtitle="Click a key box, then press the key or mouse button (1 to 5) you want. Esc cancels. Keys work in game, even when Akmē is in the background.">
         <div className="bind-list">
           {line({ key: "zoom" }, "Ultra Zoom", "Hold to zoom into the middle of the screen.")}
           {line({ key: "tuning" }, "Tuning on/off", "Press to switch every adjustment on or off.")}

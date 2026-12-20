@@ -4,8 +4,9 @@ import { StoreProvider, useStore } from "./store";
 import { api, isTauri } from "./lib/backend";
 import { SkyCanvas } from "./components/SkyCanvas";
 import { AkmeBackdrop } from "./components/AkmeBackdrop";
-import { SectionTabs, Sidebar, StatusBar, TitleBar, Toasts } from "./components/Chrome";
-import { pageLabel, pageShown, sectionOf, visibleTabs, type Section } from "./lib/nav";
+import { StatusBar, TitleBar, Toasts } from "./components/Chrome";
+import { pageLabel, pageShown } from "./lib/nav";
+import { Sidebar } from "./components/Sidebar";
 import { HelpList } from "./components/Help";
 import { Icon } from "./components/Icon";
 import { helpFor } from "./lib/help";
@@ -22,7 +23,7 @@ import { DiskPage } from "./pages/DiskPage";
 import { DiscordPage } from "./pages/DiscordPage";
 import { FriendsPage } from "./pages/FriendsPage";
 import { MessagesPage } from "./pages/MessagesPage";
-import { DisplayPage } from "./pages/Display";
+import { CalibrationPage, DisplayPage } from "./pages/Display";
 import { PresetsPage } from "./pages/Presets";
 import { CrosshairPage } from "./pages/CrosshairPage";
 import { ZoomPage } from "./pages/ZoomPage";
@@ -141,18 +142,7 @@ function HelpSheet({ page, open, onClose }: { page: Page; open: boolean; onClose
 
 function Shell() {
   const { settings, info, scanTarget } = useStore();
-  const [page, setPageState] = useState<Page>("display");
-  // The tab last opened in each section, so going back to a section lands on it again.
-  const lastTab = useRef<Record<string, Page>>({});
-  const setPage = (p: Page) => {
-    lastTab.current[sectionOf(p).id] = p;
-    setPageState(p);
-  };
-  const openSection = (s: Section) => {
-    const last = lastTab.current[s.id];
-    const tabs = visibleTabs(s, info);
-    setPage(last && tabs.some((t) => t.page === last) ? last : tabs[0].page);
-  };
+  const [page, setPage] = useState<Page>("display");
   const [background, setBackground] = useState<string | null>(null);
   const [help, setHelp] = useState(false);
 
@@ -201,10 +191,10 @@ function Shell() {
       )}
       <TitleBar onHelp={() => setHelp(true)} />
       <div className="body">
-        <Sidebar page={page} onSection={openSection} />
+        <Sidebar page={page} onPage={setPage} />
         <main className="content" key={page}>
           {info.note && <p className="note warn platform-note">{info.note}</p>}
-          <SectionTabs page={page} onPage={setPage} />
+          {page === "calibration" && <CalibrationPage />}
           {page === "display" && <DisplayPage />}
           {page === "presets" && <PresetsPage />}
           {page === "crosshair" && <CrosshairPage />}
@@ -223,7 +213,9 @@ function Shell() {
           {page === "uninstall" && info.platform === "windows" && <UninstallPage />}
           {page === "disk" && (info.platform === "windows" || info.platform === "macos") && <DiskPage />}
           {page === "discord" && info.platform === "windows" && <DiscordPage />}
-          {page === "friends" && info.platform === "windows" && <FriendsPage />}
+          {(page === "friends" || page === "servers") && info.platform === "windows" && (
+            <FriendsPage servers={page === "servers"} />
+          )}
           {page === "messages" && info.platform === "windows" && <MessagesPage />}
           {page === "cursor" && info.platform === "windows" && <CursorPage />}
           {page === "binds" && <BindsPage />}
