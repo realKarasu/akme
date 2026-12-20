@@ -253,7 +253,7 @@ export const api = {
       driverVibrance: true,
       magnifier: true,
       gammaStrength: {},
-      version: "0.9.12",
+      version: "0.9.13",
       dataDir: "%APPDATA%\\Akme",
       autostart: false,
       update: IDLE_UPDATE,
