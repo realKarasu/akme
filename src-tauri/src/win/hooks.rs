@@ -61,25 +61,28 @@ unsafe extern "system" fn mouse_proc(code: i32, wparam: WPARAM, lparam: LPARAM) 
     if code >= 0 {
         let m = &*(lparam.0 as *const MSLLHOOKSTRUCT);
         let msg = wparam.0 as u32;
-        let x_button = || if (m.mouseData >> 16) & 0xFFFF == 2 { 6 } else { 5 };
-        match msg {
-            WM_LBUTTONDOWN => send(HookEvent::Down(1)),
-            WM_LBUTTONUP => send(HookEvent::Up(1)),
-            WM_RBUTTONDOWN => send(HookEvent::Down(2)),
-            WM_RBUTTONUP => send(HookEvent::Up(2)),
-            WM_MBUTTONDOWN => send(HookEvent::Down(4)),
-            WM_MBUTTONUP => send(HookEvent::Up(4)),
-            WM_XBUTTONDOWN => send(HookEvent::Down(x_button())),
-            WM_XBUTTONUP => send(HookEvent::Up(x_button())),
-            WM_MOUSEMOVE if TRACK_MOUSE.load(Ordering::Relaxed) => {
-                // The cursor has not moved yet: the difference is this move, even
-                // when a game keeps re-centring the cursor.
-                let mut cur = POINT::default();
-                if GetCursorPos(&mut cur).is_ok() {
-                    send(HookEvent::MouseDelta(m.pt.x - cur.x, m.pt.y - cur.y));
+        let injected = (m.flags & 0x3) != 0 || m.dwExtraInfo == super::autoclick::AKME_INJECTED_TAG;
+        if !injected {
+            let x_button = || if (m.mouseData >> 16) & 0xFFFF == 2 { 6 } else { 5 };
+            match msg {
+                WM_LBUTTONDOWN => send(HookEvent::Down(1)),
+                WM_LBUTTONUP => send(HookEvent::Up(1)),
+                WM_RBUTTONDOWN => send(HookEvent::Down(2)),
+                WM_RBUTTONUP => send(HookEvent::Up(2)),
+                WM_MBUTTONDOWN => send(HookEvent::Down(4)),
+                WM_MBUTTONUP => send(HookEvent::Up(4)),
+                WM_XBUTTONDOWN => send(HookEvent::Down(x_button())),
+                WM_XBUTTONUP => send(HookEvent::Up(x_button())),
+                WM_MOUSEMOVE if TRACK_MOUSE.load(Ordering::Relaxed) => {
+                    // The cursor has not moved yet: the difference is this move, even
+                    // when a game keeps re-centring the cursor.
+                    let mut cur = POINT::default();
+                    if GetCursorPos(&mut cur).is_ok() {
+                        send(HookEvent::MouseDelta(m.pt.x - cur.x, m.pt.y - cur.y));
+                    }
                 }
+                _ => {}
             }
-            _ => {}
         }
     }
     CallNextHookEx(None, code, wparam, lparam)

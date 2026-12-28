@@ -8,8 +8,8 @@ pub mod display;
 pub mod vib;
 
 pub use crate::unix::{
-    already_running, borderless, checkup, cursor, debloat, fans, fps, games, hardware, hooks, is_admin, library, mag, open_dir, optimizer,
-    potato, procs, relaunch_admin, sysmon, uninstall, upgrade_autostart, wait_for_exit, window,
+    already_running, autoclick, borderless, checkup, cursor, debloat, fans, fps, games, hardware, hooks, is_admin, library, mag, open_dir,
+    optimizer, potato, procs, relaunch_admin, shredder, sysmon, uninstall, upgrade_autostart, wait_for_exit, window,
 };
 
 use std::path::PathBuf;

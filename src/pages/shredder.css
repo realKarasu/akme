@@ -1,0 +1,79 @@
+.shred-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.shred-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.shred-drop.compact {
+  padding: 18px 16px;
+}
+
+.shred-page.dragging .shred-drop {
+  border-color: var(--accent);
+  background: var(--accent-tint);
+}
+
+.shred-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.shred-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.shred-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.15s ease;
+}
+
+.shred-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.shred-errors {
+  margin-top: 12px;
+}
+
+.shred-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px;
+  border-color: rgba(232, 133, 143, 0.28);
+}
+
+.shred-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+  border-color: var(--bad);
+}
+
+.shred-danger-btn {
+  background: #c93b4b;
+  border-color: #e05263;
+  color: #fff;
+}
+
+.shred-danger-btn:hover:not(:disabled) {
+  background: #db4657;
+}

@@ -49,6 +49,40 @@ export const HELP: HelpItem[] = [
 ];
 
 // Shown on the Zoom page.
+export const AUTOCLICKER_HELP: HelpItem[] = [
+  [
+    "How do I stop it right away?",
+    "Press your Auto Clicker shortcut again, press Esc, or switch to Akmē and click Stop clicking. While Pause inside Akmē is turned on, moving into Akmē pauses clicks automatically so you never click controls by accident.",
+  ],
+  [
+    "Can I bind a mouse button to click that same button?",
+    "Yes. Akmē tags every click it sends and ignores injected clicks in its own hook, so holding Mouse 1 or Mouse 2 to auto-click never triggers a loop.",
+  ],
+  [
+    "A game misses some clicks at high speed.",
+    "Raise Press duration from 12 ms to 20 or 30 ms. Games that check mouse buttons once per frame can miss clicks that release before the next frame. If the game runs as administrator, start Akmē as administrator too so Windows delivers its clicks.",
+  ],
+  [
+    "Are auto clickers allowed in online games?",
+    "Akmē sends standard Windows mouse input and never touches a game's memory or files, but most competitive multiplayer games forbid automated clicking in their rules. Use it only in single-player games, idle games, private servers or desktop tasks where it is allowed.",
+  ],
+];
+
+export const SHREDDER_HELP: HelpItem[] = [
+  [
+    "How is this different from the Uninstaller or the Recycle Bin?",
+    "File Shredder overwrites selected files and deletes them without using the Recycle Bin. Use the Uninstaller for installed apps.",
+  ],
+  [
+    "Can a shredded file be recovered?",
+    "Treat deletion as permanent. Overwriting cannot guarantee physical erasure on SSDs. Backups, snapshots and Windows history can still exist.",
+  ],
+  [
+    "Why are Windows and Program Files refused?",
+    "To protect your system from an accidental drop, Akmē refuses whole drives, Windows, Program Files, top-level profile folders (like your entire Desktop or Documents folder itself) and Akmē's own folder. Pick the specific files or subfolders inside them instead.",
+  ],
+];
+
 export const ZOOM_HELP: HelpItem[] = [
   [
     "The zoom does nothing in my game. Why?",
@@ -553,6 +587,10 @@ export function helpFor(page: string, platform?: string): HelpItem[] {
   switch (page) {
     case "zoom":
       return ZOOM_HELP;
+    case "autoclicker":
+      return AUTOCLICKER_HELP;
+    case "shredder":
+      return SHREDDER_HELP;
     case "borderless":
       return BORDERLESS_HELP;
     case "clean":

@@ -15,6 +15,7 @@ import { diskDemo } from "./diskDemo";
 import type { DiskChildren, DiskDeleteResult, DiskDrive, DiskFile, DiskMapView, DiskProgress, DiskSummary, DiskType } from "../types";
 import { demoFansApply, demoFansCalibrate, demoFansRestore, demoFansStatus } from "./fansDemo";
 import type { FanSettings, FansStatus, Photo, PhotoAsk } from "../types";
+import type { AutoclickStatus, ShredPlan, ShredProgress, ShredRequest, ShredResult } from "../types";
 import type { DiscordConversation, DiscordGuild, DiscordJob, DiscordLoginEvent, DiscordPace, DiscordProfile, DiscordRelation, RelationTask } from "../types";
 
 export const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -732,7 +733,112 @@ export const api = {
     return diskDemo.remove(scan, id);
   },
   onDiskProgress: (cb: (p: DiskProgress) => void) => on<DiskProgress>("disk-progress", cb),
+
+  // ---------------- auto clicker ----------------
+  async autoclickStatus(): Promise<AutoclickStatus> {
+    if (isTauri) return invoke("autoclick_status");
+    return demoAutoclickStatus;
+  },
+  async autoclickSet(on_: boolean, delayMs = 0): Promise<AutoclickStatus> {
+    if (isTauri) return invoke("autoclick_set", { on: on_, delayMs });
+    return demoAutoclickToggle(on_);
+  },
+  async autoclickCursor(): Promise<[number, number]> {
+    if (isTauri) return invoke("autoclick_cursor");
+    return [1280, 720];
+  },
+  onAutoclickStatus: (cb: (s: AutoclickStatus) => void) => on<AutoclickStatus>("autoclick-status", cb),
+
+  // ---------------- file shredder ----------------
+  async shredPickFiles(): Promise<string[]> {
+    if (isTauri) return invoke("shred_pick_files");
+    return [rDemoPath("Confidential-Report-2026.pdf"), rDemoPath("portable-loader.exe")];
+  },
+  async shredPickFolder(): Promise<string | null> {
+    if (isTauri) return invoke("shred_pick_folder");
+    return rDemoPath("OldVault");
+  },
+  async shredInspect(paths: string[]): Promise<ShredPlan> {
+    if (isTauri) return invoke("shred_inspect", { paths });
+    return demoShredInspect(paths);
+  },
+  async shredRun(request: ShredRequest): Promise<ShredResult> {
+    if (isTauri) return invoke("shred_run", { request });
+    return demoShredRun(request);
+  },
+  onShredProgress: (cb: (p: ShredProgress) => void) => on<ShredProgress>("shred-progress", cb),
 };
+
+let demoAutoclickTimer: number | null = null;
+let demoAutoclickStatus: AutoclickStatus = { active: false, held: false, countdownMs: 0, clicks: 0, cps: 0 };
+
+function demoAutoclickToggle(on_: boolean): AutoclickStatus {
+  if (demoAutoclickTimer !== null) {
+    window.clearInterval(demoAutoclickTimer);
+    demoAutoclickTimer = null;
+  }
+  if (!on_) {
+    demoAutoclickStatus = { ...demoAutoclickStatus, active: false, held: false, countdownMs: 0, cps: 0 };
+    window.dispatchEvent(new CustomEvent("akme:autoclick-status", { detail: demoAutoclickStatus }));
+    return demoAutoclickStatus;
+  }
+  const s = demoLoad().autoclick;
+  const cps = Math.round((1000 / Math.max(1, s.intervalMs)) * 10) / 10;
+  demoAutoclickStatus = { active: true, held: false, countdownMs: 0, clicks: 0, cps };
+  demoAutoclickTimer = window.setInterval(() => {
+    demoAutoclickStatus = { ...demoAutoclickStatus, clicks: demoAutoclickStatus.clicks + Math.max(1, Math.round(cps / 5)) };
+    window.dispatchEvent(new CustomEvent("akme:autoclick-status", { detail: demoAutoclickStatus }));
+  }, 200);
+  window.dispatchEvent(new CustomEvent("akme:autoclick-status", { detail: demoAutoclickStatus }));
+  return demoAutoclickStatus;
+}
+
+const rDemoPath = (leaf: string) => `C:\\Users\\You\\Desktop\\${leaf}`;
+
+function demoShredInspect(paths: string[]): ShredPlan {
+  const uniq = [...new Set(paths)];
+  const targets = uniq.map((p) => {
+    const name = p.split(/[\\/]/).pop() || p;
+    const isDir = !name.includes(".");
+    return {
+      path: p,
+      name,
+      isDir,
+      bytes: isDir ? 18_420_000 : name.endsWith(".exe") ? 2_410_496 : 1_845_120,
+      files: isDir ? 24 : 1,
+      streams: name.endsWith(".exe") || name.endsWith(".pdf") ? 1 : 0,
+    };
+  });
+  return { targets, rejected: [] };
+}
+
+async function demoShredRun(req: ShredRequest): Promise<ShredResult> {
+  const totalPasses = req.method === "quick" ? 1 : req.method === "standard" ? 3 : 7;
+  const plan = demoShredInspect(req.paths);
+  const totalFiles = plan.targets.reduce((n, t) => n + t.files, 0);
+  for (let pass = 1; pass <= totalPasses; pass++) {
+    window.dispatchEvent(
+      new CustomEvent("akme:shred-progress", {
+        detail: {
+          stage: "overwrite",
+          label: `Overwriting files (pass ${pass}/${totalPasses})...`,
+          pass,
+          totalPasses,
+          doneFiles: Math.min(totalFiles, pass),
+          totalFiles,
+        },
+      }),
+    );
+    await new Promise((r) => setTimeout(r, 180));
+  }
+  return {
+    filesShredded: totalFiles,
+    foldersRemoved: plan.targets.filter((t) => t.isDir).length,
+    bytesWiped: plan.targets.reduce((n, t) => n + t.bytes, 0),
+    streamsWiped: plan.targets.reduce((n, t) => n + t.streams, 0),
+    errors: [],
+  };
+}
 
 let demoScanKey = false;
 const DEMO_SCAN: FileReport = {

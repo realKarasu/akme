@@ -93,7 +93,7 @@ export function defaultSettings(): Settings {
     activeColor: "",
     zoom: { factor: 2.5, monitor: "" },
     borderless: { fit: { mode: "stay", monitor: "", width: 1920, height: 1080 }, games: [] },
-    binds: { zoom: null, tuning: null, color: [null, null, null, null], wheel: { vk: 0x76, label: "F7" }, borderless: null, fps: null, potato: null },
+    binds: { zoom: null, tuning: null, color: [null, null, null, null], wheel: { vk: 0x76, label: "F7" }, borderless: null, fps: null, potato: null, autoclick: null },
     games: [],
     fps: { enabled: false, corner: "topLeft", monitor: "", graph: false, details: false, showFps: true, background: 72, color: "#f2f4f7", size: 100 },
     cursor: { design: "classic", color: "#ffffff", outline: "#101216", size: 32 },
@@ -114,6 +114,19 @@ export function defaultSettings(): Settings {
     app: { startWithWindows: false, startMinimized: false, closeToTray: true, autoUpdate: true, runAsAdmin: true, installPawnio: true },
     fans: { applyAtStartup: false, fans: [] },
     photos: { show: true, hidden: [] },
+    autoclick: {
+      button: "left",
+      action: "single",
+      trigger: "toggle",
+      intervalMs: 100,
+      jitterMs: 0,
+      holdMs: 12,
+      limit: 0,
+      location: "cursor",
+      x: 0,
+      y: 0,
+      skipAkme: true,
+    },
   };
 }
 
@@ -156,6 +169,7 @@ export function normalize(s: Settings): Settings {
       show: s.photos?.show !== false,
       hidden: Array.isArray(s.photos?.hidden) ? s.photos.hidden.filter((k): k is string => typeof k === "string") : [],
     },
+    autoclick: { ...d.autoclick, ...s.autoclick },
   };
   const pad = <T,>(arr: T[] | undefined, n: number, fill: T): T[] => {
     const a = Array.isArray(arr) ? arr.slice(0, n) : [];

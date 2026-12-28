@@ -18,6 +18,8 @@ import { ProcessesPage } from "./pages/ProcessesPage";
 import { CheckupPage } from "./pages/CheckupPage";
 import { PerfPage } from "./pages/PerfPage";
 import { UninstallPage } from "./pages/UninstallPage";
+import { ShredderPage } from "./pages/ShredderPage";
+import { AutoClickerPage } from "./pages/AutoClickerPage";
 import { ScanPage } from "./pages/ScanPage";
 import { DiskPage } from "./pages/DiskPage";
 import { DiscordPage } from "./pages/DiscordPage";
@@ -199,6 +201,7 @@ function Shell() {
           {page === "presets" && <PresetsPage />}
           {page === "crosshair" && <CrosshairPage />}
           {page === "zoom" && info.platform === "windows" && <ZoomPage />}
+          {page === "autoclicker" && info.platform === "windows" && <AutoClickerPage />}
           {page === "borderless" && info.platform === "windows" && <BorderlessPage />}
           {page === "games" && info.platform === "windows" && <GamesPage />}
           {page === "optimizer" && info.optimizer && <OptimizerPage />}
@@ -211,6 +214,7 @@ function Shell() {
           {page === "perf" && info.platform === "windows" && <PerfPage />}
           {page === "scan" && info.platform === "windows" && <ScanPage />}
           {page === "uninstall" && info.platform === "windows" && <UninstallPage />}
+          {page === "shredder" && info.platform === "windows" && <ShredderPage />}
           {page === "disk" && (info.platform === "windows" || info.platform === "macos") && <DiskPage />}
           {page === "discord" && info.platform === "windows" && <DiscordPage />}
           {(page === "friends" || page === "servers") && info.platform === "windows" && (

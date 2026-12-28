@@ -307,6 +307,7 @@ impl Engine {
         }
         let _ = std::fs::remove_file(game_path());
         e.fix_selection();
+        crate::autoclick::init(e.app.clone(), e.settings.autoclick.clone());
         e.apply_all();
         let _ = ENGINE.set(Mutex::new(e));
     }
@@ -554,6 +555,7 @@ impl Engine {
         self.settings.fans = fans;
         self.fix_selection();
         self.dirty = true;
+        crate::autoclick::sync_settings(self.settings.autoclick.clone());
         self.apply_all();
     }
 
@@ -758,6 +760,9 @@ impl Engine {
                     let _ = self.app.emit("bind-recorded", payload);
                     return;
                 }
+                if vk == 0x1B {
+                    crate::autoclick::stop_if_toggled();
+                }
                 if vk == 0x7A && self.settings.crosshair.hotkey && hooks::is_down(0x11) && hooks::is_down(0x12) && hooks::is_down(0x10) {
                     self.toggle_crosshair();
                     return;
@@ -805,6 +810,9 @@ impl Engine {
                         }
                     });
                 }
+                if Self::bind_is(&b.autoclick, vk) {
+                    crate::autoclick::handle_key_down();
+                }
                 if Self::bind_is(&b.borderless, vk) {
                     // Changing another program's window waits for it to answer: not under the lock.
                     let (bl, monitors, app) = (self.settings.borderless.clone(), self.monitors.clone(), self.app.clone());
@@ -816,6 +824,9 @@ impl Engine {
             }
             HookEvent::Up(vk) => {
                 let b = &self.settings.binds;
+                if Self::bind_is(&b.autoclick, vk) {
+                    crate::autoclick::handle_key_up();
+                }
                 if Self::bind_is(&b.zoom, vk) && self.zoom_held {
                     self.zoom_held = false;
                     self.apply_zoom();
@@ -943,6 +954,7 @@ impl Engine {
             return;
         }
         self.shut_down = true;
+        crate::autoclick::shutdown();
         hooks::TRACK_MOUSE.store(false, Ordering::Relaxed);
         for m in self.monitors.clone() {
             if let Some(o) = self.originals.get(&m.id) {

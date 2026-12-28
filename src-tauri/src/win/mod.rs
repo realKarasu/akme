@@ -1,6 +1,7 @@
 //! Everything that talks to Windows.
 
 pub mod adl;
+pub mod autoclick;
 pub mod borderless;
 pub mod checkup;
 pub mod cleaner;
@@ -24,6 +25,7 @@ pub mod potato;
 pub mod procs;
 pub mod scan;
 pub mod shortcut;
+pub mod shredder;
 pub mod sysmon;
 pub mod uninstall;
 pub mod vib;

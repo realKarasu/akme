@@ -28,6 +28,34 @@ export interface Binds {
   borderless: Bind | null;
   fps: Bind | null;
   potato: Bind | null;
+  autoclick: Bind | null;
+}
+
+export type ClickButton = "left" | "right" | "middle";
+export type ClickAction = "single" | "double";
+export type ClickTrigger = "toggle" | "hold";
+export type ClickLocation = "cursor" | "fixed";
+
+export interface AutoclickSettings {
+  button: ClickButton;
+  action: ClickAction;
+  trigger: ClickTrigger;
+  intervalMs: number;
+  jitterMs: number;
+  holdMs: number;
+  limit: number;
+  location: ClickLocation;
+  x: number;
+  y: number;
+  skipAkme: boolean;
+}
+
+export interface AutoclickStatus {
+  active: boolean;
+  held: boolean;
+  countdownMs: number;
+  clicks: number;
+  cps: number;
 }
 
 /** Where a borderless window goes. Every mode but "fill" is centred. */
@@ -325,6 +353,7 @@ export interface Settings {
   };
   fans: FanSettings;
   photos: PhotoSettings;
+  autoclick: AutoclickSettings;
 }
 
 /** Product photos on the hardware page. */
@@ -453,6 +482,7 @@ export type Page =
   | "presets"
   | "crosshair"
   | "zoom"
+  | "autoclicker"
   | "borderless"
   | "games"
   | "optimizer"
@@ -465,6 +495,7 @@ export type Page =
   | "perf"
   | "scan"
   | "uninstall"
+  | "shredder"
   | "disk"
   | "discord"
   | "friends"
@@ -1189,4 +1220,44 @@ export interface FansStatus {
   active: boolean;
   settings: FanSettings;
   calibrating: string | null;
+}
+
+// ---------------- file shredder ----------------
+
+export type ShredMethod = "quick" | "standard" | "thorough";
+
+export interface ShredTarget {
+  path: string;
+  name: string;
+  isDir: boolean;
+  bytes: number;
+  files: number;
+  streams: number;
+}
+
+export interface ShredPlan {
+  targets: ShredTarget[];
+  rejected: string[];
+}
+
+export interface ShredRequest {
+  paths: string[];
+  method: ShredMethod;
+}
+
+export interface ShredProgress {
+  stage: "overwrite" | "done";
+  label: string;
+  pass: number;
+  totalPasses: number;
+  doneFiles: number;
+  totalFiles: number;
+}
+
+export interface ShredResult {
+  filesShredded: number;
+  foldersRemoved: number;
+  bytesWiped: number;
+  streamsWiped: number;
+  errors: string[];
 }

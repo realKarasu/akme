@@ -2,6 +2,7 @@
 //! Windows-only features (colour matrix, zoom, optimizer, borderless windows, cleaning, game
 //! profiles, Potato Mode, the FPS counter) as empty stand-ins.
 
+pub mod autoclick;
 pub mod borderless;
 pub mod checkup;
 pub mod cleaner;
@@ -20,6 +21,7 @@ pub mod optimizer;
 pub mod potato;
 pub mod procs;
 pub mod scan;
+pub mod shredder;
 pub mod sysmon;
 pub mod uninstall;
 pub mod window;

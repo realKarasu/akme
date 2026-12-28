@@ -42,6 +42,7 @@ export function BindsPage() {
           {info.platform === "windows" && line({ key: "borderless" }, "Borderless window", "Press in game to take the frame off the window in front. Press again to put it back.")}
           {info.platform === "windows" && line({ key: "fps" }, "FPS counter", "Press to show or hide the frame counter in the corner of the screen.")}
           {info.platform === "windows" && line({ key: "potato" }, "Potato Mode", "Press to give the game everything the PC has. Press again to put it all back.")}
+          {info.platform === "windows" && line({ key: "autoclick" }, "Auto Clicker", "Press to toggle clicking, or hold to click while pressed (follows your Auto Clicker mode).")}
         </div>
       </Panel>
 

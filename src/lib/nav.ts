@@ -27,6 +27,7 @@ export const GROUPS: { label: string; items: (Entry | Menu)[] }[] = [
     items: [
       entry("crosshair", "Crosshair", "section-aim", "all"),
       entry("zoom", "Zoom", "zoom"),
+      entry("autoclicker", "Auto Clicker", "mouse"),
       {
         id: "display", label: "Display", icon: "section-display",
         items: [
@@ -70,6 +71,7 @@ export const GROUPS: { label: string; items: (Entry | Menu)[] }[] = [
           entry("disk", "Disk Analyzer", "drive", "desktop"),
           entry("clean", "Deep Clean", "broom", "desktop"),
           entry("uninstall", "Uninstaller", "trash"),
+          entry("shredder", "File Shredder", "shred"),
         ],
       },
     ],

@@ -44,6 +44,8 @@ const PATHS: Record<string, string> = {
   reset: "M4 12a8 8 0 1 0 2.3-5.6 M4 4v4h4",
   plus: "M12 5v14 M5 12h14",
   trash: "M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13",
+  shred: "M6 3h9l3 3v5H6z M4 11h16v4H4z M7 15v6 M10.5 15v5 M13.5 15v6 M17 15v5",
+  target: "M12 5a7 7 0 1 0 .01 0 M12 9a3 3 0 1 0 .01 0 M12 2v3 M12 19v3 M2 12h3 M19 12h3",
   edit: "M4 20h4L19 9l-4-4L4 16z",
   share: "M8 12h8 M12 8l4 4-4 4 M4 4v16",
   copy: "M8 8h11v11H8z M5 16V5h11",

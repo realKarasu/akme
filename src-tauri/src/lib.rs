@@ -3,10 +3,12 @@
 //! The shared parts (engine, settings, gamma maths, updates) build everywhere; `plat` is the
 //! module for the system Akmē was built for.
 
+pub mod autoclick;
 pub mod color;
 pub mod gamma;
 pub mod settings;
 pub mod sharecode;
+pub mod shredder;
 pub mod vibrance;
 
 mod checkup;
@@ -320,6 +322,64 @@ mod app {
         tauri::async_runtime::spawn_blocking(move || plat::uninstall::remove(&ids)).await.map_err(|e| e.to_string())
     }
 
+    /// Current Auto Clicker state and counters.
+    #[tauri::command]
+    async fn autoclick_status() -> crate::autoclick::AutoclickStatus {
+        crate::autoclick::status()
+    }
+
+    /// Starts or stops the Auto Clicker from the page, with an optional start countdown.
+    #[tauri::command]
+    async fn autoclick_set(on: bool, delay_ms: u32) -> crate::autoclick::AutoclickStatus {
+        crate::autoclick::set_active(on, delay_ms)
+    }
+
+    /// Current global screen cursor coordinates in physical pixels.
+    #[tauri::command]
+    async fn autoclick_cursor() -> (i32, i32) {
+        plat::window::cursor_pos()
+    }
+
+    /// Multi-file picker for the File Shredder page.
+    #[tauri::command]
+    async fn shred_pick_files(window: tauri::WebviewWindow) -> Result<Vec<String>, String> {
+        #[cfg(windows)]
+        let owner = window.hwnd().ok().map(|h| h.0 as isize);
+        #[cfg(not(windows))]
+        let owner = {
+            let _ = window;
+            None
+        };
+        tauri::async_runtime::spawn_blocking(move || plat::shredder::pick_files(owner)).await.map_err(|e| e.to_string())?
+    }
+
+    /// Folder picker for the File Shredder page.
+    #[tauri::command]
+    async fn shred_pick_folder(window: tauri::WebviewWindow) -> Result<Option<String>, String> {
+        #[cfg(windows)]
+        let owner = window.hwnd().ok().map(|h| h.0 as isize);
+        #[cfg(not(windows))]
+        let owner = {
+            let _ = window;
+            None
+        };
+        tauri::async_runtime::spawn_blocking(move || plat::diskmap::pick_folder(owner)).await.map_err(|e| e.to_string())?
+    }
+
+    /// Inspects files or folders queued for shredding.
+    #[tauri::command]
+    async fn shred_inspect(paths: Vec<String>) -> Result<crate::shredder::ShredPlan, String> {
+        tauri::async_runtime::spawn_blocking(move || crate::shredder::inspect(&paths)).await.map_err(|e| e.to_string())
+    }
+
+    /// Overwrites and deletes the targets.
+    #[tauri::command]
+    async fn shred_run(app: AppHandle, request: crate::shredder::ShredRequest) -> Result<crate::shredder::ShredResult, String> {
+        use tauri::Emitter;
+        let run = move || crate::shredder::run(request, |p| _ = app.emit("shred-progress", p));
+        tauri::async_runtime::spawn_blocking(run).await.map_err(|e| e.to_string())
+    }
+
     /// Starts an elevated copy of Akmē, then closes this one.
     #[tauri::command]
     async fn restart_admin(app: AppHandle, page: String) -> Result<(), String> {
@@ -533,6 +593,7 @@ mod app {
     fn shutdown() {
         // Fans first: they must go back to the firmware even if the rest fails.
         plat::fans::restore_all();
+        crate::autoclick::shutdown();
         if engine::engine_ready() {
             engine().shutdown();
         }
@@ -630,6 +691,7 @@ mod app {
         // A panic must never leave the screens tinted.
         let default_hook = std::panic::take_hook();
         std::panic::set_hook(Box::new(move |info| {
+            crate::autoclick::shutdown();
             engine::restore_from_file();
             engine::restore_vibrance_after_panic();
             plat::games::restore_all_modes();
@@ -686,6 +748,13 @@ mod app {
                 uninstall_list,
                 uninstall_run,
                 uninstall_remove,
+                autoclick_status,
+                autoclick_set,
+                autoclick_cursor,
+                shred_pick_files,
+                shred_pick_folder,
+                shred_inspect,
+                shred_run,
                 restart_admin,
                 hardware_report,
                 hardware_live,

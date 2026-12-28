@@ -29,6 +29,104 @@ pub struct Binds {
     pub fps: Option<Bind>,
     /// Turns Potato Mode on or off.
     pub potato: Option<Bind>,
+    /// Starts or holds the Auto Clicker.
+    pub autoclick: Option<Bind>,
+}
+
+/// Mouse button pressed by the Auto Clicker.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub enum ClickButton {
+    #[default]
+    Left,
+    Right,
+    Middle,
+}
+
+/// Single or double click per cycle.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub enum ClickAction {
+    #[default]
+    Single,
+    Double,
+}
+
+/// How the shortcut drives the Auto Clicker.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub enum ClickTrigger {
+    #[default]
+    Toggle,
+    Hold,
+}
+
+/// Where each click lands on screen.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub enum ClickLocation {
+    #[default]
+    Cursor,
+    Fixed,
+}
+
+/// Saved Auto Clicker configuration.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct AutoclickSettings {
+    pub button: ClickButton,
+    pub action: ClickAction,
+    pub trigger: ClickTrigger,
+    /// Base interval between clicks in milliseconds, 1 to 60_000.
+    pub interval_ms: u32,
+    /// Random +/- jitter added to each interval in milliseconds, 0 to 5_000.
+    pub jitter_ms: u32,
+    /// How long the button stays held down per click in milliseconds, 1 to 250.
+    pub hold_ms: u32,
+    /// Maximum clicks per run; 0 means unlimited.
+    pub limit: u32,
+    pub location: ClickLocation,
+    pub x: i32,
+    pub y: i32,
+    /// Pauses clicking while Akmē's own window is in front.
+    pub skip_akme: bool,
+}
+
+impl AutoclickSettings {
+    /// Returns a copy with all numeric bounds enforced.
+    pub fn clamped(&self) -> Self {
+        Self {
+            button: self.button,
+            action: self.action,
+            trigger: self.trigger,
+            interval_ms: self.interval_ms.clamp(1, 60_000),
+            jitter_ms: self.jitter_ms.min(5_000),
+            hold_ms: self.hold_ms.clamp(1, 250),
+            limit: self.limit.min(10_000_000),
+            location: self.location,
+            x: self.x,
+            y: self.y,
+            skip_akme: self.skip_akme,
+        }
+    }
+}
+
+impl Default for AutoclickSettings {
+    fn default() -> Self {
+        Self {
+            button: ClickButton::Left,
+            action: ClickAction::Single,
+            trigger: ClickTrigger::Toggle,
+            interval_ms: 100,
+            jitter_ms: 0,
+            hold_ms: 12,
+            limit: 0,
+            location: ClickLocation::Cursor,
+            x: 0,
+            y: 0,
+            skip_akme: true,
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Default)]
@@ -467,6 +565,7 @@ pub struct Settings {
     pub app: AppPrefs,
     pub fans: FanSettings,
     pub photos: PhotoSettings,
+    pub autoclick: AutoclickSettings,
 }
 
 impl Default for Settings {
@@ -495,6 +594,7 @@ impl Default for Settings {
             app: AppPrefs::default(),
             fans: FanSettings::default(),
             photos: PhotoSettings::default(),
+            autoclick: AutoclickSettings::default(),
         }
     }
 }

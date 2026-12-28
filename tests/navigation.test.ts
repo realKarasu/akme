@@ -5,13 +5,14 @@ import { entries, menus, pageShown, parentMenu } from "../src/lib/nav.ts";
 test("each tool has one destination and direct shortcuts stay outside menus", () => {
   assert.equal(new Set(entries.map((item) => item.page)).size, entries.length);
   assert.equal(menus.length, 8);
-  for (const id of ["crosshair", "zoom", "settings", "binds"] as const) {
+  for (const id of ["crosshair", "zoom", "autoclicker", "settings", "binds"] as const) {
     assert.ok(entries.some((entry) => entry.page === id));
     assert.equal(parentMenu(id), undefined);
   }
   assert.equal(parentMenu("servers")?.id, "discord");
   assert.equal(parentMenu("calibration")?.id, "display");
   assert.equal(parentMenu("perf")?.id, "diagnostics");
+  assert.equal(parentMenu("shredder")?.id, "storage");
 });
 
 test("navigation respects platform support and optimizer availability", () => {
